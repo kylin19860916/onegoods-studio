@@ -23,24 +23,6 @@ if (!customTabs && customTypes.length) {
   location.replace('custom?' + params.toString());
 }
 const language = document.documentElement.lang;
-const summaryLabels = ({
-  'zh-Hant': ['款式', '名字', '字型', '顏色', '尺寸'],
-  'zh-Hans': ['款式', '名字', '字型', '颜色', '尺寸'],
-  en: ['Style', 'Name', 'Typeface', 'Colors', 'Size'],
-})[language];
-
-function updateSummary(form, values) {
-  const rows = values.flatMap((value, index) => {
-    if (!value) return [];
-    const term = document.createElement('dt');
-    const detail = document.createElement('dd');
-    term.textContent = summaryLabels[index];
-    detail.textContent = value;
-    return [term, detail];
-  });
-  form.querySelector('[data-r2-summary]').replaceChildren(...rows);
-}
-
 let viewer = null;
 function showKeyringViewer() {
   if (viewer) return;
@@ -126,28 +108,15 @@ async function render(version) {
     showNameState(false);
     nameReady = Boolean(enteredName);
     generate.disabled = !nameReady || !spelling.checked;
-    updateKeyringSummary();
   } catch (error) {
     if (version !== previewVersion) return;
     dimensions.textContent = '';
     form.dispatchEvent(new CustomEvent('ogs:dimensions'));
-    updateKeyringSummary();
     if (error.message === '有字元不在此款支援的字型中。') previewStatus.textContent = previewStatus.dataset.unsupported;
     else previewStatus.textContent = error.message === previewStatus.dataset.nameplateLength
       ? previewStatus.dataset.nameplateLength : previewStatus.dataset.error;
     showNameState(Boolean(nameText.value.trim()));
   }
-}
-
-function updateKeyringSummary() {
-  const type = customTypes.find(item => item.id === (articulated ? 'articulated' : 'nameplate'));
-  const colors = [...form.querySelectorAll('[data-keyring-current]')];
-  updateSummary(form, [
-    type?.text[language === 'en' ? 2 : language === 'zh-Hans' ? 1 : 0],
-    nameText.value.trim(), style.selectedOptions[0]?.textContent,
-    colors.map(node => node.querySelector('span').textContent).join(' · '),
-    dimensions.textContent.split(' · ').at(-1),
-  ]);
 }
 
 function queuePreview() {
@@ -177,7 +146,6 @@ function queuePreview() {
     : articulatedAmount.dataset.start;
   articulatedDetail.hidden = !count || tooLong;
   articulatedDetail.textContent = articulatedDetail.dataset.format.replace('{n}',count);
-  updateKeyringSummary();
   if (tooLong) {
     dimensions.textContent = '';
     form.dispatchEvent(new CustomEvent('ogs:dimensions'));
@@ -282,7 +250,7 @@ function showProduct() {
   }
 }
 
-const clicker = setupClicker({ active: requestedProduct() === 'name-clicker', updateSummary });
+const clicker = setupClicker({ active: requestedProduct() === 'name-clicker' });
 showProduct();
 if (customTabs) {
   const panel = document.querySelector('#r2-custom-panel');
@@ -364,7 +332,7 @@ if (customTabs) {
     else url.searchParams.delete('name');
     history.replaceState(null,'',url);
     (type.id === 'press' ? clickerNameOptions : keyringOptions).prepend(sharedField);
-    shared.setAttribute('aria-describedby', 'r2-name-feedback');
+    shared.setAttribute('aria-describedby', 'r2-name-length-hint r2-name-feedback');
     shared.removeAttribute('aria-invalid');
     showProduct();
     if (previousType !== type.id && type.id !== 'press') {

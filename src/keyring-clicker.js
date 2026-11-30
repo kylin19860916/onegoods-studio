@@ -6,7 +6,7 @@ import { setupFontPicker } from './keyring-font-picker.js';
 import { loadPreviewFont } from './custom-preview-model.js';
 import { createClickerViewer } from './clicker-viewer.js';
 
-export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
+export function setupClicker({ active = true } = {}) {
   const form = document.querySelector('#clicker-form');
   const swatches = document.querySelector('#plate-swatch-options');
   const status = document.querySelector('#clicker-status');
@@ -117,15 +117,6 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
     for (const colour of [base, keyCap, keyInk, nameInk, nameFill, nameBorder]) colour.sync();
     const letters = mechanicalLetters();
     const fontChoice = wholeName ? nameFont : keyFont;
-    const colours = wholeName ? [nameBorder, nameFill, nameInk] : [base, keyCap, keyInk];
-    const updateReview = () => updateSummary(form, [
-      form.querySelector('[name="clickerStyle"]:checked')?.closest('label').textContent.trim(),
-      wholeName ? clickerName.value.trim() : letters.join(''),
-      fontChoice.selectedOptions[0].textContent,
-      colours.map(color => color.label()).join(' · '),
-      previewDimensions.textContent.split(' · ')[1],
-    ]);
-    updateReview();
     const tooLong = wholeName ? exceedsClickerTextLimit(clickerName.value) : letters.length > mechanicalLimit;
     textLimit.hidden = !tooLong;
     clickerName.setCustomValidity(tooLong ? textLimit.textContent : '');
@@ -156,7 +147,6 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
       const size = viewer.update({ keys: entries, style, ...palette });
       const dimensions = document.querySelector('#clicker-dimensions');
       dimensions.textContent = dimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
-      updateReview();
       form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:size}));
       status.textContent = unsupported ? status.dataset.unsupported : '';
     } catch {
