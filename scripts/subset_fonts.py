@@ -69,7 +69,7 @@ def ur(chars):
 
 def save(font, chars, dst):
     o = subset.Options(); o.flavor = 'woff2'; o.layout_features = ['*']; o.name_IDs = ['*']; o.notdef_outline = True
-    s = subset.Subsetter(o); s.populate(text=''.join(chars)); s.subset(font)
+    s = subset.Subsetter(o); s.populate(text=''.join(sorted(chars))); s.subset(font)
     font.flavor = 'woff2'; font.save(dst); return round(os.path.getsize(dst) / 1024, 1)
 
 sizes, css, missing = {}, [], {}
@@ -80,17 +80,17 @@ for loc, chars in (('tc', tc), ('sc', sc)):
         if not os.path.exists(p): print('skip (no file):', p); continue
         cm = TTFont(p, lazy=True).getBestCmap()
         missing[f'{loc}-{w}'] = ''.join(sorted(c for c in chars if ord(c) not in cm))
-        k = f'swei-{loc}-{w}-core'; sizes[k] = save(TTFont(p), chars, os.path.join(a.out, k + '.woff2'))
+        k = f'swei-{loc}-{w}-core'; sizes[k] = save(TTFont(p, recalcTimestamp=False), chars, os.path.join(a.out, k + '.woff2'))
         fam = 'OGS Swei' if loc == 'tc' else 'OGS Swei SC'
         css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k}.woff2) format("woff2");font-weight:{w};font-display:swap;unicode-range:{ur(chars)}}}')
         if loc == 'tc' and a.ext:
-            k2 = f'swei-tc-{w}-ext'; sizes[k2] = save(TTFont(p), ext, os.path.join(a.out, k2 + '.woff2'))
+            k2 = f'swei-tc-{w}-ext'; sizes[k2] = save(TTFont(p, recalcTimestamp=False), ext, os.path.join(a.out, k2 + '.woff2'))
             css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k2}.woff2) format("woff2");font-weight:{w};font-display:swap;unicode-range:{ur(ext)}}}')
 
 LATIN = ''.join(chr(c) for c in range(0x20, 0x7F)) + ' ·×‘’“”…•€©'
 dp = os.path.join(a.src, 'DynaPuff[wdth,wght].ttf')
 if os.path.exists(dp):
-    f = TTFont(dp, lazy=False)
+    f = TTFont(dp, lazy=False, recalcTimestamp=False)
     o = subset.Options(); o.layout_features = ['*']; o.name_IDs = ['*']; o.notdef_outline = True
     sb = subset.Subsetter(o); sb.populate(text=LATIN); sb.subset(f)
     f = instancer.instantiateVariableFont(f, {'wdth': 100})
