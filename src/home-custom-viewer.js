@@ -1,6 +1,6 @@
 import { createKeyringViewer } from './keyring-viewer.js';
 import { createClickerViewer } from './clicker-viewer.js';
-import { defaultCustomFont, nameCharacters } from './custom-options.js';
+import { nameCharacters } from './custom-options.js';
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
 
 export function createHomeViewer(type, canvas, host) {
@@ -11,9 +11,9 @@ export function createHomeViewer(type, canvas, host) {
   if(!viewer) return null;
   let version=0;
   return {
-    async render(name, colors) {
+    async render(name, colors, fontKey) {
       const id=++version;
-      const font=await loadPreviewFont(defaultCustomFont(type,document.documentElement.lang));
+      const font=await loadPreviewFont(fontKey);
       if(id!==version) return null;
       const [base,text,fill]=colors;
       if(press){

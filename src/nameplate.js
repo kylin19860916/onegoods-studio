@@ -1,12 +1,12 @@
 import { articulatedNameCharacters, articulatedNameLimit } from '../server/keyring-geometry.mjs';
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
-import { articulatedPriceFor, customFonts, defaultCustomFont, presetFromQuery } from './custom-options.js';
+import { articulatedPriceFor, containsCjk, customFonts, defaultCustomFont, presetFromQuery } from './custom-options.js';
 import { setupWorkbenchOptions } from './custom-workbench.js';
 import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { createKeyringViewer } from './keyring-viewer.js';
 import { setupClicker } from './keyring-clicker.js';
 import { expandChoices } from './keyring-choices.js';
-import { setupFontPicker } from './keyring-font-picker.js';
+import { restrictCustomFont, setupFontPicker } from './keyring-font-picker.js';
 
 const form = document.querySelector('#nameplate-form');
 const preview = document.querySelector('#plate-preview');
@@ -34,6 +34,7 @@ function showKeyringViewer() {
   document.querySelector('#plate-view-hint').hidden = false;
 }
 const previewStatus = document.querySelector('#plate-preview-status');
+const previewFrame = host.closest('.keyring-preview-frame');
 const dimensions = document.querySelector('#keyring-dimensions');
 const headings = document.querySelectorAll('[data-keyring-intro]');
 const keyringPanel = document.querySelector('#name-tag');
@@ -96,11 +97,12 @@ async function render(version) {
       ? dimensions.dataset.label + ' · ' + numbers.join(' × ') + ' mm'
       : previewStatus.dataset.approximate + ' ' + numbers.slice(0, 2).join(' × ') + ' mm';
     previewStatus.textContent = '';
-    host.closest('.keyring-preview-frame').classList.add('is-preview-ready');
+    previewFrame.classList.add('is-preview-ready');
     form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:model.dimensions}));
     showNameState(false);
   } catch (error) {
     if (version !== previewVersion) return;
+    previewFrame.classList.add('is-preview-ready', 'is-preview-invalid');
     dimensions.textContent = '';
     form.dispatchEvent(new CustomEvent('ogs:dimensions'));
     if (error.message === '有字元不在此款支援的字型中。') previewStatus.textContent = previewStatus.dataset.unsupported;
@@ -113,6 +115,9 @@ async function render(version) {
 function queuePreview() {
   if (keyringPanel.hidden) return;
   const version = ++previewVersion;
+  previewFrame.classList.remove('is-preview-ready', 'is-preview-invalid');
+  dimensions.textContent = '';
+  form.dispatchEvent(new CustomEvent('ogs:dimensions'));
   const tooLong = articulated
     && articulatedNameCharacters(nameText.value.trim()).length > articulatedNameLimit;
   nameText.setCustomValidity(tooLong ? previewStatus.dataset.articulatedLength : '');
@@ -131,8 +136,7 @@ function queuePreview() {
   articulatedDetail.hidden = !count || tooLong;
   articulatedDetail.textContent = articulatedDetail.dataset.format.replace('{n}',count);
   if (tooLong) {
-    dimensions.textContent = '';
-    form.dispatchEvent(new CustomEvent('ogs:dimensions'));
+    previewFrame.classList.add('is-preview-ready', 'is-preview-invalid');
     previewStatus.textContent = '';
     showNameState(true);
   } else {
@@ -193,6 +197,7 @@ if (customTabs) {
   const pressForm = clickerPanel.querySelector('form');
   const counter = document.querySelector('#r2-name-counter');
   const feedback = document.querySelector('#r2-name-feedback');
+  const fontNotice = document.querySelector('#r2-font-notice');
   const keyColors = [baseColor,textColor];
   function setKeyPalette(values) {
     keyColors.forEach((group,index)=>{
@@ -235,6 +240,14 @@ if (customTabs) {
     return button;
   });
   function mirrorName() {
+    const fontSelect = activeType === 'nameplate' ? style :
+      activeType === 'keyboard' ? pressForm.elements.clickerKeyFont : pressForm.elements.clickerNameFont;
+    const replacement = restrictCustomFont(fontSelect, shared.value, defaultCustomFont(activeType, language, shared.value));
+    if (replacement) {
+      fontNotice.textContent = fontNotice.dataset.format.replace('{font}', replacement.from).replace('{fallback}', replacement.to);
+    } else if (!containsCjk(shared.value)) {
+      fontNotice.textContent = '';
+    }
     nameText.value = shared.value;
     nameText.dispatchEvent(new Event('input',{ bubbles: true }));
     clicker.setName(shared.value);
@@ -242,6 +255,7 @@ if (customTabs) {
   function choose(type, { focus = false, incoming = [] } = {}) {
     const previousType = activeType;
     activeType = type.id;
+    if (previousType !== activeType) fontNotice.textContent = '';
     const url = new URL(location.href);
     const switched = url.searchParams.get('type') !== type.id;
     if(switched && previousType) ['preset','c1','c2','c3','font','go'].forEach(key=>url.searchParams.delete(key));
@@ -250,7 +264,7 @@ if (customTabs) {
     else url.searchParams.delete('name');
     history.replaceState(null,'',url);
     (type.id !== 'nameplate' ? clickerNameOptions : keyringOptions).prepend(sharedField);
-    shared.setAttribute('aria-describedby', 'r2-name-length-hint r2-name-feedback');
+    shared.setAttribute('aria-describedby', 'r2-name-length-hint r2-font-notice r2-name-feedback');
     shared.removeAttribute('aria-invalid');
     showProduct();
     if(type.id === 'nameplate'){

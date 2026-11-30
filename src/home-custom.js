@@ -31,7 +31,7 @@ function validation() {
 }
 function updateLinks(text) {
   const prefix=/^\/en(?:\/|$)/.test(location.pathname)?'/en/':/^\/zh-cn(?:\/|$)/.test(location.pathname)?'/zh-cn/':'/';
-  const params=new URLSearchParams({type:type.id,font:defaultCustomFont(type.id,document.documentElement.lang)});
+  const params=new URLSearchParams({type:type.id,font:defaultCustomFont(type.id,document.documentElement.lang,text)});
   if(text)params.set('name',text);
   if(activePreset)params.set('preset',activePreset);
   else colors.forEach((color,i)=>params.set('c'+(i+1),color));
@@ -47,12 +47,14 @@ function refresh() {
     : limit&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
   const pressQuote=id==='press'?quoteConnectedClicker(text):null;
-  amount.hidden=id!=='press'||over||!pressQuote;
+  amount.hidden=true;
   amount.textContent=pressQuote?'NT$'+pressQuote.amount:'';
   markPreset(presets,activePreset);
   reset.hidden=!original;
   updateLinks(text);
-  if(over) dimensions.parentElement.hidden=true;
+  host.classList.remove('is-live');
+  host.classList.toggle('is-preview-invalid',over);
+  dimensions.parentElement.hidden=true;
   const version=++generation;
   clearTimeout(timer);
   if(canLoad&&!over) timer=setTimeout(()=>void render(version,text),90);
@@ -68,17 +70,20 @@ async function render(version, text) {
       viewerType=type.id;
     }
     if(!viewer) throw new Error('Preview unavailable');
-    const size=await viewer.render(text||(type.id==='press'?'好物':customOptions[type.id].sample),colors);
+    const name=text||(type.id==='press'?'好物':customOptions[type.id].sample);
+    const font=defaultCustomFont(type.id,document.documentElement.lang,text);
+    const size=await viewer.render(name,colors,font);
     if(version!==generation||!size) return;
     dimensions.textContent=dimensions.dataset.format.replace('{size}',size.slice(0,2).map(Math.round).join(' × '));
     dimensions.parentElement.hidden=false;
     host.classList.add('is-live');
+    amount.hidden=!amount.textContent;
   }catch{
     if(version!==generation) return;
-    dimensions.parentElement.hidden=true;
-    if(type.id==='nameplate'&&text){
+    host.classList.add('is-preview-invalid');
+    if(text){
       field.setAttribute('aria-invalid','true');
-      hint.textContent=hint.dataset.nameplate;
+      hint.textContent=type.id==='nameplate'?hint.dataset.nameplate:hint.dataset.previewError;
     }
   }
 }

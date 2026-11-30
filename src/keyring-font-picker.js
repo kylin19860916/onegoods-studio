@@ -1,4 +1,4 @@
-import { customFonts } from './custom-options.js';
+import { containsCjk, customFonts, latinOnlyCustomFonts } from './custom-options.js';
 
 export const keyringFonts = {
   huninn: 'Huninn-Regular.woff',
@@ -49,6 +49,14 @@ function setupFontChips(select) {
       const option = options.get(key);
       button.setAttribute('aria-label', option.textContent.trim());
       button.append(sample(option));
+      if (latinOnlyCustomFonts.has(key)) {
+        const badge = document.createElement('span');
+        badge.className = 'r2-font-latin-only';
+        badge.textContent = { 'zh-Hant':'英文專用', 'zh-Hans':'英文专用', en:'Latin only' }[document.documentElement.lang];
+        badge.hidden = true;
+        button.dataset.latinOnly = '';
+        button.append(badge);
+      }
       button.addEventListener('click', () => {
         select.value = key;
         select.dispatchEvent(new Event('input', { bubbles: true }));
@@ -60,6 +68,22 @@ function setupFontChips(select) {
   select.addEventListener('input', syncSelection);
   refresh();
   return refresh;
+}
+
+export function restrictCustomFont(select, name, fallback) {
+  const restricted = containsCjk(name);
+  for (const chip of select.nextElementSibling.querySelectorAll('[data-latin-only]')) {
+    chip.disabled = restricted;
+    const badge = chip.querySelector('.r2-font-latin-only');
+    badge.hidden = !restricted;
+    const label = chip.querySelector('.keyring-font-sample').textContent;
+    chip.setAttribute('aria-label', restricted ? label + ', ' + badge.textContent : label);
+  }
+  if (!restricted || !latinOnlyCustomFonts.has(select.value)) return null;
+  const from = select.selectedOptions[0].textContent.trim();
+  select.value = fallback;
+  select.dispatchEvent(new Event('input'));
+  return { from, to: select.selectedOptions[0].textContent.trim() };
 }
 
 export function setupFontPicker(select) {

@@ -1599,3 +1599,26 @@ body[data-page="checkout"] .language-menu > summary {
 .store-custom-design dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; }
 .store-custom-design dd { margin: 0; overflow-wrap: anywhere; }
 #connected-order-error { color: var(--warn); }
+
+
+:is(.r2-custom-editor,[data-home-custom]) .btn-primary:disabled {
+  background: var(--tint);
+  color: var(--ink-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  cursor: not-allowed;
+}
+.r2-font-chips button:disabled {
+  background: var(--tint);
+  color: var(--ink-2);
+  opacity: .65;
+  cursor: not-allowed;
+}
+.r2-font-latin-only:not([hidden]) { display: block; font: 400 var(--fs-1)/1.2 var(--font-body); }
+.r2-custom-editor .keyring-preview-frame:not(.is-preview-ready) :is(canvas,#plate-preview),
+.r2-custom-editor .keyring-preview-frame.is-preview-invalid :is(canvas,#plate-preview) {
+  visibility: hidden;
+}
+.r2-home-visual.is-preview-invalid .r2-preview-loading { display: none; }
+.r2-home-visual:not(.is-live) canvas { visibility: hidden; }
+.studio-values h3 { font-family: var(--font-num); font-weight: 700; }
+:is(#store-custom-design,#store-review-design) dd { font-family: var(--font-body); font-weight: 400; }

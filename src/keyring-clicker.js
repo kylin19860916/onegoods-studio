@@ -112,6 +112,11 @@ export function setupClicker({ active = true } = {}) {
   let renderedSize;
   async function render() {
     const currentVersion = ++version;
+    if (active) {
+      previewFrame.classList.remove('is-preview-ready', 'is-preview-invalid');
+      previewDimensions.textContent = '';
+      form.dispatchEvent(new CustomEvent('ogs:dimensions'));
+    }
     showOrderPrice();
     orderError.hidden = true;
     const style = clickerStyle.value;
@@ -123,15 +128,19 @@ export function setupClicker({ active = true } = {}) {
     nameLimit.hidden = !wholeName;
     for (const colour of [base, keyCap, keyInk, nameInk, nameFill, nameBorder]) colour.sync();
     const letters = mechanicalLetters();
-    const fontChoice = wholeName ? nameFont : keyFont;
     const tooLong = wholeName ? exceedsClickerTextLimit(clickerName.value) : letters.length > mechanicalLimit;
     textLimit.hidden = !tooLong;
     clickerName.setCustomValidity(tooLong ? textLimit.textContent : '');
     const visibleName = form.querySelector('#r2-shared-name') || clickerName;
     visibleName.setAttribute('aria-invalid', String(tooLong));
-    if (tooLong) { previewFrame.classList.add('is-preview-ready'); form.dispatchEvent(new CustomEvent('ogs:dimensions')); return; }
     if (!active) return;
-    if (!viewer) { previewFrame.classList.add('is-preview-ready'); status.textContent = status.dataset.noWebgl; return; }
+    function rejectPreview(message) {
+      previewFrame.classList.add('is-preview-ready', 'is-preview-invalid');
+      status.textContent = message;
+    }
+    if (tooLong) { rejectPreview(''); return; }
+    if (!viewer) { rejectPreview(status.dataset.noWebgl); return; }
+    status.textContent = '';
     try {
       const sources = wholeName
         ? [{ text: clickerName.value.trim() || nameFont.selectedOptions[0].dataset.sample || clickerName.placeholder, font: nameFont.value }]
@@ -140,33 +149,22 @@ export function setupClicker({ active = true } = {}) {
         ...entry, text: entry.text.normalize('NFC'), font: await loadPreviewFont(entry.font),
       })));
       if (currentVersion !== version) return;
-      let unsupported = false;
-      for (const entry of entries) {
-        if ([...entry.text].some(char => char !== ' ' && !entry.font.charToGlyphIndex(char))) {
-          entry.text = '';
-          unsupported = true;
-        }
+      if (entries.some(entry => [...entry.text].some(char => char !== ' ' && !entry.font.charToGlyphIndex(char)))) {
+        rejectPreview(status.dataset.unsupported);
+        return;
       }
       const palette = wholeName
         ? { base: nameBorder.value, cap: nameFill.value, ink: nameInk.value }
         : { base: base.value };
       const size = viewer.update({ keys: entries, style, ...palette });
-      if(!unsupported){
-        renderedSize = size.slice(0, 2).map(n => Number(n.toFixed(1)));
-        renderedVersion = currentVersion;
-        showOrderPrice();
-      }
+      renderedSize = size.slice(0, 2).map(n => Number(n.toFixed(1)));
+      renderedVersion = currentVersion;
+      showOrderPrice();
       previewFrame.classList.add('is-preview-ready');
-      const dimensions = document.querySelector('#clicker-dimensions');
-      dimensions.textContent = dimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
+      previewDimensions.textContent = previewDimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
       form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:size}));
-      status.textContent = unsupported ? status.dataset.unsupported : '';
     } catch {
-      if (currentVersion === version) {
-        previewFrame.classList.add('is-preview-ready');
-        status.textContent = status.dataset.error;
-        form.dispatchEvent(new CustomEvent('ogs:dimensions'));
-      }
+      if (currentVersion === version) rejectPreview(status.dataset.error);
     }
   }
   clickerName.addEventListener('compositionend', render);
@@ -197,7 +195,7 @@ export function setupClicker({ active = true } = {}) {
     const canOrder = orderEnabled && connected;
     startingPrice.textContent = startingPrice.dataset.joined;
     startingPrice.hidden = !connected || Boolean(quote) || Boolean(clickerName.value.trim());
-    orderPanel.hidden = !connected || !quote;
+    orderPanel.hidden = !connected || !quote || renderedVersion !== version;
     orderPrice.textContent = quote ? 'NT$' + quote.amount : '';
     orderStart.textContent = canOrder ? orderStart.dataset.open : orderStart.dataset.closed;
     orderStart.disabled = !canOrder || !quote || renderedVersion !== version;

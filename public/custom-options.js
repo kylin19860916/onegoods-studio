@@ -1,7 +1,14 @@
 export const customFonts = ['sans-tc','gensen-tw','huninn','tw-kai','lilita','nunito','chewy'];
 
-export function defaultCustomFont(type, language) {
-  return type === 'nameplate' ? (language === 'en' ? 'lilita' : 'gensen-tw') : 'sans-tc';
+export const latinOnlyCustomFonts = new Set(['lilita', 'nunito', 'chewy']);
+
+export function containsCjk(name) {
+  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Bopomofo}]/u.test(name);
+}
+
+export function defaultCustomFont(type, language, name = '') {
+  if (type !== 'nameplate') return 'sans-tc';
+  return language === 'en' && !containsCjk(name) ? 'lilita' : 'gensen-tw';
 }
 
 const colors = {

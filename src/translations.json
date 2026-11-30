@@ -1,4 +1,12 @@
 {
+  "{font} 只有英文字，已换成{fallback}。": [
+    "{font} 只有英文字，已換成{fallback}。",
+    "{font} supports Latin characters only. Switched to {fallback}."
+  ],
+  "无法生成预览，请调整名字。": [
+    "無法生成預覽，請調整名字。",
+    "Could not generate the preview. Try a different name."
+  ],
   "'字体',": [
     "'字型',",
     "'Typeface',"
