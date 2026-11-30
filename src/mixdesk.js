@@ -161,3 +161,7 @@ export function mixCard(product, fallbackImage) {
     <div class="mix-card-price"><strong>${amount}</strong><span>${icon('arrow')}</span></div>
   </a>`;
 }
+
+export function colorSwatches(ids) {
+  return ids.map(id => `<span class="knob on"><i style="background:${data.colors[id].hex}"></i>${escapeText(pick(data.colors[id].label))}</span>`).join('');
+}

@@ -34,40 +34,6 @@ function buyAction(p){
  if(!channels.length)return official;
  return `<div class="purchase-platforms" role="group" aria-label="Also on"><div class="purchase-platforms-heading"><p class="purchase-platforms-title">Also on</p></div><div class="purchase-platforms-grid">${channels.map(c=>`<a class="btn-secondary platform-purchase ${c.id}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer"${c.note ? ` title="${c.note}"` : ''}><span class="platform-logo"><img src="${assetUrl(c.logo)}" alt="" width="96" height="48"></span><span class="platform-copy">${c.label}</span></a>`).join('')}</div></div>`+official;
 }
-const studioSources = {
-  "keynade-mx": "assets/keynade/01-front-retouched-v2.jpg",
-  "cai-shi-yun": "/media/33a9e528-53c9-4091-9c03-0e2264915a2c",
-  "enerkey-magnetic-keychain": "/media/2e1e80aa-ddac-4b22-bb49-871879854497",
-  "lucky-stir-stick": "/media/a4473e71-8e1f-4981-a0d9-467fb71662d9"
-};
-function studioPhoto(productId, source) {
-  if (!source || studioSources[productId] !== source) return null;
-  const path='/assets/r2-studio/'+productId;
-  return { url:path+'-800.webp', srcset:path+'-800.webp 800w, '+path+'-1600.webp 1600w' };
-}
-function studioImage(photo, alt, extra) {
-  return `<img src="${photo.url}" srcset="${photo.srcset}" alt="${alt}" width="800" height="800" ${extra}>`;
-}
-const homeProductTeasers = {
-  'keynade-mx': { 'zh-Hant':'12 顆機械鍵，握在掌心按。', 'zh-Hans':'12 颗机械键，握在掌心按。', en:'Twelve mechanical keys, right in your palm.' },
-  'cai-shi-yun': { 'zh-Hant':'踩到屎？恭喜，財運要來了。', 'zh-Hans':'踩到屎？恭喜，财运要来了。', en:"Stepped in it? Congrats — fortune's coming." },
-  'enerkey-magnetic-keychain': { 'zh-Hant':'拇指推開，對準位置又吸回去。', 'zh-Hans':'拇指推开，对准位置又吸回去。', en:'Thumb it apart, line it up, and it pulls back together.' },
-  'lucky-stir-stick': { 'zh-Hant':'攪兩下，屎來運轉。', 'zh-Hans':'搅两下，屎来运转。', en:"Two stirs. Luck's on its way." },
-};
-function productCard(product, compact = false) {
-  const photo=studioPhoto(product.id,product.image);
-  const name=escapeHtml(product.name);
-  const image=photo ? studioImage(photo,name+' product photograph','sizes="(max-width:767px) 50vw, 300px" loading="lazy" decoding="async"') : product.image ? art(product) : '';
-  const heading=`<h3 title="${name}">${name}</h3>`;
-  const price=priceLabel(product);
-  const amount=price ? `<strong>${price}</strong>` : '';
-  const teaser=compact ? homeProductTeasers[product.id]?.[locale] : '';
-  const details=compact
-    ? `<div class="r2-product-name-price">${heading}${amount}</div>${teaser ? `<p class="r2-home-product-teaser">${escapeHtml(teaser)}</p>` : ''}`
-    : ` ${heading}<p>${escapeHtml(product.desc)}</p>${amount}`;
-  return `<a class="r2-product-card" href="product.html?id=${encodeURIComponent(product.id)}">
-    <div class="r2-product-art">${image}</div>${details}</a>`;
-}
 const customCardItems = window.OGSCustomTypes || [];
 const customLocaleIndex=locale==='en'?2:locale==='zh-Hans'?1:0;
 function customImage(item, { sizes = '(max-width:767px) 100vw, 420px', alt = item.text[customLocaleIndex] } = {}) {
@@ -98,7 +64,7 @@ function renderProducts(){
  if(count)count.value=count.dataset.format.replace('{count}',String(filter==='custom'?customCardItems.length:list.length));
  grid.classList.add('r2-product-grid');
  grid.innerHTML=filter==='custom'?customCardItems.map(customCatalogCard).join('')+'<p class="r2-image-note r2-grid-note">3D preview</p>':
-   list.length?list.map(product=>isHome && mixdesk ? mixdesk.mixCard(product,art(product)) : productCard(product,isHome)).join(''):'<p class="catalog-note">Nothing here yet.</p>';
+   list.length?list.map(product=>mixdesk.mixCard(product,art(product))).join(''):'<p class="catalog-note">Nothing here yet.</p>';
 }
 qs('#product-sort')?.addEventListener('change',renderProducts);
 function setFilter(value){filter=value;document.querySelectorAll('[data-filter]').forEach(b=>{const active=b.dataset.filter===value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)});renderProducts();}
@@ -119,13 +85,15 @@ function renderFullProduct(){
  document.title=product.name+' — One Goods Studio';
  const meta=document.querySelector('meta[name="description"]');
  if(meta)meta.content=product.desc||product.name;
- galleryPhotos=product.images||[];
+ const row=mixdesk.specFor(product);
+ const {moduleHead, heading, join, t}=mixdesk;
+ galleryPhotos=row?.placeholder?[]:(product.images||[]).filter(im=>!/(?:AI 輔助|AI 場景|AI 背景)/i.test(im.alt||'')).slice(0,4);
+ const preferred=mixdesk.photoFor(product);
+ galleryPhotos.sort((a,b)=>Number(assetUrl(b.url).endsWith(preferred||'//'))-Number(assetUrl(a.url).endsWith(preferred||'//')));
  const photo=galleryPhotos[0];
- const cover=photo&&studioPhoto(product.id,photo.url);
  const stepIcon=plus=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14 ${plus?'M12 5v14':''}"/></svg>`;
- const gallery=photo?`<figure>${cover ? studioImage(cover,name+' product photograph','id="keynade-main-photo" sizes="(max-width:767px) 100vw, 630px"') : `<img id="keynade-main-photo" src="${escapeHtml(assetUrl(photo.url))}" alt="${name} product photograph">`}</figure>
-   <div class="gallery-thumbs" role="group" aria-label="Product photo views">${galleryPhotos.map((im,i)=>`<button type="button" data-gallery-index="${i}" aria-label="${name} Product view ${i+1}" aria-pressed="${i===0}"><img src="${escapeHtml(assetUrl(im.url))}" alt="" loading="lazy"></button>`).join('')}</div>`:
-   `<div class="r2-product-art">${art(product)}</div>`;
+ const gallery=photo?`<figure><img id="keynade-main-photo" src="${escapeHtml(assetUrl(photo.url))}" alt="${name} product photograph"></figure><div class="gallery-thumbs" role="group" aria-label="Product photo views">${galleryPhotos.map((im,i)=>`<button type="button" data-gallery-index="${i}" aria-label="${name} Product view ${i+1}" aria-pressed="${i===0}"><img src="${escapeHtml(assetUrl(im.url))}" alt="" loading="lazy"></button>`).join('')}</div>`:
+   `<div class="mix-missing-gallery">${mixdesk.placeholder()}<div class="mix-missing-thumbs">${Array.from({length:4},mixdesk.placeholder).join('')}</div></div>`;
  const purchase=buyAction(product);
  const platformLinks=purchase.replace(/<div class="store-order-entry">[\s\S]*?<\/div>/,'');
  const checkout=`checkout.html?product=${encodeURIComponent(product.id)}`;
@@ -139,25 +107,44 @@ function renderFullProduct(){
  const detail=product.keynadeFacts?'<p>All 12 large panels are independent mechanical keys. The top pin pulls out and back in — just for fun.</p><p>Print layers and gold sparkle stay visible. Sound and feel depend on the switches.</p>':'';
  const notes=product.keynadeFacts?'<p>Props in the photos are not included.</p>':'';
  const specs=product.specs.length?`<dl>${product.specs.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
- const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,3);
+ const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,4);
  const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
- target.innerHTML=`<nav class="r2-breadcrumb" aria-label="Breadcrumb"><a href="products.html">Goods</a><span aria-hidden="true">/</span><span>${name}</span></nav>
-   <div class="keynade-intro r2-product-layout"><div class="keynade-gallery">${gallery}${photo?'<p class="r2-photo-caption">Real photos, background retouched.</p>':''}</div>
-   <div class="keynade-summary"><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12-Key Mechanical Fidget Grenade</p>':''}
-   ${priceLabel(product)?`<p class="keynade-price">${priceLabel(product)}</p>`:''}
-   ${paragraphs(product.detail||product.desc)}${facts}${buying}
-   <div class="r2-product-shipping"><p>7-ELEVEN Convenience-store pickup <span data-shipping="pickup"></span> · Black Cat home delivery <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
-   ${platformLinks}
+ const materialImage=galleryPhotos.length>=4?galleryPhotos[3]:null;
+ const specsMaterial=product.specs.filter(spec=>/Material|材質|material/i.test(spec.label)).map(spec=>spec.value).join(' · ');
+ const colorOptions=row?mixdesk.colorSwatches(row.colors):'';
+ const productColorNote=row?.colors.length===1?t('這件目前只有這一組Colors。','这件目前只有这一组Colors。','This piece currently comes in one colorway.'):'';
+ target.innerHTML=`<nav class="r2-breadcrumb" aria-label="Breadcrumb"><a href="products.html">Goods</a><span aria-hidden="true">/</span><span>${name}</span><span class="mono mix-product-code">${row?.code||''}</span></nav>
+ <div class="mix-product-layout">
+   <section class="mod mix-product-gallery">${moduleHead('＝',heading.out(),'OUTPUT',product.name)}<div class="mb keynade-gallery">${gallery}</div></section>
+   <div class="mix-product-summary">
+     <section class="mod mb mix-product-title"><p class="mix-en">${escapeHtml(product.en)}</p><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12-Key Mechanical Fidget Grenade</p>':''}${paragraphs(product.detail||product.desc)}</section>
+     <p class="mono mix-formula-caption">${t('這一件由三組組成','这一件由三组组成','Three parts make this piece')}</p>
+     <section class="mod">${moduleHead('A',heading.a(),'MATERIAL',row?mixdesk.materialLabel(row.material):'')}<div class="mb mix-material-detail">
+       ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('View Material特寫','View Material特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
+       <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs(specsMaterial)}</div></div></section>
+     ${join()}
+     <section class="mod">${moduleHead('B',heading.b(),'COLOR',row?mixdesk.colorLabel(row.colors):'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+     ${join()}
+     <section class="mod">${moduleHead('C',heading.c(),'DESIGN')}<div class="mb">${facts||(product.specs.length?`<div class="keynade-facts">${product.specs.slice(0,3).map(spec=>`<span><b>${escapeHtml(spec.value)}</b>${escapeHtml(spec.label)}</span>`).join('')}</div>`:'')}</div></section>
+     ${join('＝')}
+     <section class="mod">${moduleHead('NT$','购买','CHECKOUT',priceLabel(product))}<div class="mb mix-buy-module">
+       ${priceLabel(product)?`<div class="lcd"><span>A ${row?mixdesk.materialLabel(row.material):''}　B ${row?mixdesk.colorLabel(row.colors):''}　C ${name}</span><b>${priceLabel(product)}</b></div>`:''}
+       ${buying}${platformLinks}
+       <div class="r2-product-shipping"><p>7-ELEVEN Convenience-store pickup <span data-shipping="pickup"></span> · Black Cat home delivery <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
+     </div></section>
+   </div>
+ </div>
+ <section class="mod mix-product-details"><div class="mb"><p class="mono">THE LITTLE DETAILS</p><div class="mix-feature">${detail||paragraphs(product.desc)}${notes}</div><div class="mix-detail-photos">${galleryPhotos.slice(1,3).map(im=>`<img src="${escapeHtml(assetUrl(im.url))}" alt="${name}" loading="lazy">`).join('')}</div>
    <div class="r2-product-details">
      <details><summary><span>About</span>${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
      ${specs||product.included?`<details><summary><span>Specs</span>${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
      <details><summary><span>Shipping and returns</span>${detailChevron}</summary><p>For Shopee or MyShip orders, shipping is set at their checkout.</p><a class="btn-text" href="purchase-policy.html">Returns &amp; policy</a></details>
-   </div></div></div>
-   <section class="r2-product-custom"><div><h2>Want one with your name on it?</h2>
+   </div></div></section>
+ <section class="r2-product-custom mod"><div><h2>Want one with your name on it?</h2>
    <label for="r2-product-name">Name</label><input id="r2-product-name" data-custom-name autocomplete="off">
    <a class="btn-secondary" href="custom.html" data-custom-link>Customize</a></div>
    <figure>${customImage(customCardItems.find(item => item.id === 'press'), { alt: 'Customize a clicker' })}<figcaption>3D preview</figcaption></figure></section>
-   ${other.length?`<section class="r2-block r2-related"><div class="r2-section-head"><h2>More goods</h2><a href="products.html" class="btn-text">View all</a></div><div class="r2-product-grid">${other.map(product=>productCard(product)).join('')}</div></section>`:''}`;
+ ${other.length?`<section class="r2-block r2-related"><div class="r2-section-head"><h2>More goods</h2><a href="products.html" class="btn-text">View all</a></div><div class="r2-product-grid">${other.map(product=>mixdesk.mixCard(product,art(product))).join('')}</div></section>`:''}`;
  target.insertAdjacentHTML('beforeend', mobileBuy);
  renderShippingFees();
  const quantity=qs('#r2-quantity');
@@ -183,7 +170,7 @@ function renderFullProduct(){
    target.querySelectorAll('[data-quantity]').forEach(button=>button.addEventListener('click',()=>sync((quantity.valueAsNumber||1)+Number(button.dataset.quantity))));
  }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-open-policy'))qs('#info-dialog')?.showModal();if(b.dataset.filter)setFilter(b.dataset.filter);if(b.dataset.detail)detail(b.dataset.detail);if(b.hasAttribute('data-close'))b.closest('dialog').close();if(b.dataset.galleryIndex!==undefined){const i=Number(b.dataset.galleryIndex),p=galleryPhotos[i];if(!p)return;const main=qs('#keynade-main-photo');const cover=i===0?studioPhoto(new URLSearchParams(location.search).get('id'),p.url):null;main.src=cover?.url||assetUrl(p.url);main.srcset=cover?.srcset||'';qs('#keynade-main-photo').alt=document.title.split(' — ')[0];document.querySelectorAll('[data-gallery-index]').forEach(x=>x.setAttribute('aria-pressed',x===b));}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-open-policy'))qs('#info-dialog')?.showModal();if(b.dataset.filter)setFilter(b.dataset.filter);if(b.dataset.detail)detail(b.dataset.detail);if(b.hasAttribute('data-close'))b.closest('dialog').close();if(b.dataset.galleryIndex!==undefined){const i=Number(b.dataset.galleryIndex),p=galleryPhotos[i];if(!p)return;const main=qs('#keynade-main-photo');main.src=assetUrl(p.url);qs('#keynade-main-photo').alt=document.title.split(' — ')[0];document.querySelectorAll('[data-gallery-index]').forEach(x=>x.setAttribute('aria-pressed',x===b));}});
 if(qs('#open-info'))qs('#open-info').onclick=()=>qs('#info-dialog').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
 if(qs('#year'))qs('#year').textContent=new Date().getFullYear();
@@ -197,10 +184,8 @@ async function loadCatalog(){
    const data=await r.json();
    categories=data.categories||[];
    products=data.items.map(localize);
-   if (qs('[data-mixdesk]')) {
-     mixdesk=await import('/mixdesk.js');
-     mixdesk.setupHomeMixdesk(products);
-   }
+   if (qs('#products') || qs('#full-product')) mixdesk=await import('/mixdesk.js');
+   if (qs('[data-mixdesk]')) mixdesk.setupHomeMixdesk(products);
    renderCategoryFilters();
    renderProducts();
    renderFullProduct();
