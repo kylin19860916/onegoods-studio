@@ -13,7 +13,58 @@ export const keyringFonts = {
   lilita: 'lilita.woff', chewy: 'chewy.woff', yellowtail: 'yellowtail.woff', blackops: 'blackops.woff',
 };
 
+function sample(option) {
+  const element = document.createElement('span');
+  element.className = 'keyring-font-sample';
+  element.style.fontFamily = '"OGS Preview ' + option.value + '"';
+  element.textContent = option.textContent.trim();
+  return element;
+}
+
+function setupFontChips(select) {
+  const caption = select.parentElement.querySelector('label');
+  caption.removeAttribute('for');
+  caption.id = select.id + '-label';
+  select.hidden = true;
+  select.tabIndex = -1;
+  const group = document.createElement('div');
+  group.className = 'r2-font-chips';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-labelledby', caption.id);
+  select.after(group);
+
+  const featured = ['sans-tc', 'gensen-tw', 'huninn', 'tw-kai', 'lilita', 'nunito'];
+  const options = new Map([...select.options].map(option => [option.value, option]));
+  function syncSelection() {
+    for (const button of group.children) button.setAttribute('aria-pressed', String(button.value === select.value));
+  }
+  function refresh(allowed) {
+    const available = [...options.values()]
+      .filter(option => !option.hidden && !option.closest('optgroup[hidden]'))
+      .map(option => option.value);
+    const choices = allowed ? [...allowed] : [...featured, ...available];
+    if (!choices.slice(0, 6).includes(select.value)) choices.unshift(select.value);
+    group.replaceChildren(...[...new Set(choices)].map(key => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.value = key;
+      button.append(sample(options.get(key)));
+      button.addEventListener('click', () => {
+        select.value = key;
+        select.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      return button;
+    }));
+    syncSelection();
+  }
+  select.addEventListener('input', syncSelection);
+  refresh();
+  return refresh;
+}
+
 export function setupFontPicker(select) {
+  if (select.closest('.r2-custom-editor')) return setupFontChips(select);
+
   const picker = document.createElement('details');
   picker.className = 'keyring-font-picker';
   const summary = document.createElement('summary');
@@ -24,44 +75,15 @@ export function setupFontPicker(select) {
   menu.className = 'keyring-font-menu';
   picker.append(menu);
   const radios = [];
-  const quick = document.createElement('div');
-  quick.className = 'r2-font-chips';
-  const quickChoices = ['gensen-tw','huninn','tw-kai','lilita','nunito','chewy'];
-  const workbench = Boolean(select.closest('.r2-custom-editor'));
-  function sample(option) {
-    const element = document.createElement('span');
-    element.className = 'keyring-font-sample';
-    element.style.fontFamily = '"OGS Preview ' + option.value + '"';
-    element.textContent = option.textContent.trim();
-    return element;
-  }
   function update() {
     const option = select.selectedOptions[0];
     selected.replaceChildren(sample(option));
     radios.forEach(input => { input.checked = input.value === select.value; });
-    for (const button of quick.children) button.setAttribute('aria-pressed', String(button.value === select.value));
   }
   function refresh(allowed) {
     menu.replaceChildren();
     radios.length = 0;
     picker.open = false;
-    if (workbench) {
-      const visibleChoices = allowed ? [...allowed] : quickChoices;
-      quick.replaceChildren(...visibleChoices.map(key => {
-        const option = [...select.options].find(option => option.value === key);
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.value = key;
-        button.append(sample(option));
-        button.addEventListener('click', () => {
-          select.value = key;
-          update();
-          select.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-        return button;
-      }));
-      picker.hidden = Boolean(allowed);
-    }
     for (const group of select.querySelectorAll('optgroup:not([hidden])')) {
       const options = [...group.children].filter(option => allowed ? allowed.has(option.value) : !option.hidden);
       if (!options.length) continue;
@@ -110,7 +132,7 @@ export function setupFontPicker(select) {
   selected.id = select.id + '-selected-font';
   summary.setAttribute('aria-labelledby', caption.id + ' ' + selected.id);
   select.hidden = true;
-  select.after(...(workbench ? [quick, picker] : [picker]));
+  select.after(picker);
   refresh();
   return refresh;
 }

@@ -141,9 +141,9 @@ function renderFullProduct(){
    <div class="r2-product-shipping"><p>7-ELEVEN Convenience-store pickup <span data-shipping="pickup"></span> · Black Cat home delivery <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
    ${platformLinks}
    <div class="r2-product-details">
-     <details><summary>介绍${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
-     ${specs||product.included?`<details><summary>规格${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
-     <details><summary>Shipping and returns${detailChevron}</summary><p>For Shopee or MyShip orders, shipping is set at their checkout.</p><a class="btn-text" href="purchase-policy.html">Returns &amp; policy</a></details>
+     <details><summary><span>About</span>${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
+     ${specs||product.included?`<details><summary><span>Specs</span>${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
+     <details><summary><span>Shipping and returns</span>${detailChevron}</summary><p>For Shopee or MyShip orders, shipping is set at their checkout.</p><a class="btn-text" href="purchase-policy.html">Returns &amp; policy</a></details>
    </div></div></div>
    <section class="r2-product-custom"><div><h2>Want one with your name on it?</h2>
    <label for="r2-product-name">Name</label><input id="r2-product-name" data-custom-name autocomplete="off">

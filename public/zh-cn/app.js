@@ -141,9 +141,9 @@ function renderFullProduct(){
    <div class="r2-product-shipping"><p>7-ELEVEN 超商取货 <span data-shipping="pickup"></span> · 黑猫宅配 <span data-shipping="home"></span></p><p>收到 7 天内可申请退货 <a href="purchase-policy.html">售后说明</a></p></div>
    ${platformLinks}
    <div class="r2-product-details">
-     <details><summary>介绍${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
-     ${specs||product.included?`<details><summary>规格${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
-     <details><summary>配送与退换${detailChevron}</summary><p>在蝦皮、賣貨便下单的，运费以该平台结账为准。</p><a class="btn-text" href="purchase-policy.html">售后说明</a></details>
+     <details><summary><span>介绍</span>${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
+     ${specs||product.included?`<details><summary><span>规格</span>${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
+     <details><summary><span>配送与退换</span>${detailChevron}</summary><p>在蝦皮、賣貨便下单的，运费以该平台结账为准。</p><a class="btn-text" href="purchase-policy.html">售后说明</a></details>
    </div></div></div>
    <section class="r2-product-custom"><div><h2>也想要一个有你名字的？</h2>
    <label for="r2-product-name">名字</label><input id="r2-product-name" data-custom-name autocomplete="off">
