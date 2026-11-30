@@ -1333,6 +1333,8 @@ html[lang="zh-Hans"] {
 }
 body { font-family: var(--font-body); font-weight: 400; font-synthesis: none; }
 h1, h2 { font-family: var(--font-head); font-weight: 900; letter-spacing: 0; }
+html[lang="en"] body { letter-spacing: .015em; }
+html[lang="en"] :is(h1,h2,h3,.r2-header nav,.r2-font-chips button,.r2-home-tabs button,.r2-shared-field input,.r2-home-controls input) { letter-spacing: .02em; }
 :is(h3, .button, .btn-primary, .btn-secondary, .btn-text, header nav, .language-menu, .r2-service strong,
     .r2-custom-tabbar [role="tab"], .clicker-style-picker label, .r2-dispatch, .r2-buy-info dt, .r2-buy-info summary,
     .r2-product-details summary, .platform-copy strong, .keyring-step legend, .nameplate-field > span,
@@ -1391,9 +1393,10 @@ h1, h2 { font-family: var(--font-head); font-weight: 900; letter-spacing: 0; }
 input[aria-invalid="true"] + [data-name-hint] { color: var(--warn); font-weight: 600; }
 .r2-preset-label { margin-block: 12px 6px; font: 600 14px var(--font-ui); }
 .r2-presets { display: flex; flex-wrap: wrap; gap: 6px; }
-.r2-preset { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
-.r2-preset-colors { display: inline-flex; padding-inline-start: 3px; }
-.r2-preset-colors i { width: 18px; height: 18px; border: 1.5px solid white; border-radius: 50%; margin-inline-start: -3px; box-shadow: 0 0 0 .5px var(--line-strong); }
+.r2-preset { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding-inline: 8px; }
+.r2-preset-colors { display: inline-flex; gap: 2px; }
+.r2-preset-colors i { width: 18px; height: 18px; border: 1.5px solid white; border-radius: 50%; box-shadow: 0 0 0 .5px var(--line-strong); }
+.r2-preset[aria-pressed="true"] { border-color: var(--brand-ink); }
 .r2-home-custom-bottom { border-top: 1px solid var(--line); margin-block-start: 14px; padding-block-start: 12px; }
 .r2-home-custom-bottom p { margin: 0 0 6px; }
 .r2-order-price { color: var(--brand-ink); }
@@ -1511,6 +1514,7 @@ body[data-page="about"] button.close svg { width: 24px; height: 24px; }
 .r2-custom-guide details[open] summary svg { transform: rotate(45deg); }
 
 .r2-font-chips .keyring-font-sample { white-space: normal; overflow-wrap: anywhere; display: inline-block; max-width: 100%; }
+html[lang="en"] .r2-font-chips .keyring-font-sample { font-size: 13px; line-height: 1.2; text-wrap: balance; }
 .r2-order-bar #connected-order { margin: 0; color: var(--brand-ink); }
 #connected-order-price { font: 700 16px var(--font-num); }
 @media (min-width: 768px) {
@@ -1522,10 +1526,6 @@ body[data-page="about"] button.close svg { width: 24px; height: 24px; }
     overflow-x: auto;
     padding: 2px;
   }
-  html[lang="en"] .r2-custom-editor .r2-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
-  html[lang="en"] .r2-custom-editor .r2-preset { padding-inline: 6px; min-width: 0; width: 100%; gap: 4px; font-size: 13px; letter-spacing: -.015em; }
-  html[lang="en"] .r2-custom-editor .r2-preset-colors { flex: none; }
-  html[lang="en"] .r2-custom-editor .r2-preset-label-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
   html[lang="en"] .r2-custom-editor .r2-font-chips .keyring-font-sample { font-size: 13px; line-height: 1.2; }
 }
 body[data-page="checkout"] .site-footer { background: var(--surface); border-top: 1px solid var(--line); }

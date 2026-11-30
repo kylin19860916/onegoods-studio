@@ -13,11 +13,17 @@ export const keyringFonts = {
   lilita: 'lilita.woff', chewy: 'chewy.woff', yellowtail: 'yellowtail.woff', blackops: 'blackops.woff',
 };
 
-function sample(option) {
+function sample(option, splitAfter) {
   const element = document.createElement('span');
   element.className = 'keyring-font-sample';
   element.style.fontFamily = '"OGS Preview ' + option.value + '"';
-  element.textContent = option.textContent.trim();
+  const name = option.textContent.trim();
+  if (splitAfter) {
+    const words = name.split(' ');
+    element.append(words.slice(0, splitAfter).join(' '), document.createElement('br'), words.slice(splitAfter).join(' '));
+  } else {
+    element.textContent = name;
+  }
   return element;
 }
 
@@ -33,6 +39,7 @@ function setupFontChips(select) {
   group.setAttribute('aria-labelledby', caption.id);
   select.after(group);
 
+  const englishLineBreaks = document.documentElement.lang === 'en' ? { 'gensen-tw': 1, 'tw-kai': 2 } : {};
   const featured = ['sans-tc', 'gensen-tw', 'huninn', 'tw-kai', 'lilita', 'nunito'];
   const options = new Map([...select.options].map(option => [option.value, option]));
   function syncSelection() {
@@ -48,7 +55,9 @@ function setupFontChips(select) {
       const button = document.createElement('button');
       button.type = 'button';
       button.value = key;
-      button.append(sample(options.get(key)));
+      const option = options.get(key);
+      button.setAttribute('aria-label', option.textContent.trim());
+      button.append(sample(option, englishLineBreaks[key]));
       button.addEventListener('click', () => {
         select.value = key;
         select.dispatchEvent(new Event('input', { bubbles: true }));

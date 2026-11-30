@@ -3,21 +3,18 @@ const colors = {
   honey:'#f2c879', charcoal:'#393142',
 };
 
-const labels = {
-  lavenderMilk: ['薰衣草牛奶','薰衣草牛奶','Lavender Milk'],
-  mintCream: ['薄荷奶白','薄荷奶白','Mint Cream'],
-  peachCream: ['蜜桃奶霜','蜜桃奶霜','Peach Cream'],
-  honeyLavender: ['蜂蜜薰衣草','蜂蜜薰衣草','Honey Lavender'],
-  toastedMarshmallow: ['棉花糖炭烤','棉花糖炭烤','Toasted Marshmallow'],
-  mintChoc: ['薄荷巧克力','薄荷巧克力','Mint Choc'],
-  honeyButter: ['蜂蜜奶油','蜂蜜奶油','Honey Butter'],
-  peachSoda: ['蜜桃汽水','蜜桃汽水','Peach Soda'],
-  grapeNight: ['葡萄夜','葡萄夜','Grape Night'],
-  mintForest: ['薄荷森林','薄荷森林','Mint Forest'],
-  honeyCharcoal: ['蜂蜜炭烤','蜂蜜炭烤','Honey Charcoal'],
+const colorLabels = {
+  white: ['奶油白', '奶油白', 'Cream'],
+  lavender: ['薰衣草紫', '薰衣草紫', 'Lavender'],
+  mint: ['薄荷綠', '薄荷绿', 'Mint'],
+  peach: ['蜜桃粉', '蜜桃粉', 'Peach'],
+  honey: ['蜂蜜金', '蜂蜜金', 'Honey gold'],
+  charcoal: ['炭灰', '炭灰', 'Charcoal'],
 };
 
-const entries = rows => rows.map(([id,...values])=>({ id, text: labels[id], colors: values.map(key=>colors[key]) }));
+const entries = rows => rows.map(([id,...values])=>({
+  id, colors: values.map(key=>colors[key]), labels: values.map(key=>colorLabels[key]),
+}));
 
 // Field order is contour and letters, or cap/border, letters and base/inset for press.
 export const customOptions = {
@@ -63,6 +60,7 @@ export function renderPresets(panel, type, values, locale, select) {
     chip.className='r2-preset';
     chip.dataset.preset=preset.id;
     chip.setAttribute('aria-pressed',String(preset.colors.every((color,i)=>color===values[i])));
+    chip.setAttribute('aria-label',preset.labels.map(label=>label[locale]).join(locale===2?', ':'、'));
     const dots=document.createElement('span');
     dots.className='r2-preset-colors';
     dots.setAttribute('aria-hidden','true');
@@ -71,10 +69,7 @@ export function renderPresets(panel, type, values, locale, select) {
       dot.style.backgroundColor=color;
       dots.append(dot);
     }
-    const label=document.createElement('span');
-    label.className='r2-preset-label-text';
-    label.textContent=preset.text[locale];
-    chip.append(dots,label);
+    chip.append(dots);
     chip.addEventListener('click',()=>select(preset.colors,preset.id));
     return chip;
   }));
