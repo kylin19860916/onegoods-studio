@@ -7,8 +7,11 @@ src, dist = root / 'src', root / 'public'
 translations = json.loads((src / 'translations.json').read_text())
 pattern = re.compile('|'.join(re.escape(k) for k in sorted(translations, key=len, reverse=True)))
 origin = 'https://onegoods.studio'
-build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes()).hexdigest()[:12]
+build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + (dist / 'assets/fonts/site/fonts.css').read_bytes()).hexdigest()[:12]
 locales = [('zh-Hant', '', 0), ('zh-Hans', 'zh-cn', None), ('en', 'en', 1)]
+
+site_fonts = dist / 'assets' / 'fonts' / 'site'
+site_font_css = (site_fonts / 'fonts.css').read_text()
 
 workspace_source = (src / 'nameplate.html').read_text()
 service_markup = (src / 'service-strip.inc').read_text().strip()
@@ -36,6 +39,14 @@ for lang, folder, column in locales:
         meta = f'<link rel="canonical" href="{canonical}">'
         for alt, directory, _ in locales:
             meta += f'<link rel="alternate" hreflang="{alt}" href="{origin}/{directory + "/" if directory else ""}{page.name}">'
+        # Preload only the active locale's storefront fonts. The checkout HTML stays structurally stable.
+        if page.name not in {'checkout.html', 'internal-checkout.html'}:
+            fonts = ['dynapuff']
+            if lang != 'en':
+                region = 'tc' if lang == 'zh-Hant' else 'sc'
+                fonts += [f'swei-{region}-{weight}-core' for weight in (900, 700)]
+            preload = ''.join(f'<link rel="preload" href="/assets/fonts/site/{font}.woff2" as="font" type="font/woff2" crossorigin>' for font in fonts)
+            text = text.replace('<link rel="stylesheet" href=', preload + '<link rel="stylesheet" href=', 1)
         text = text.replace('</head>', meta + '</head>')
         if '</header>' in text:
             options = []
@@ -68,7 +79,7 @@ for lang, folder, column in locales:
         script = script.replace('makerworld.com/zh/', 'makerworld.com/en/')
     (target / 'app.js').write_text(script)
     (target / 'checkout-address-search.js').write_text(translate((src / 'checkout-address-search.js').read_text()))
-(dist / 'style.css').write_text((src / 'style.css').read_text())
+(dist / 'style.css').write_text(site_font_css + (src / 'style.css').read_text())
 for script_name in ('checkout-preview.js', 'checkout-preview-shipping.js'):
     (dist / script_name).write_text((src / script_name).read_text())
 (dist / 'taiwan-address.js').write_text((src / 'taiwan-address.js').read_text().replace('__OGS_TW_ADDRESS_DATA__', (src / 'taiwan-address-data.json').read_text().strip()))

@@ -20,8 +20,11 @@
   --r-card: 16px;
   --r-img: 12px;
   --r-input: 12px;
-  --font-head: "OGS Heading Rounded", "PingFang TC", sans-serif;
-  --font-body: "PingFang TC", "Noto Sans TC", sans-serif;
+  --font-sys: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", "Noto Sans CJK TC", sans-serif;
+  --font-head: "OGS Latin", "OGS Swei", var(--font-sys);
+  --font-ui: "OGS Latin", "OGS Swei", var(--font-sys);
+  --font-num: "OGS Latin", "OGS Swei", var(--font-sys);
+  --font-body: var(--font-sys);
   --container: 1200px;
   --gutter: clamp(20px, 4vw, 40px);
   --shadow-1: 0 1px 2px rgba(41, 35, 49, .06), 0 8px 24px rgba(41, 35, 49, .08);
@@ -114,9 +117,7 @@ html[lang="en"] .product-meta{letter-spacing:.03em;flex-wrap:wrap}
 .products .product-art{width:100%;max-width:100%;box-sizing:border-box}
 @media(max-width:650px){.shop .products{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-@font-face{font-family:"OGS Site Heading";src:url("assets/fonts/keyring/NotoSansTC-Bold.woff") format("woff");font-style:normal;font-weight:700;font-display:swap}
 @font-face{font-family:"OGS Heading Rounded";src:url("assets/fonts/ogs-heading-rounded-v2.woff2") format("woff2");font-style:normal;font-weight:200 900;font-display:optional}
-html :is(h1,h2){font-family:"OGS Site Heading","PingFang TC",sans-serif;font-weight:700;font-synthesis:none}
 html[lang="zh-Hant"] :is(h1,h2){letter-spacing:-.025em}
 html[lang="zh-Hant"] h2{line-height:1.35}
 
@@ -841,9 +842,10 @@ footer.site-footer > small { grid-column: 1 / -1; font-size: 12px; color: var(--
   padding-inline: var(--gutter);
 }
 body[data-page] { font: 400 16px/1.6 var(--font-body); }
-body[data-page] :is(h1, h2, h3) {
+body[data-page] :is(h1, h2) {
   font-family: var(--font-head);
-  letter-spacing: -.015em;
+  letter-spacing: 0;
+  font-weight: 900;
   text-wrap: balance;
 }
 body[data-page] :is(.price, .keynade-price, .product-card-price, output) {
@@ -859,7 +861,7 @@ body[data-page] .eyebrow { display: none; }
   padding: 0 26px;
   border: 0;
   border-radius: var(--r-btn);
-  font: 700 16px/1.25 var(--font-body);
+  font: 600 16px/1.25 var(--font-ui);
   white-space: nowrap;
 }
 .btn-primary { background: var(--cta-bg); color: var(--cta-ink); }
@@ -933,7 +935,7 @@ body[data-page="home"] { --home-hero-bg: #E5D5F5; }
   padding: clamp(22px, 3.2vw, 48px); width: min(500px, 42vw);
   background: var(--brand-ink); color: var(--cta-ink); border-radius: 28px;
 }
-.r2-hero-copy h1 { font-size: clamp(42px, 6vw, 68px); font-weight: 850; margin: 0 0 var(--sp-5); }
+.r2-hero-copy h1 { font-size: clamp(42px, 6vw, 68px); font-weight: 900; margin: 0 0 var(--sp-5); }
 .r2-hero-copy p { font-size: clamp(14px,1.18vw,18px); margin: 0 0 var(--sp-6); color: var(--on-purple-2); }
 .r2-hero-copy p span { display: inline-block; }
 .r2-hero-copy p span::before { content: "｜"; }
@@ -997,7 +999,7 @@ body[data-page="home"] { --home-hero-bg: #E5D5F5; }
 .r2-product-card:hover .r2-product-art img { transform: scale(1.03); }
 .r2-product-card h3 { font-size: 19px; margin: var(--sp-3) 0 var(--sp-1); }
 .r2-product-card p { margin: 0 0 var(--sp-2); color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 14px; }
-.r2-product-card strong { margin-top: auto; font: 800 19px var(--font-head); color: var(--brand-ink); }
+.r2-product-card strong { margin-top: auto; font: 700 19px var(--font-num); color: var(--brand-ink); }
 @media (min-width: 768px) and (max-width: 1023px) { .r2-product-grid.products, .r2-product-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 767px) {
   .r2-product-grid.products, .r2-product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 12px; }
@@ -1017,7 +1019,7 @@ body[data-page="home"] { --home-hero-bg: #E5D5F5; }
 .r2-product-layout .gallery-thumbs button { width: 72px; height: 72px; border-radius: 10px; padding: 0; }
 .r2-product-layout .gallery-thumbs button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--cta-bg); }
 .r2-product-layout .keynade-summary h1 { font-size: clamp(32px, 5vw, 48px); margin: 0; }
-.r2-product-layout .keynade-price { color: var(--brand-ink); font: 800 32px var(--font-head); }
+.r2-product-layout .keynade-price { color: var(--brand-ink); font: 700 32px var(--font-num); }
 .r2-photo-caption { color: var(--ink-2); font-size: 13px; }
 .r2-buy-row { display: grid; grid-template-columns: auto 1fr; gap: var(--sp-3); margin-block: var(--sp-5); }
 .r2-quantity { display: flex; align-items: center; border: 1px solid var(--line-strong); border-radius: var(--r-btn); }
@@ -1353,3 +1355,25 @@ body[data-page="home"] > main.r2-home { width: 100%; }
 #checkout-method-options label:has(:checked) span:last-child { color: var(--on-purple-2); }
 .checkout-notice { background: var(--brand-soft); }
 .r2-product-layout .platform-purchase { background: var(--surface); border-color: var(--line-strong); }
+
+/* Display, interface and body typography. Product-font samples keep their own font. */
+html[lang="zh-Hans"] {
+  --font-sys: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-head: "OGS Latin", "OGS Swei SC", var(--font-sys);
+  --font-ui: "OGS Latin", "OGS Swei SC", var(--font-sys);
+  --font-num: "OGS Latin", "OGS Swei SC", var(--font-sys);
+}
+body { font-family: var(--font-body); font-weight: 400; font-synthesis: none; }
+h1, h2 { font-family: var(--font-head); font-weight: 900; letter-spacing: 0; }
+:is(h3, .button, .btn-primary, .btn-secondary, .btn-text, header nav, .language-menu, .r2-service strong,
+    .r2-custom-tabbar [role="tab"], .clicker-style-picker label, .r2-dispatch, .r2-buy-info dt, .r2-buy-info summary,
+    .r2-product-details summary, .platform-copy strong, .keyring-step legend, .nameplate-field > span,
+    .r2-editor-name label, .nameplate-form label, .nameplate-form legend, .checkout-progress,
+    .checkout-card label, .checkout-card legend, .store-order-panel label, #checkout-method-options label) {
+  font-family: var(--font-ui); font-weight: 600;
+}
+:is(.price, .keynade-price, .product-card-price, .r2-mobile-buy strong, .r2-order-price,
+    .checkout-totals dd, .store-order-panel dd, .keynade-facts b) { font-family: var(--font-num); font-weight: 700; }
+.keynade-facts span { background: var(--brand-soft); }
+.keynade-facts b { color: var(--brand-ink); }
+:is(input[data-custom-name], #r2-shared-name) { font-family: "OGS Latin", var(--font-sys); font-weight: 600; }
