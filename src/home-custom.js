@@ -48,6 +48,7 @@ function refresh() {
   const id=type.id;
   const pressQuote=id==='press'?quoteConnectedClicker(text):null;
   amount.hidden=true;
+  card.querySelector('[data-home-lcd-price]').textContent='';
   amount.textContent=pressQuote?'NT$'+pressQuote.amount:'';
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=text||customOptions[id].sample;
@@ -82,6 +83,7 @@ async function render(version, text) {
     dimensions.parentElement.hidden=false;
     host.classList.add('is-live');
     amount.hidden=!amount.textContent;
+    card.querySelector('[data-home-lcd-price]').textContent=amount.textContent;
   }catch{
     if(version!==generation) return;
     host.classList.add('is-preview-invalid');

@@ -7,7 +7,7 @@ export const escapeText = (value) => String(value ?? '').replace(/[&<>"']/g, cha
 export const specFor = (product) => data.goods[product?.id];
 export const photoFor = (product) => specFor(product)?.image;
 export const cutoutFor = (product) => specFor(product)?.cutout || photoFor(product);
-export const priceLabel = (product) => product?.price != null && Number.isFinite(Number(product.price))
+export const priceLabel = (product) => product?.price != null && !(typeof product.price==='string'&&!product.price.trim()) && Number.isFinite(Number(product.price))
   ? 'NT$' + Number(product.price).toLocaleString() : '';
 export const materialLabel = (ids=[]) => ids.map(id => pick(data.materials[id].short)).join('＋') + (ids.length ? ' PLA' : '');
 export const colorLabel = (ids=[]) => ids.map(id => pick(data.colors[id].label)).join('・');

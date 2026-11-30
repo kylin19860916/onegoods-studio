@@ -114,7 +114,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
     [...form.querySelectorAll('.clicker-style-settings')];
   const textTitle=t('文字與字體','文字与字体','Text & font');
   const closed=t('即將開放','即将开放','Coming soon');
-  const noPrice=t('價格尚未公布','价格尚未公布','Price pending');
+  const noPrice=t('價格尚未公佈','价格尚未公布','Price pending');
   const matte=t('霧面 PLA','雾面 PLA','Matte PLA');
   function heading(parent,key,title,code,value) {
     const node=document.createElement('div');
@@ -162,7 +162,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const priceScreen=lcd(), staircase=document.createElement('ol'), comingCopy=document.createElement('p');
   staircase.className='mix-price-stair';
   comingCopy.className='hint mix-coming-copy';
-  comingCopy.textContent=t('預覽、改名字、換配色都能先玩；價格公布後就能下單。','预览、改名字、换配色都能先玩；价格公布后就能下单。','Try the preview, names and colors. Ordering opens once pricing is announced.');
+  comingCopy.textContent=t('預覽、改名字、換配色都能先玩；價格公佈後就能下單。','预览、改名字、换配色都能先玩；价格公布后就能下单。','Try the preview, names and colors. Ordering opens once pricing is announced.');
   for(let count=1;count<=8;count++){
     const tier=quoteConnectedClicker('A'.repeat(count));
     const item=document.createElement('li');

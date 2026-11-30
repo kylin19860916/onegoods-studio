@@ -89,7 +89,8 @@ function renderFullProduct(){
  const {moduleHead, heading, join, t}=mixdesk;
  galleryPhotos=row?.placeholder?[]:(product.images||[]).filter(im=>!/(?:AI 輔助|AI 場景|AI 背景)/i.test(im.alt||'')).slice(0,4);
  const preferred=mixdesk.photoFor(product);
- galleryPhotos.sort((a,b)=>Number(assetUrl(b.url).endsWith(preferred||'//'))-Number(assetUrl(a.url).endsWith(preferred||'//')));
+ const preferredPhoto = (image) => new URL(assetUrl(image.url),location.href).pathname === preferred;
+ galleryPhotos.sort((a,b)=>Number(preferredPhoto(b))-Number(preferredPhoto(a)));
  const photo=galleryPhotos[0];
  const stepIcon=plus=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14 ${plus?'M12 5v14':''}"/></svg>`;
  const gallery=photo?`<figure><img id="keynade-main-photo" src="${escapeHtml(assetUrl(photo.url))}" alt="${name} product photograph"></figure><div class="gallery-thumbs" role="group" aria-label="Product photo views">${galleryPhotos.map((im,i)=>`<button type="button" data-gallery-index="${i}" aria-label="${name} Product view ${i+1}" aria-pressed="${i===0}"><img src="${escapeHtml(assetUrl(im.url))}" alt="" loading="lazy"></button>`).join('')}</div>`:
@@ -127,10 +128,10 @@ function renderFullProduct(){
      ${join()}
      <section class="mod">${moduleHead('C',heading.c(),'DESIGN')}<div class="mb">${facts||(product.specs.length?`<div class="keynade-facts">${product.specs.slice(0,3).map(spec=>`<span><b>${escapeHtml(spec.value)}</b>${escapeHtml(spec.label)}</span>`).join('')}</div>`:'')}</div></section>
      ${join('＝')}
-     <section class="mod">${moduleHead('NT$','购买','CHECKOUT',priceLabel(product))}<div class="mb mix-buy-module">
+     <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'CHECKOUT',priceLabel(product))}<div class="mb mix-buy-module">
        ${priceLabel(product)?`<div class="lcd"><span>A ${row?mixdesk.materialLabel(row.material):''}　B ${row?mixdesk.colorLabel(row.colors):''}　C ${name}</span><b>${priceLabel(product)}</b></div>`:''}
        ${buying}${platformLinks}
-       <div class="r2-product-shipping"><p>7-ELEVEN Convenience-store pickup <span data-shipping="pickup"></span> · Black Cat home delivery <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
+       <div class="r2-product-shipping"><p>7-ELEVEN 超商取貨 <span data-shipping="pickup"></span> · 黑貓宅配 <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
      </div></section>
    </div>
  </div>
@@ -183,8 +184,8 @@ async function loadCatalog(){
    if(!r.ok)throw Error('catalog');
    const data=await r.json();
    categories=data.categories||[];
-   products=data.items.map(localize);
    if (qs('#products') || qs('#full-product')) mixdesk=await import('/mixdesk.js');
+   products=data.items.map(localize);
    if (qs('[data-mixdesk]')) mixdesk.setupHomeMixdesk(products);
    renderCategoryFilters();
    renderProducts();
@@ -277,14 +278,14 @@ function renderStoreCheckout(){
      delivery.value='pickup';
      qs('#store-preview-note').hidden=false;qs('#store-preview-note').textContent=checkoutUrl.searchParams.get('map')==='live'?'The live map is for store-selection verification only. Use a sandbox store for the complete test.':'Internal test · Uses an ECPay sandbox store. No real charge or shipment.';
    }
-   delivery.querySelector('[value=home]').textContent = 'Black Cat home delivery · NT$' + storePayment.shipping;
+   delivery.querySelector('[value=home]').textContent = '黑貓宅配 · NT$' + storePayment.shipping;
    address.hidden = address.disabled = false;
    pay.textContent = test?'Continue to ECPay test payment':'Continue to ECPay';
  }
  if (!test) delivery.value='home';
  if (!livePickup && !test) delivery.querySelector('[value=pickup]').remove();
  else {
-   delivery.querySelector('[value=pickup]').textContent='7-ELEVEN Convenience-store pickup · NT$'+storePayment.pickupShipping;
+   delivery.querySelector('[value=pickup]').textContent='7-ELEVEN 超商取貨 · NT$'+storePayment.pickupShipping;
  }
  if(!storePayment.enabled)pay.textContent='View buying options';
  const shippingFee=()=>delivery.value==='pickup'?storePayment.pickupShipping:(storePayment.shipping??100);
