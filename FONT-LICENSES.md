@@ -20,3 +20,10 @@ labels. Older font files remain available for saved drafts and order exports.
 | 源泉圓體 | GenSen Rounded 2 TW Bold, v2.100 | [ButTaiwan](https://github.com/ButTaiwan/gensen-font/releases/tag/v2.100) · [OFL 1.1](public/assets/fonts/keyring/GenSenRounded-OFL.txt) |
 | 臺灣正楷 | 全字庫正楷體 TW-Kai-98_1 v11508.01 | [數位發展部 CNS11643 全字庫](https://www.cns11643.gov.tw/opendata/Fonts_Kai.zip) · [OFL 1.1](public/assets/fonts/keyring/TW-Kai-OFL.txt) |
 | 源雲明體 | GenWan Mincho 2 TW SemiBold, v2.100 | [ButTaiwan](https://github.com/ButTaiwan/genwan-font/releases/tag/v2.100) · [OFL 1.1](public/assets/fonts/keyring/GenWanMin-OFL.txt) |
+
+## Mix Desk interface fonts
+Self-hosted Fontsource WOFF2 subsets, licensed under SIL OFL 1.1.
+- [noto-sans-tc](https://github.com/notofonts/noto-cjk) via [@fontsource/noto-sans-tc 5.3.1](https://www.npmjs.com/package/@fontsource/noto-sans-tc/v/5.3.1). Weights 400, 500, 700. License at `public/assets/fonts/noto-sans-tc/OFL.txt`.
+- [noto-sans-sc](https://github.com/notofonts/noto-cjk) via [@fontsource/noto-sans-sc 5.3.1](https://www.npmjs.com/package/@fontsource/noto-sans-sc/v/5.3.1). Weights 400, 500, 700. License at `public/assets/fonts/noto-sans-sc/OFL.txt`.
+- [space-grotesk](https://github.com/floriankarsten/space-grotesk) via [@fontsource/space-grotesk 5.3.0](https://www.npmjs.com/package/@fontsource/space-grotesk/v/5.3.0). Weights 500, 700. License at `public/assets/fonts/space-grotesk/OFL.txt`.
+- [jetbrains-mono](https://github.com/JetBrains/JetBrainsMono) via [@fontsource/jetbrains-mono 5.3.0](https://www.npmjs.com/package/@fontsource/jetbrains-mono/v/5.3.0). Weights 400, 500. License at `public/assets/fonts/jetbrains-mono/OFL.txt`.

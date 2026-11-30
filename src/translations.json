@@ -139,10 +139,22 @@
     "%E5%9C%98%E9%AB%94%EF%BC%8F%E4%BC%81%E6%A5%AD%E8%A8%82%E8%A3%BD%E6%B4%BD%E8%A9%A2",
     "Group%20%2F%20corporate%20order"
   ],
-  "键盘按压款": ["鍵盤按壓款", "Keyboard clicker"],
-  "连字按压款": ["連字按壓款", "Name clicker"],
-  "载入中": ["載入中", "Loading"],
-  "名牌、键盘按压、连字按压": ["名牌、鍵盤按壓、連字按壓", "Name tags, keyboard clickers, name clickers"],
+  "键盘按压款": [
+    "鍵盤按壓款",
+    "Keyboard clicker"
+  ],
+  "连字按压款": [
+    "連字按壓款",
+    "Joined name clicker"
+  ],
+  "载入中": [
+    "載入中",
+    "Loading"
+  ],
+  "名牌、键盘按压、连字按压": [
+    "名牌、鍵盤按壓、連字按壓",
+    "Name tags, keyboard clickers, name clickers"
+  ],
   "连字款 NT$80 起": [
     "連字款 NT$80 起",
     "Joined from NT$80"
@@ -186,10 +198,6 @@
   "机械键盘款": [
     "機械鍵盤款",
     "Keyboard keys"
-  ],
-  "连字按压款": [
-    "連字按壓款",
-    "Joined name clicker"
   ],
   "键盘造型，每颗键独立按压。": [
     "鍵盤造型，每顆鍵獨立按壓。",
@@ -439,7 +447,10 @@
     "源泉圓體",
     "源泉圓體"
   ],
-  "台湾正楷": ["臺灣正楷", "臺灣正楷"],
+  "台湾正楷": [
+    "臺灣正楷",
+    "臺灣正楷"
+  ],
   "源云明体": [
     "源雲明體",
     "GenWan Mincho TW"
@@ -1664,7 +1675,10 @@
     "軸體結構",
     "Switch format"
   ],
-  "配色": ["配色", "Colors"],
+  "配色": [
+    "配色",
+    "Colors"
+  ],
   "金色闪点，依实拍展示": [
     "金色閃點，依實拍展示",
     "Gold sparkle, as photographed"
@@ -2957,7 +2971,10 @@
     ">名字與字型<",
     ">Name &amp; font<"
   ],
-  "长度随字数和字形变化。": ["長度隨字數和字形變化。", "Length varies with the name and letter shapes."],
+  "长度随字数和字形变化。": [
+    "長度隨字數和字形變化。",
+    "Length varies with the name and letter shapes."
+  ],
   ">字体<": [
     ">字型<",
     ">Font<"
@@ -3154,15 +3171,92 @@
     "原創 3D 列印紓壓小物<span>可客製名字｜台灣出貨</span>",
     "Original 3D-printed fidgets<span>Custom names · Ships from Taiwan</span>"
   ],
-  "开启 3D 预览": ["開啟 3D 預覽", "Open 3D preview"],
-  "拖曳旋转 · 双指缩放": ["拖曳旋轉 · 雙指縮放", "Drag to rotate · Pinch to zoom"],
-  "随机配色": ["隨機配色", "Shuffle colors"],
-  "约 {size} mm": ["約 {size} mm", "Approx. {size} mm"],
-  "刚好 {n} 字，再多就印不出来。": ["剛好 {n} 字，再多就印不出來。", "That's the max: {n} characters."],
-  "名字太长了，缩短一点。": ["名字太長了，縮短一點。", "Try a shorter name."],
-  "预估 NT$80 起": ["預估 NT$80 起", "Est. from NT$80"],
-  "NT$80 起": ["NT$80 起", "From NT$80"],
-  "{n} 字・每多 1 字 +NT$40": ["{n} 字・每多 1 字 +NT$40", "{n} characters · +NT$40 per extra character"],
-  "名牌款": ["名牌款", "Name tag"],
-  "无法生成名牌，试试缩短名字或换用其他字。": ["無法生成名牌，試試縮短名字或換用其他字。", "The name tag could not be generated. Try a shorter name or different characters."]
+  "开启 3D 预览": [
+    "開啟 3D 預覽",
+    "Open 3D preview"
+  ],
+  "拖曳旋转 · 双指缩放": [
+    "拖曳旋轉 · 雙指縮放",
+    "Drag to rotate · Pinch to zoom"
+  ],
+  "随机配色": [
+    "隨機配色",
+    "Shuffle colors"
+  ],
+  "约 {size} mm": [
+    "約 {size} mm",
+    "Approx. {size} mm"
+  ],
+  "刚好 {n} 字，再多就印不出来。": [
+    "剛好 {n} 字，再多就印不出來。",
+    "That's the max: {n} characters."
+  ],
+  "名字太长了，缩短一点。": [
+    "名字太長了，縮短一點。",
+    "Try a shorter name."
+  ],
+  "预估 NT$80 起": [
+    "預估 NT$80 起",
+    "Est. from NT$80"
+  ],
+  "NT$80 起": [
+    "NT$80 起",
+    "From NT$80"
+  ],
+  "{n} 字・每多 1 字 +NT$40": [
+    "{n} 字・每多 1 字 +NT$40",
+    "{n} characters · +NT$40 per extra character"
+  ],
+  "名牌款": [
+    "名牌款",
+    "Name tag"
+  ],
+  "无法生成名牌，试试缩短名字或换用其他字。": [
+    "無法生成名牌，試試縮短名字或換用其他字。",
+    "The name tag could not be generated. Try a shorter name or different characters."
+  ],
+  "开启选单": [
+    "開啟選單",
+    "Open menu"
+  ],
+  "紓壓、有趣，自成一格。": [
+    "紓壓、有趣，自成一格。",
+    "Playful relief, with a character of its own."
+  ],
+  "首頁": [
+    "首頁",
+    "Home"
+  ],
+  "關於 OGS": [
+    "關於 OGS",
+    "About OGS"
+  ],
+  "客製": [
+    "客製",
+    "Customize"
+  ],
+  "購買與授權說明": [
+    "購買與授權說明",
+    "Purchases & Licensing"
+  ],
+  "聯絡我們": [
+    "聯絡我們",
+    "Contact us"
+  ],
+  "One Goods Studio · 臺灣": [
+    "One Goods Studio · 臺灣",
+    "One Goods Studio · Taiwan"
+  ],
+  "纾压、有趣，自成一格。": [
+    "紓壓、有趣，自成一格。",
+    "Playful relief, with a character of its own."
+  ],
+  "隐私权说明": [
+    "隱私權說明",
+    "Privacy notice"
+  ],
+  "One Goods Studio · 台湾": [
+    "One Goods Studio · 臺灣",
+    "One Goods Studio · Taiwan"
+  ]
 }

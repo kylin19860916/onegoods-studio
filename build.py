@@ -7,8 +7,9 @@ src, dist = root / 'src', root / 'public'
 translations = json.loads((src / 'translations.json').read_text())
 pattern = re.compile('|'.join(re.escape(k) for k in sorted(translations, key=len, reverse=True)))
 origin = 'https://onegoods.studio'
-site_fonts = dist / 'assets' / 'fonts' / 'site'
-site_font_css = (site_fonts / 'fonts.css').read_text()
+font_dirs = ('noto-sans-tc', 'noto-sans-sc', 'space-grotesk', 'jetbrains-mono')
+site_font_css = ''.join((dist / 'assets' / 'fonts' / name / 'fonts.css').read_text() for name in font_dirs)
+mix_footer = (src / 'mix-footer.inc').read_text().strip()
 
 build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + site_font_css.encode()).hexdigest()[:12]
 locales = [('zh-Hant', '', 0), ('zh-Hans', 'zh-cn', None), ('en', 'en', 1)]
@@ -28,6 +29,13 @@ for lang, folder, column in locales:
         raw = page.read_text().replace('<!-- storefront-service-strip -->', service_markup)
         if page.name == 'custom.html':
             raw = raw.replace('<!-- customization-workspace -->', workspace_markup)
+        if '<header class="r2-header' in raw:
+            raw = re.sub(r'(<a class="brand"[^>]*>)<img[^>]*><img[^>]*>',
+                         r'\g<1><img class="mix-wordmark" src="assets/ogs-wordmark-ink.svg" alt="OGS">', raw, count=1)
+            raw = re.sub(r'(<header class="r2-header[^"]*">.*?)(<nav (?!class="language-switch")[^>]*>.*?</nav>)(</header>)',
+                         lambda m: m[1] + m[2] + '<details class="mix-menu"><summary aria-label="开启选单"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>' + m[2] + '</details>' + m[3],
+                         raw, count=1, flags=re.S)
+            raw = re.sub(r'<footer\b[^>]*>.*?</footer>', lambda _: mix_footer, raw, count=1, flags=re.S)
         text = translate(raw).replace('lang="zh-Hans"', f'lang="{lang}"')
         if folder:
             text = text.replace('href="assets/', 'href="../assets/').replace('src="assets/', 'src="../assets/')
@@ -41,11 +49,11 @@ for lang, folder, column in locales:
             meta += f'<link rel="alternate" hreflang="{alt}" href="{origin}/{directory + "/" if directory else ""}{page.name}">'
         # Preload only the active locale's storefront fonts. The checkout HTML stays structurally stable.
         if page.name not in {'checkout.html', 'internal-checkout.html'}:
-            fonts = ['dynapuff']
-            if lang != 'en':
-                region = 'tc' if lang == 'zh-Hant' else 'sc'
-                fonts += [f'swei-{region}-{weight}-core' for weight in (900, 700)]
-            preload = ''.join(f'<link rel="preload" href="/assets/fonts/site/{font}.woff2" as="font" type="font/woff2" crossorigin>' for font in fonts)
+            locale_font = 'noto-sans-sc' if lang == 'zh-Hans' else 'noto-sans-tc'
+            latin_fonts = (f'{locale_font}/{locale_font}-latin-400-normal',
+                           'space-grotesk/space-grotesk-latin-500-normal',
+                           'jetbrains-mono/jetbrains-mono-latin-500-normal')
+            preload = ''.join(f'<link rel="preload" href="/assets/fonts/{font}.woff2" as="font" type="font/woff2" crossorigin>' for font in latin_fonts)
             text = text.replace('<link rel="stylesheet" href=', preload + '<link rel="stylesheet" href=', 1)
         text = text.replace('</head>', meta + '</head>')
         if '</header>' in text:
