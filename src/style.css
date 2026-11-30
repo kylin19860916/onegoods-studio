@@ -1583,3 +1583,18 @@ body[data-page="checkout"] .language-menu > summary {
   font: var(--font-ui-weight) var(--fs-3)/1.2 var(--font-ui);
 }
 #store-unit-price { font: 700 var(--fs-5)/1.35 var(--font-num); }
+
+.r2-group-orders { margin-block: 12px 0; color: var(--ink-2); font: 400 var(--fs-1)/1.6 var(--font-body); }
+.r2-group-orders a { color: var(--brand-ink); text-decoration: underline; }
+
+.faq-list details > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; list-style: none; }
+.faq-list details > summary::-webkit-details-marker { display: none; }
+.faq-list details > summary::after, .faq-list details[open] > summary::after { content: none; }
+.faq-list details > summary svg { flex: none; }
+.faq-list details[open] > summary svg { transform: rotate(45deg); }
+.r2-home .r2-product-card .r2-home-product-teaser {
+  display: block;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

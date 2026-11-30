@@ -47,6 +47,12 @@ function studioPhoto(productId, source) {
 function studioImage(photo, alt, extra) {
   return `<img src="${photo.url}" srcset="${photo.srcset}" alt="${alt}" width="800" height="800" ${extra}>`;
 }
+const homeProductTeasers = {
+  'keynade-mx': { 'zh-Hant':'12 顆機械鍵，握在掌心按。', 'zh-Hans':'12 颗机械键，握在掌心按。', en:'Twelve mechanical keys, right in your palm.' },
+  'cai-shi-yun': { 'zh-Hant':'踩到屎？恭喜，財運要來了。', 'zh-Hans':'踩到屎？恭喜，财运要来了。', en:"Stepped in it? Congrats — fortune's coming." },
+  'enerkey-magnetic-keychain': { 'zh-Hant':'拇指推開，對準位置又吸回去。', 'zh-Hans':'拇指推开，对准位置又吸回去。', en:'Thumb it apart, line it up, and it pulls back together.' },
+  'lucky-stir-stick': { 'zh-Hant':'攪兩下，屎來運轉。', 'zh-Hans':'搅两下，屎来运转。', en:"Two stirs. Luck's on its way." },
+};
 function productCard(product, compact = false) {
   const photo=studioPhoto(product.id,product.image);
   const name=escapeHtml(product.name);
@@ -54,8 +60,9 @@ function productCard(product, compact = false) {
   const heading=`<h3 title="${name}">${name}</h3>`;
   const price=priceLabel(product);
   const amount=price ? `<strong>${price}</strong>` : '';
+  const teaser=compact ? homeProductTeasers[product.id]?.[locale] : '';
   const details=compact
-    ? `<div class="r2-product-name-price">${heading}${amount}</div>`
+    ? `<div class="r2-product-name-price">${heading}${amount}</div>${teaser ? `<p class="r2-home-product-teaser">${escapeHtml(teaser)}</p>` : ''}`
     : ` ${heading}<p>${escapeHtml(product.desc)}</p>${amount}`;
   return `<a class="r2-product-card" href="product.html?id=${encodeURIComponent(product.id)}">
     <div class="r2-product-art">${image}</div>${details}</a>`;
@@ -74,7 +81,7 @@ function customStartingPrice(item) {
 }
 function customCatalogCard(item) {
   return `<a class="r2-product-card" href="custom?type=${item.id}">
-    <div class="r2-product-art">${customImage(item)}</div>
+    ${item.image ? `<div class="r2-product-art">${customImage(item)}</div>` : '<div class="r2-product-art" aria-hidden="true"></div>'}
     <h3>${item.text[customLocaleIndex]}</h3><div><span class="r2-dispatch">3 天內出貨</span>${customStartingPrice(item)}</div><span class="btn-secondary">客製</span></a>`;
 }
 function renderProducts(){

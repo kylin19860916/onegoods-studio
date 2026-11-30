@@ -1,0 +1,82 @@
+{
+  "keynade-mx": {
+    "detail": {
+      "zh-Hant": "12 個大面板各是一顆獨立的機械按鍵，握在手裡轉一圈，總有下一顆可以按。",
+      "zh-Hans": "12 个大面板各是一颗独立的机械按键，握在手里转一圈，总有下一颗可以按。",
+      "en": "Twelve large panels, each its own mechanical key — turn it in your hand and there's always another one to press."
+    },
+    "description": {
+      "zh-Hant": "12 個獨立機械按鍵，把鍵盤的手感握進掌心。",
+      "zh-Hans": "12 个独立机械按键，把键盘的手感握进掌心。",
+      "en": "Twelve mechanical keys. Keyboard feel, in your palm."
+    }
+  },
+  "enerkey-magnetic-keychain": {
+    "description": {
+      "zh-Hant": "拇指推開，對準位置又吸回去。兩件分開掛、疊在一起帶都可以。",
+      "zh-Hans": "拇指推开，对准位置又吸回去。两件分开挂、叠在一起带都可以。",
+      "en": "Thumb it apart, line it up, and it pulls back together. Carry the two pieces apart or stacked."
+    },
+    "detail": {
+      "zh-Hant": "兩片鑰匙造型的牌子靠磁力貼在一起。拇指推開，對準位置又吸回去。兩片各有掛耳，可以分開掛，也可以疊在一起帶。",
+      "zh-Hans": "两片钥匙造型的牌子靠磁力贴在一起。拇指推开，对准位置又吸回去。两片各有挂耳，可以分开挂，也可以叠在一起带。",
+      "en": "Two key-shaped pieces held together by magnets. Thumb it apart, line it up, and it pulls back together. Each piece has its own eyelet, so carry them apart or stacked."
+    },
+    "tagline": {
+      "zh-Hant": "掌中磁力推牌",
+      "zh-Hans": "掌中磁力推牌",
+      "en": "Magnetic slider"
+    }
+  },
+  "glow-karambit": {
+    "detail": {
+      "zh-Hant": "啞光黑刀柄搭配藍色弧形刀刃，尾端是可以轉的夜光握環。刀刃與握環以夜光 PLA 列印，吸光後會在暗處發光。全長約 21 cm。",
+      "zh-Hans": "哑光黑刀柄搭配蓝色弧形刀刃，尾端是可以转的夜光握环。刀刃与握环以夜光 PLA 打印，吸光后会在暗处发光。全长约 21 cm。",
+      "en": "A matte black handle, a curved blue blade, and a rotating glow ring at the rear. The blade and ring are printed in glow-in-the-dark PLA and glow in the dark after absorbing light. About 21 cm long."
+    },
+    "tagline": {
+      "zh-Hant": "白天啞光黑，關燈會發光。",
+      "zh-Hans": "白天哑光黑，关灯会发光。",
+      "en": "Matte black by day. Glows after dark."
+    },
+    "description": {
+      "zh-Hant": "啞光黑刀柄，配夜光刀刃和會轉的夜光握環。",
+      "zh-Hans": "哑光黑刀柄，配夜光刀刃和会转的夜光握环。",
+      "en": "Matte black handle, glow-in-the-dark blade and spinning ring."
+    }
+  },
+  "cai-shi-yun": {
+    "tagline": {
+      "zh-Hant": "踩到屎，也要踩出財屎運。",
+      "zh-Hans": "踩到屎，也要踩出财屎运。",
+      "en": "Step in it. Get rich."
+    },
+    "description": {
+      "zh-Hant": "一隻白拖鞋，正踩在一坨便便上。拇指按下去，機械軸會把它彈回來。金邊、棕邊兩款，掛鑰匙、掛包包都行。",
+      "zh-Hans": "一只白拖鞋，正踩在一坨便便上。拇指按下去，机械轴会把它弹回来。金边、棕边两款，挂钥匙、挂包包都行。",
+      "en": "A white slide, mid-step on a poop. Press it and the mechanical switch springs it back. Gold or brown trim — on your keys or your bag."
+    },
+    "detail": {
+      "zh-Hant": "踩到狗屎運，是臺灣的老笑話。迷你白拖鞋踩在便便底座上，拇指一壓，機械鍵軸就把它彈回來。按幾下都行，運氣不會用完。",
+      "zh-Hans": "踩到狗屎运，是台湾的老笑话。迷你白拖鞋踩在便便底座上，拇指一压，机械键轴就把它弹回来。按几下都行，运气不会用完。",
+      "en": "“Stepping in it brings luck” is an old joke in Taiwan. A tiny white slide sits on a poop-shaped base. Press with your thumb and the mechanical switch springs it right back. Press as often as you like. The luck doesn’t run out."
+    }
+  },
+  "lucky-stir-stick": {
+    "tagline": {
+      "zh-Hant": "再攪兩下，好運就來。",
+      "zh-Hans": "再搅两下，好运就来。",
+      "en": "Two more stirs. Here comes the luck."
+    },
+    "description": {
+      "zh-Hant": "攪兩下，屎來運轉。頂端是一顆會喀噠響的鍵帽。",
+      "zh-Hans": "搅两下，屎来运转。顶端是一颗会咔嗒响的键帽。",
+      "en": "Two stirs, and your luck turns. The top is a clicky keycap."
+    },
+    "detail": {
+      "zh-Hant": "一支魔杖，頂端是一坨便便造型的鍵帽。握住柄身按下去，機械鍵軸「喀噠」一聲，屎來運轉，就是這個意思。附珠鍊，可以掛著走。",
+      "zh-Hans": "一支魔杖，顶端是一坨便便造型的键帽。握住柄身按下去，机械键轴「咔嗒」一声，屎来运转，就是这个意思。附珠链，可以挂着走。",
+      "en": "A wand topped with a poop-shaped keycap. Grip the handle, press the top, and the mechanical switch clicks — that’s your luck turning. Comes with a bead chain to carry it around."
+    }
+  }
+}
