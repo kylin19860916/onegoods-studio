@@ -77,7 +77,6 @@ export function setupClicker({ active = true } = {}) {
   const textLimit = document.querySelector('#clicker-name-limit-error');
   const keyLimit = document.querySelector('#clicker-key-limit');
   const nameLimit = document.querySelector('#clicker-name-limit');
-  const contactDesign = document.querySelector('#clicker-contact-design');
   const keyCap = setupColour(form.elements.keyCap, '#a087c1');
   const keyInk = setupColour(form.elements.keyInk, '#fffcf5');
   function setupFont(mode) {
@@ -109,8 +108,12 @@ export function setupClicker({ active = true } = {}) {
     return letters.map(text => ({ text, font: keyFont.value, cap: keyCap.value, ink: keyInk.value }));
   }
 
+  let renderedVersion = 0;
+  let renderedSize;
   async function render() {
     const currentVersion = ++version;
+    showOrderPrice();
+    orderError.hidden = true;
     const style = clickerStyle.value;
     const wholeName = style === 'name';
     mechanicalSettings.hidden = wholeName;
@@ -126,7 +129,6 @@ export function setupClicker({ active = true } = {}) {
     clickerName.setCustomValidity(tooLong ? textLimit.textContent : '');
     const visibleName = form.querySelector('#r2-shared-name') || clickerName;
     visibleName.setAttribute('aria-invalid', String(tooLong));
-    contactDesign.disabled = !form.querySelector('[data-r2-spelling]').checked || tooLong || (!wholeName && !letters.length);
     if (tooLong) { previewFrame.classList.add('is-preview-ready'); form.dispatchEvent(new CustomEvent('ogs:dimensions')); return; }
     if (!active) return;
     if (!viewer) { previewFrame.classList.add('is-preview-ready'); status.textContent = status.dataset.noWebgl; return; }
@@ -149,6 +151,11 @@ export function setupClicker({ active = true } = {}) {
         ? { base: nameBorder.value, cap: nameFill.value, ink: nameInk.value }
         : { base: base.value };
       const size = viewer.update({ keys: entries, style, ...palette });
+      if(!unsupported){
+        renderedSize = size.slice(0, 2).map(n => Number(n.toFixed(1)));
+        renderedVersion = currentVersion;
+        showOrderPrice();
+      }
       previewFrame.classList.add('is-preview-ready');
       const dimensions = document.querySelector('#clicker-dimensions');
       dimensions.textContent = dimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
@@ -165,7 +172,7 @@ export function setupClicker({ active = true } = {}) {
   clickerName.addEventListener('compositionend', render);
   form.addEventListener('input', event => { if (!event.isComposing) render(); });
   form.addEventListener('submit', event => event.preventDefault());
-  function readContactDesign() {
+  function readOrderDesign() {
     if (clickerStyle.value === 'name') {
       return {
         text: clickerName.value.trim(),
@@ -177,12 +184,12 @@ export function setupClicker({ active = true } = {}) {
     if (!letters.length || letters.length > mechanicalLimit) return null;
     return { style: 'mechanical', base: base.value, keys: mechanicalKeys(letters) };
   }
-  setupClickerOrderTest(form, readContactDesign);
+  setupClickerOrderTest(form, readOrderDesign);
   const orderPanel = document.querySelector('#connected-order');
   const startingPrice = form.querySelector('.r2-press-start');
   const orderPrice = document.querySelector('#connected-order-price');
   const orderStart = document.querySelector('#connected-order-start');
-  const spelling = form.querySelector('[data-r2-spelling]');
+  const orderError = document.querySelector('#connected-order-error');
   let orderEnabled = false;
   function showOrderPrice() {
     const quote = quoteConnectedClicker(clickerName.value);
@@ -191,16 +198,10 @@ export function setupClicker({ active = true } = {}) {
     startingPrice.textContent = startingPrice.dataset.joined;
     startingPrice.hidden = !connected || Boolean(quote) || Boolean(clickerName.value.trim());
     orderPanel.hidden = !connected || !quote;
-    orderStart.hidden = !canOrder;
-    contactPanel.hidden = canOrder;
     orderPrice.textContent = quote ? 'NT$' + quote.amount : '';
-    orderStart.disabled = !quote || !spelling.checked;
-    contactDesign.disabled = !spelling.checked || (clickerStyle.value === 'name' ? exceedsClickerTextLimit(clickerName.value) : !mechanicalLetters().length || mechanicalLetters().length > mechanicalLimit);
+    orderStart.textContent = canOrder ? orderStart.dataset.open : orderStart.dataset.closed;
+    orderStart.disabled = !canOrder || !quote || renderedVersion !== version;
   }
-  const contactPanel = document.querySelector('#design-contact');
-  form.addEventListener('input', showOrderPrice);
-  form.addEventListener('change', showOrderPrice);
-  form.addEventListener('compositionend', showOrderPrice);
   fetch('/api/store-payment/config', { cache: 'no-store' }).then(response =>
     response.ok ? response.json() : null
   ).then(config => {
@@ -208,22 +209,23 @@ export function setupClicker({ active = true } = {}) {
     showOrderPrice();
   }).catch(() => {});
   orderStart.addEventListener('click', () => {
-    const design = readContactDesign();
+    if (orderStart.disabled) return;
+    const design = readOrderDesign();
     const quote = quoteConnectedClicker(design?.text);
-    if (!orderEnabled || clickerStyle.value !== 'name' || !quote || !spelling.checked) return;
-    sessionStorage.setItem('ogs-connected-checkout', JSON.stringify({
-      kind: 'custom', design: { ...design, text: quote.text }, price: quote.amount,
-      fontName: nameFont.selectedOptions[0].textContent.trim(),
-      paletteNames: [nameBorder, nameFill, nameInk].map(color => color.label()),
-    }));
-    location.assign('checkout.html?custom=connected-name-clicker');
-  });
-  contactDesign.addEventListener('click', () => {
-    const content = JSON.stringify(readContactDesign(), null, 2);
-    location.href = 'mailto:aka051118@gmail.com?subject=' + encodeURIComponent(({ en: 'OGS custom design', 'zh-Hans': 'OGS 客制设计', 'zh-Hant': 'OGS 客製設計' })[document.documentElement.lang]) + '&body=' + encodeURIComponent(content);
-    document.querySelector('#design-contact-status').textContent = document.documentElement.lang === 'en'
-      ? "Hit send in your email app and you're done."
-      : document.documentElement.lang === 'zh-Hans' ? '在邮件 App 按发送就完成了。' : '在郵件 App 按寄出就完成了。';
+    try {
+      const thumbnail = viewer?.thumbnail();
+      if(!thumbnail) throw new Error();
+      sessionStorage.setItem('ogs-connected-checkout', JSON.stringify({
+        kind: 'custom', design: { ...design, style: 'press', text: quote.text }, price: quote.amount,
+        sizeMm: renderedSize, thumbnail,
+        fontName: nameFont.selectedOptions[0].textContent.trim(),
+        paletteNames: [nameBorder, nameFill, nameInk].map(color => color.label()),
+      }));
+      location.assign('checkout.html?custom=connected-name-clicker');
+    } catch {
+      orderError.textContent = orderError.dataset.previewError;
+      orderError.hidden = false;
+    }
   });
   render();
   return {
@@ -241,7 +243,6 @@ export function setupClicker({ active = true } = {}) {
       }
     },
     setName(text) {
-      if(clickerName.value!==text)spelling.checked=false;
       clickerName.value = text;
       clickerName.dispatchEvent(new Event('input',{ bubbles: true }));
     },

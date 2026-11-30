@@ -23,8 +23,9 @@
       <h2 tabindex="-1">购物袋</h2>
       <div class="store-checkout-item">
         <img id="store-photo" alt="" width="72" height="72" hidden>
-        <div><strong id="store-name"></strong><p id="store-unit-price"></p><p id="store-custom-design" hidden></p></div>
+        <div><strong id="store-name"></strong><p id="store-unit-price"></p></div>
       </div>
+      <div id="store-custom-design" class="store-custom-design" hidden></div>
       <label for="store-quantity">数量</label>
       <input id="store-quantity" type="number" value="1" min="1" step="1" max="99" required>
       <div class="store-checkout-actions"><button id="store-to-shipping" class="button yellow" type="button">选择配送</button></div>
@@ -84,6 +85,8 @@
     <section id="store-confirmation" class="store-order-panel" hidden>
       <h2 tabindex="-1">确认订单内容</h2>
       <p id="store-review-item"></p>
+      <div id="store-review-design" class="store-custom-design" hidden></div>
+      <label class="r2-spelling" id="store-custom-spelling" hidden><input type="checkbox" id="store-spelling-check"> 拼写我确认过了</label>
       <p id="store-review-shipping"></p><p id="store-review-address" hidden></p><p id="store-payment-error" role="alert" hidden></p>
       <div class="store-checkout-actions">
         <button id="store-pay" class="button yellow" type="submit">前往模拟付款</button>

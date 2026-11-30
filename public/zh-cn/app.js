@@ -245,7 +245,7 @@ function renderStoreCheckout(){
      if(candidate?.kind==='custom'&&candidate.design&&Number.isSafeInteger(candidate.price)&&candidate.price>0)custom=candidate;
    } catch {}
  }
- const customNames={en:'Connected name clicker','zh-Hans':'连字按压款','zh-Hant':'連字按壓款'};
+ const customNames={en:'Name clicker','zh-Hans':'连字按压款','zh-Hant':'連字按壓款'};
  const product=custom?{id:'connected-name-clicker',name:customNames[locale]||customNames['zh-Hant'],price:custom.price}:products.find(p=>p.id===id);
  if(!custom&&!canOrder(product)){
    checkout.innerHTML='<p role="status">这件商品目前无法在官网下单。</p><a class="button cream" href="products.html">返回好物</a>';
@@ -275,9 +275,11 @@ function renderStoreCheckout(){
  window.OGSTaiwanAddress.setup(form);
  window.OGSAddressSearch.setup(form);
  const pay = qs('#store-pay');
+ const spelling = qs('#store-spelling-check');
  const error = qs('#store-payment-error');
  const reviewAddress = qs('#store-review-address');
  const toReview = qs('#store-to-review');
+ let showCustomSize;
  let submission;
  if (storePayment.enabled) {
    qs('#store-preview-note').hidden = true;
@@ -302,8 +304,41 @@ function renderStoreCheckout(){
  if(custom){
    quantity.readOnly=true;
    const item=qs('#store-custom-design');
-   item.textContent=[custom.design.text,custom.fontName,...(Array.isArray(custom.paletteNames)?custom.paletteNames:[])].filter(Boolean).join(' · ');
-   item.hidden=false;
+   const review=qs('#store-review-design');
+   const [border,fill,ink]=Array.isArray(custom.paletteNames)?custom.paletteNames:[];
+   const colors=custom.design.colors;
+   const dimensions=document.createElement('dd');
+   const details=document.createElement('dl');
+   const rows=[
+     ['款式',product.name],['名字',custom.design.text],['字体',custom.fontName||custom.design.font],
+     ['外框色',border||colors?.border],['内底色',fill||colors?.fill],['字色',ink||colors?.ink],
+     ['尺寸',dimensions],['单价',money(price)],
+   ];
+   for(const [label,value] of rows){
+     const term=document.createElement('dt');
+     term.textContent=label;
+     const description=value===dimensions?dimensions:document.createElement('dd');
+     if(description!==dimensions)description.textContent=value||'';
+     details.append(term,description);
+   }
+   showCustomSize=size=>{
+     if(!Array.isArray(size)||size.length!==2||!size.every(Number.isFinite))return;
+     dimensions.textContent=size.join(' × ')+' mm';
+     review.replaceChildren(...Array.from(item.children,el=>el.cloneNode(true)));
+   };
+   if(typeof custom.thumbnail==='string'&&custom.thumbnail.length<=65536&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(custom.thumbnail)){
+     const image=document.createElement('img');
+     image.src=custom.thumbnail;
+     image.alt='客制设计预览';
+     item.append(image);
+   }
+   item.append(details);
+   review.replaceChildren(...Array.from(item.children,el=>el.cloneNode(true)));
+   item.hidden=review.hidden=false;
+   showCustomSize(custom.sizeMm);
+   qs('#store-custom-spelling').hidden=false;
+   pay.disabled=true;
+   spelling.addEventListener('change',()=>{pay.disabled=!spelling.checked;});
  }
  const itemDetails=()=>({productId:product.id,quantity:quantity.valueAsNumber,...(custom?{kind:'custom',design:custom.design}:{})});
  qs('#store-name').textContent=product.name;
@@ -335,7 +370,7 @@ function renderStoreCheckout(){
    qs('#store-subtotal').textContent=money(subtotal);
    qs('#store-fee').textContent=money(fee);
    qs('#store-total').textContent=money(subtotal+fee);
-   qs('#store-review-item').textContent=product.name+' × '+quantity.value+(custom?' · '+qs('#store-custom-design').textContent:'');
+   qs('#store-review-item').textContent=product.name+' × '+quantity.value;
    qs('#store-review-shipping').textContent=isPickup?delivery.selectedOptions[0].text.split(' · ')[0]+(branch?' · '+branchLabel:''):delivery.selectedOptions[0].text.split(' · ')[0];
  }
  function showStep(step){
@@ -498,6 +533,7 @@ function renderStoreCheckout(){
          if(!response.ok)throw new Error(quote.error||'暂时无法核对运费，请重试。');
          if(sections[1].hidden || delivery.value!==method || quantity.valueAsNumber!==count || (method==='pickup' && (selectingBranch || storeToken!==mapToken)))return;
          if(quote.amount!==expectedTotal || quote.shipping!==shippingFee())throw new Error('商品或运费已变更，请重新整理后确认。');
+         showCustomSize?.(quote.sizeMm);
        } catch (failure) {
          showBranchError(failure.message);
          return;
@@ -506,7 +542,7 @@ function renderStoreCheckout(){
      showStep(2);
      return;
    }
-   if (confirmation.hidden) return;
+   if (confirmation.hidden || (custom && !spelling.checked)) return;
    if (!storePayment.enabled) {
      error.textContent='线上刷卡付款开通中，目前可透过蝦皮或賣貨便购买。';
      error.hidden=false;
@@ -516,7 +552,8 @@ function renderStoreCheckout(){
      return;
    }
    const payload = { ...Object.fromEntries(new FormData(form)), ...itemDetails(),method:delivery.value,storeToken:delivery.value==='pickup'?mapToken:null,
-     total: price * quantity.valueAsNumber + shippingFee() };
+     total: price * quantity.valueAsNumber + shippingFee(),
+     ...(custom ? { spellingConfirmed: true, thumbnail: custom.thumbnail } : {}) };
    const snapshot = JSON.stringify(payload);
    if (submission?.snapshot !== snapshot) submission = { snapshot, requestId: crypto.randomUUID() };
    pay.disabled = true;

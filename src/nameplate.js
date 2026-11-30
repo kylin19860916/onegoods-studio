@@ -6,7 +6,7 @@ import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { createKeyringViewer } from './keyring-viewer.js';
 import { setupClicker } from './keyring-clicker.js';
 import { expandChoices } from './keyring-choices.js';
-import { keyringFonts, setupFontPicker } from './keyring-font-picker.js';
+import { setupFontPicker } from './keyring-font-picker.js';
 
 const form = document.querySelector('#nameplate-form');
 const preview = document.querySelector('#plate-preview');
@@ -35,8 +35,6 @@ function showKeyringViewer() {
 }
 const previewStatus = document.querySelector('#plate-preview-status');
 const dimensions = document.querySelector('#keyring-dimensions');
-const exportStatus = document.querySelector('#plate-status');
-const generate = document.querySelector('#keyring-generate');
 const headings = document.querySelectorAll('[data-keyring-intro]');
 const keyringPanel = document.querySelector('#name-tag');
 const clickerPanel = document.querySelector('#name-clicker');
@@ -49,17 +47,11 @@ for (const select of form.querySelectorAll('[data-swatch]')) {
   expandChoices(select, { colours: true });
 }
 const { nameText, style, baseColor, textColor } = form.elements;
-const download = document.querySelector('#plate-download');
-const payment = document.querySelector('#plate-payment');
 const articulatedPrice = document.querySelector('#articulated-price');
 const articulatedAmount = articulatedPrice.querySelector('output');
 const articulatedDetail = articulatedPrice.querySelector('[data-price-details]');
 let showNameState = () => {};
-const spelling = form.querySelector('[data-r2-spelling]');
-let nameReady = false;
-spelling.addEventListener('change', () => { generate.disabled = !nameReady || !spelling.checked; });
 
-const fonts = keyringFonts;
 const refreshFontPicker = setupFontPicker(style);
 const nameplateFonts = customFonts;
 const articulatedFonts = new Set(['sans-tc', 'gensen-tw', 'tw-kai', 'lilita', 'nunito', 'chewy']);
@@ -107,8 +99,6 @@ async function render(version) {
     host.closest('.keyring-preview-frame').classList.add('is-preview-ready');
     form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:model.dimensions}));
     showNameState(false);
-    nameReady = Boolean(enteredName);
-    generate.disabled = !nameReady || !spelling.checked;
   } catch (error) {
     if (version !== previewVersion) return;
     dimensions.textContent = '';
@@ -123,8 +113,6 @@ async function render(version) {
 function queuePreview() {
   if (keyringPanel.hidden) return;
   const version = ++previewVersion;
-  generate.disabled = true;
-  nameReady = false;
   const tooLong = articulated
     && articulatedNameCharacters(nameText.value.trim()).length > articulatedNameLimit;
   nameText.setCustomValidity(tooLong ? previewStatus.dataset.articulatedLength : '');
@@ -134,11 +122,6 @@ function queuePreview() {
     current.querySelector('i').style.backgroundColor = field.value;
     current.querySelector('span').textContent = selected.closest('label').querySelector('span').textContent;
   }
-  download.hidden = true;
-  payment.hidden = true;
-  generate.hidden = false;
-  download.removeAttribute('href');
-  exportStatus.textContent = '';
   clearTimeout(timer);
   const count = articulatedNameCharacters(nameText.value.trim()).length;
   articulatedPrice.hidden = !articulated || tooLong;
@@ -157,59 +140,8 @@ function queuePreview() {
   }
 }
 
-function exportImage() {
-  if (viewer) {
-    try {
-      download.href = viewer.image();
-      download.hidden = false;
-      payment.hidden = false;
-      generate.hidden = true;
-      exportStatus.textContent = exportStatus.dataset.ready;
-    } catch {
-      exportStatus.textContent = exportStatus.dataset.error;
-    }
-    return;
-  }
-  const version = previewVersion;
-  const svg = preview.cloneNode(true);
-  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  svg.setAttribute('width', '1350');
-  svg.setAttribute('height', '645');
-  const originalPaths = preview.querySelectorAll('path');
-  svg.querySelectorAll('path').forEach((path, index) => {
-    path.setAttribute('fill', getComputedStyle(originalPaths[index]).fill);
-  });
-  const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
-  const image = new Image();
-  image.onload = () => {
-    URL.revokeObjectURL(url);
-    if (version !== previewVersion) return;
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1350;
-      canvas.height = 645;
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      download.href = canvas.toDataURL('image/png');
-      download.hidden = false;
-      payment.hidden = false;
-      generate.hidden = true;
-      exportStatus.textContent = exportStatus.dataset.ready;
-    } catch {
-      exportStatus.textContent = exportStatus.dataset.error;
-    }
-  };
-  image.onerror = () => {
-    URL.revokeObjectURL(url);
-    if (version === previewVersion) exportStatus.textContent = exportStatus.dataset.error;
-  };
-  image.src = url;
-}
-
-form.addEventListener('input', event => { if (event.target !== spelling) queuePreview(); });
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  if (!generate.disabled) exportImage();
-});
+form.addEventListener('input', queuePreview);
+form.addEventListener('submit', event => event.preventDefault());
 function requestedProduct() {
   if (customTabs) {
     return customTypes.find(type => type.id === new URLSearchParams(location.search).get('type'))?.style || 'name-tag';
@@ -234,7 +166,6 @@ function showProduct() {
     const label = group.querySelector(articulated ? 'summary [data-articulated-only]' : 'summary [data-name-tag-only]');
     group.querySelector('legend').textContent = label.textContent;
   }
-  download.download = articulated ? 'OGS-articulated-preview.png' : 'OGS-keyring-preview.png';
   if (keyringPanel.hidden) {
     previewVersion++;
     viewer?.dispose();
@@ -354,7 +285,6 @@ if (customTabs) {
     choose(customTypes[next],{focus:true});
   });
   function updateSharedName() {
-    spelling.checked = false;
     mirrorName();
     showNameState(false);
   }

@@ -197,14 +197,26 @@ function renderPhysicalOrder(order) {
     ? [store.carrier, store.name, store.id, store.address].filter(Boolean).join(' · ')
     : address ? [address.postalCode, address.city + address.district + address.street, address.unit].filter(Boolean).join(' ') : '';
   const design = order.design;
+  const style = design?.style ?? 'press';
+  const styleName = { press: '連字按壓款', keyboard: '鍵盤按壓款', nameplate: '名牌款' }[style] || order.name;
+  const exportPath = style === 'nameplate' ? 'design.json' : '3mf';
+  const designDetails = design && (style === 'keyboard' ? `
+    <div class="order-swatches">${orderSwatch('底座', design.base)}</div>
+    <ol>${design.keys.map(key => `<li>${esc(key.text || '空白鍵')} · ${esc(orderFonts[key.font] || key.font)}
+      <div class="order-swatches">${orderSwatch('鍵帽', key.cap)}${orderSwatch('字色', key.ink)}</div></li>`).join('')}</ol>` : `
+    <p>字型 ${esc(orderFonts[design.font] || design.font)}</p>
+    <div class="order-swatches">${style === 'nameplate'
+      ? orderSwatch('輪廓', design.colors?.border) + orderSwatch('字面', design.colors?.ink)
+      : orderSwatch('外框', design.colors?.border) + orderSwatch('內底', design.colors?.fill) + orderSwatch('凸字', design.colors?.ink)}</div>`);
   return `<article class="panel clicker-order-item"><div class="panel-title"><h2>${esc(design?.text || order.name)}</h2><span class="badge">${orderStatuses[orderStatus(order)]}</span></div>
-    <p><strong>${esc(order.id)}</strong> · ${design ? '客製訂單 · 連字按壓款' : order.live ? '商品訂單' : '商品訂單（綠界測試）'} · ${formatOrderDate(order.createdAt)}</p>
+    <p><strong>${esc(order.id)}</strong> · ${design ? '客製訂單 · ' + esc(styleName) : order.live ? '商品訂單' : '商品訂單（綠界測試）'} · ${formatOrderDate(order.createdAt)}</p>
     <p>數量 ${esc(order.quantity)} · 商品小計 ${money(order.subtotal)} · 運費 ${money(order.shipping)} · 合計 ${money(order.amount)}</p>
-    ${design ? `<p>字型 ${esc(orderFonts[design.font] || design.font)}</p>
-      <div class="order-swatches">${orderSwatch('外框', design.colors.border)}${orderSwatch('內底', design.colors.fill)}${orderSwatch('凸字', design.colors.ink)}</div>` : ''}
+    ${design ? `<p>單價 ${money(design.unitPrice ?? order.subtotal)}${design.sizeMm ? ' · 尺寸 ' + esc(design.sizeMm.join(' × ')) + ' mm' : ''}</p>
+      ${order.hasThumbnail ? `<img src="/api/admin/clicker-orders/${esc(order.id)}/preview" class="order-design-preview" alt="客製設計預覽" loading="lazy">` : ''}
+      ${designDetails}` : ''}
     ${order.matchedReference ? `<p>綠界交易編號 ${esc(order.matchedReference)} · ${formatOrderDate(order.matchedAt)}</p>` : ''}
     ${destination ? `<fieldset><legend>${order.live ? (store ? '7-ELEVEN 超商取貨' : '黑貓宅配') : '配送資料（測試）'}</legend><p>${esc(delivery.contact)} · ${esc(delivery.phone)}</p><p>${esc(destination)}</p>${order.live ? `<p>${esc(delivery.email)}</p>` : ''}</fieldset>` : ''}
-    ${design && order.matchedReference ? `<div class="order-toolbar"><a class="text-action" href="/api/admin/clicker-orders/${esc(order.id)}/3mf" download>下載 3MF</a></div>` : ''}
+    ${design && order.matchedReference ? `<div class="order-toolbar"><a class="text-action" href="/api/admin/clicker-orders/${esc(order.id)}/${exportPath}" download>${style === 'nameplate' ? '下載參數 JSON' : '下載 3MF'}</a></div>` : ''}
     ${physicalLogisticsTools(order)}
     </article>`;
 }

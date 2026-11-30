@@ -6,16 +6,33 @@ import {pathToFileURL} from 'node:url';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {build} from 'esbuild';
 import {Miniflare} from 'miniflare';
+import {unzipSync, strFromU8} from 'fflate';
 const dir=mkdtempSync(join(tmpdir(),'ogs-payment-'));
 await build({entryPoints:['server/store-payment.ts'],outfile:join(dir,'payment.mjs'),bundle:true,platform:'node',format:'esm',define:{'import.meta.env.DEV':'false'}});
 const {storePayment,paymentMac}=await import(pathToFileURL(join(dir,'payment.mjs')));
 // Published ECPay AIO checksum vector: https://developers.ecpay.com.tw/2902/
 assert.equal(await paymentMac({TradeDesc:'促銷方案',PaymentType:'aio',MerchantTradeDate:'2023/03/12 15:30:23',MerchantTradeNo:'ecpay20230312153023',MerchantID:'3002607',ReturnURL:'https://www.ecpay.com.tw/receive.php',ItemName:'Apple iphone 15',TotalAmount:'30000',ChoosePayment:'ALL',EncryptType:'1'},'pwFHCqoQZGmho4w6','EkRm7iFT261dpevs'),'6C51C9E6888DE861FD62FB1DD17029FC742634498FD813DC43D4243B5685B840');
+await build({
+  entryPoints: ['server/clicker-orders.ts'], outfile: join(dir, 'orders.mjs'), bundle: true,
+  platform: 'node', format: 'esm', define: { 'import.meta.env.DEV': 'false' },
+  banner: { js: 'import { createRequire as localRequire } from "node:module"; const require = localRequire(import.meta.url);' },
+  plugins: [{ name: 'local-wasm', setup({ onResolve, onLoad }) {
+    onResolve({ filter: /manifold\.wasm\?module$/ }, () => ({ path: 'wasm', namespace: 'local' }));
+    onLoad({ filter: /.*/, namespace: 'local' }, () => ({
+      contents: `export default new WebAssembly.Module(Buffer.from("${readFileSync('node_modules/manifold-3d/manifold.wasm').toString('base64')}", "base64"))`,
+    }));
+  } }],
+});
+const { clickerOrderApi } = await import(pathToFileURL(join(dir, 'orders.mjs')));
 const mf=new Miniflare({modules:true,script:'export default {fetch(){return new Response("test")}}',compatibilityDate:'2026-05-22',d1Databases:['DB'],inspectorPort:0});
 try {
 const DB=await mf.getD1Database('DB');
 await DB.exec('CREATE TABLE catalog (id TEXT, kind TEXT, status TEXT, data TEXT);');
-for(const sql of readFileSync('drizzle/0006_wise_paladin.sql','utf8').split('--> statement-breakpoint')) if(sql.trim())await DB.prepare(sql).run();
+for (const migration of ['0003_cynical_viper','0004_logistics_notifications','0005_unusual_fallen_one','0006_wise_paladin','0008_test_shipment_audit','0009_store_pickup_shipments']) {
+  for (const sql of readFileSync('drizzle/' + migration + '.sql', 'utf8').split('--> statement-breakpoint')) {
+    if (sql.trim()) await DB.prepare(sql).run();
+  }
+}
 await DB.prepare('INSERT INTO catalog VALUES (?,?,?,?)').bind('keynade-mx','physical','published',JSON.stringify({name:'Keynade MX',price:499,saleStatus:'available'})).run();
 const env={DB,OGS_ECPAY_PAYMENT_ENABLED:'true',OGS_ECPAY_PAYMENT_MERCHANT_ID:'9876543',OGS_ECPAY_PAYMENT_HASH_KEY:randomBytes(8).toString('hex'),OGS_ECPAY_PAYMENT_HASH_IV:randomBytes(8).toString('hex'),OGS_STORE_HOME_SHIPPING_FEE:'100'};
 const base='https://onegoods.studio';
@@ -25,26 +42,53 @@ assert.equal((await config(env)).enabled,true);
 for(const invalid of [{OGS_ECPAY_PAYMENT_ENABLED:undefined},{OGS_ECPAY_PAYMENT_ENABLED:'false'},{OGS_ECPAY_PAYMENT_ENABLED:'TRUE'},{OGS_ECPAY_PAYMENT_HASH_KEY:undefined},{OGS_STORE_HOME_SHIPPING_FEE:undefined},{OGS_ECPAY_PAYMENT_MERCHANT_ID:'3002607'}]) assert.equal((await config({...env,...invalid})).enabled,false);
 assert.equal((await (await storePayment(new Request('http://localhost:5173/api/store-payment/config'),env)).json()).enabled,undefined); // Production bundle rejects local routes.
 const payload={requestId:randomUUID(),productId:'keynade-mx',quantity:1,total:599,city:'臺北市',district:'南港區',postalCode:'115',street:'測試路1號',unit:'3樓之2',contact:'測試收件人',phone:'0900000000',email:'test@example.com'};
-const customDesign = { text: 'Olivia', font: 'chiron-round', colors: { border: '#f2c879', fill: '#efb39e', ink: '#fffcf5' } };
+const customDesign = { style: 'press', text: 'Olivia', font: 'chiron-round', colors: { border: '#f2c879', fill: '#efb39e', ink: '#fffcf5' } };
 const customEnv = { ...env, ASSETS: { fetch: async asset => {
   assert.equal(new URL(asset.url).pathname, '/assets/fonts/keyring/ChironGoRoundTC-700B.woff');
   return new Response(readFileSync('public/assets/fonts/keyring/ChironGoRoundTC-700B.woff'));
 } } };
-const customPayload = { ...payload, requestId: randomUUID(), productId: 'connected-name-clicker', kind: 'custom', design: customDesign, total: 430 };
+const thumbnail = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRXcAAAAASUVORK5CYII=';
+const customPayload = { ...payload, requestId: randomUUID(), productId: 'connected-name-clicker', kind: 'custom', design: customDesign, spellingConfirmed: true, thumbnail, total: 430 };
 assert.equal((await config(customEnv)).customClickerEnabled, true);
-assert.deepEqual(await (await request('quote', customPayload, customEnv)).json(), {
-  name: '連字按壓款', quantity: 1, subtotal: 330, shipping: 100, amount: 430,
-});
+const { sizeMm, ...quote } = await (await request('quote', customPayload, customEnv)).json();
+assert.deepEqual(quote, { name: '連字按壓款', quantity: 1, subtotal: 330, shipping: 100, amount: 430 });
+assert.equal(sizeMm.length, 2);
+assert(sizeMm.every(size => Number.isFinite(size) && size > 0));
+for (const changes of [{ spellingConfirmed: false }, { thumbnail: undefined }, { thumbnail: 'data:image/svg+xml;base64,PHN2Zz4=' }]) {
+  assert.equal((await request('checkout', { ...customPayload, ...changes }, customEnv)).status, 400);
+}
+for (const style of ['nameplate', 'keyboard', 'articulated']) {
+  assert.equal((await request('quote', { ...customPayload, design: { ...customDesign, style } }, customEnv)).status, 400);
+}
 assert.equal((await request('quote', { ...customPayload, quantity: 2 }, customEnv)).status, 400);
 assert.equal((await request('checkout', { ...customPayload, total: 1 }, customEnv)).status, 409);
 const customPayment = await (await request('checkout', customPayload, customEnv)).json();
 assert.equal(customPayment.fields.TotalAmount, '430');
 const customId = customPayment.fields.CustomField1;
 const savedCustom = await DB.prepare('SELECT snapshot, payment_reference FROM store_orders WHERE id=?').bind(customId).first();
-assert.deepEqual(JSON.parse(savedCustom.snapshot).design, customDesign);
+const savedSnapshot = JSON.parse(savedCustom.snapshot);
+assert.deepEqual(savedSnapshot.design, { ...customDesign, sizeMm, unitPrice: 330 });
+assert.equal(savedSnapshot.thumbnail, thumbnail);
+assert.equal(savedSnapshot.spellingConfirmed, true);
+assert.equal(JSON.parse(savedSnapshot.requestSnapshot).thumbnail, undefined);
 assert.equal(savedCustom.payment_reference, null);
 assert.deepEqual(await (await request('checkout', customPayload, customEnv)).json(), customPayment);
 assert.equal((await request('checkout', { ...customPayload, design: { ...customDesign, text: 'Aurelia' } }, customEnv)).status, 409);
+
+const admin = { email: 'operator@example.com' };
+const adminEnv = { ...customEnv, BUCKET: {}, OGS_ADMIN_EMAILS: admin.email };
+const download = (id, format, user = admin) => clickerOrderApi(new Request(base + '/api/admin/clicker-orders/' + id + '/' + format), adminEnv, user);
+assert.equal((await download(customId, 'preview', null)).status, 401);
+assert.equal((await download(customId, 'preview', { email: 'other@example.com' })).status, 403);
+const preview = await download(customId, 'preview');
+assert.equal(preview.headers.get('Content-Type'), 'image/png');
+assert.equal(Buffer.from(await preview.arrayBuffer()).toString('base64'), thumbnail.split(',')[1]);
+assert.equal((await download(customId, '3mf')).status, 404);
+const { physicalItems } = await (await clickerOrderApi(new Request(base + '/api/admin/clicker-orders?q=' + customId), adminEnv, admin)).json();
+assert.equal(physicalItems.length, 1);
+assert.equal(physicalItems[0].hasThumbnail, true);
+assert.equal(physicalItems[0].thumbnail, undefined);
+assert.deepEqual(physicalItems[0].design, savedSnapshot.design);
 
 for (const invalid of [
  {city:'不存在縣'}, {city:'臺北市',district:'板橋區'}, {district:'__proto__'},
@@ -95,6 +139,35 @@ assert.equal(await (await callback({ MerchantTradeNo: customPayment.fields.Merch
   TradeAmt: '430', TradeNo: '20261123000003' })).text(), '1|OK');
 const paidCustom = await DB.prepare('SELECT snapshot,payment_reference FROM store_orders WHERE id=?').bind(customId).first();
 assert.equal(paidCustom.payment_reference, '20261123000003');
-assert.deepEqual(JSON.parse(paidCustom.snapshot).design, customDesign);
+assert.deepEqual(JSON.parse(paidCustom.snapshot).design, savedSnapshot.design);
+const opened3mf = async (id, assembly) => {
+  const file = await download(id, '3mf');
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('Content-Type'), 'model/3mf');
+  const archive = unzipSync(new Uint8Array(await file.arrayBuffer()));
+  assert(strFromU8(archive['3D/3dmodel.model']).includes(assembly));
+  assert(archive['Metadata/project_settings.config']);
+};
+await opened3mf(customId, 'OGS Three-colour Clicker');
+
+let fixtureTrade = 20261123000004;
+const insertPaidDesign = async (id, design) => {
+  await DB.prepare('INSERT INTO store_orders (id, request_id, snapshot, amount, created_at, payment_reference) VALUES (?,?,?,?,?,?)')
+    .bind(id, randomUUID(), JSON.stringify({ kind: 'custom', design, subtotal: 200 }), 200, new Date().toISOString(), String(fixtureTrade++)).run();
+};
+const { style: ignoredStyle, ...legacyDesign } = customDesign;
+const legacyId = 'OGS-P-123456789ABC';
+await insertPaidDesign(legacyId, legacyDesign);
+await opened3mf(legacyId, 'OGS Three-colour Clicker');
+const nameplateId = 'OGS-P-FEDCBA987654';
+const nameplateDesign = { style: 'nameplate', text: 'Olivia', font: customDesign.font, sizeMm: [60,20], colors: { border: '#a087c1', ink: '#fffcf5' }, unitPrice: 200 };
+await insertPaidDesign(nameplateId, nameplateDesign);
+assert.deepEqual(await (await download(nameplateId, 'design.json')).json(), nameplateDesign);
+assert.equal((await download(nameplateId, '3mf')).status, 404);
+const keyboardId = 'OGS-P-111111111111';
+await insertPaidDesign(keyboardId, {
+  style: 'keyboard', text: 'A', base: '#393142', keys: [{ text: 'A', font: customDesign.font, cap: '#a087c1', ink: '#fffcf5' }],
+});
+await opened3mf(keyboardId, 'OGS Mechanical Keyboard Clicker');
 console.log('PASS: official checksum; explicit enable gate; server pricing; idempotent order; signed callbacks; replay/conflict rejection; paused-checkout notifications; receipt access; preserved floor/unit. No real ECPay transaction or production database used.');
 } finally {await mf.dispose();}

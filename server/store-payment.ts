@@ -5,6 +5,8 @@ import { HttpError, json } from './catalog';
 import { quoteConnectedClicker } from '../src/clicker-test-pricing.js';
 import { keyringFonts } from '../src/keyring-font-picker.js';
 import { nameClickerContours, parseKeyringFont } from './keyring-geometry.mjs';
+import { MX_NAME_FACE, mxChainEyelet } from '../src/cherry-mx-spec.js';
+import { maxCustomPreviewLength, readCustomPreview } from './custom-order-preview';
 import { livePickupReady, readLivePickupStore } from './checkout-delivery-preview';
 
 type Env = Cloudflare.Env & {
@@ -74,11 +76,11 @@ async function priceOrder(db: D1Database, productId: string, quantity: number, s
 
 const clickerColors = new Set(['#a087c1', '#fffcf5', '#f2c879', '#393142', '#b8d6bd', '#efb39e']);
 function priceClicker(input: unknown, shipping: number) {
-  const design = input as { text?: string; font?: string; colors?: { border?: string; fill?: string; ink?: string } } | null;
+  const design = input as { style?: string; text?: string; font?: string; colors?: { border?: string; fill?: string; ink?: string } } | null;
   const quote = quoteConnectedClicker(design?.text);
   const font = design?.font;
   const { border, fill, ink } = design?.colors ?? {};
-  if (!quote || typeof font !== 'string' || !Object.hasOwn(keyringFonts, font) ||
+  if ((design?.style !== undefined && design.style !== 'press') || !quote || typeof font !== 'string' || !Object.hasOwn(keyringFonts, font) ||
       ![border, fill, ink].every(color => typeof color === 'string' && clickerColors.has(color))) {
     throw new HttpError(400, '請確認客製文字、字型及配色。');
   }
@@ -95,7 +97,14 @@ async function verifyClickerDesign(env: Env, url: URL, design: ReturnType<typeof
   if ([...design.text].some(character => character !== ' ' && !font.charToGlyphIndex(character))) {
     throw new HttpError(400, '目前字型缺少這些文字，請更換字型或調整文字。');
   }
-  try { nameClickerContours(font, design.text); }
+  try {
+    const shell = nameClickerContours(font, design.text).profile(MX_NAME_FACE.shellMargin);
+    const points = [...shell, ...mxChainEyelet(shell).outline];
+    return [0, 1].map(axis => {
+      const coordinates = points.map(point => point[axis]);
+      return Number((Math.max(...coordinates) - Math.min(...coordinates)).toFixed(1));
+    });
+  }
   catch (error) {
     throw new HttpError(400, error instanceof Error ? error.message : '無法生成完整上蓋，請調整文字或字型。');
   }
@@ -157,12 +166,13 @@ export async function storePayment(request: Request, env: Env) {
     if (request.headers.get('Origin') !== url.origin || !request.headers.get('Content-Type')?.startsWith('application/json')) return json({}, 403);
     if (!enabled || !config || fee === null) return json({ error: '官網付款準備中，請稍後再試。' }, 503);
     const raw = await request.text();
-    if (raw.length > 4096) return json({}, 413);
+    if (raw.length > (action === '/checkout' ? 4096 + maxCustomPreviewLength : 4096)) return json({}, 413);
     const body = JSON.parse(raw);
     const requestId = cap(body.requestId, 36);
     const productId = cap(body.productId, 80);
     const quantity = body.quantity;
     const custom = body.kind === 'custom';
+    if (!custom && raw.length > 4096) return json({}, 413);
     if ((custom ? quantity !== 1 || productId !== 'connected-name-clicker' : !/^[a-z0-9][a-z0-9-]{0,79}$/.test(productId)) ||
         !Number.isInteger(quantity) || quantity < 1 || quantity > 99 ||
         ![undefined, 'home', 'pickup'].includes(body.method)) throw new HttpError(400, '請確認商品、數量及配送方式。');
@@ -173,8 +183,8 @@ export async function storePayment(request: Request, env: Env) {
     const clicker = custom ? priceClicker(body.design, shipping) : null;
     if (action === '/quote') {
       if (clicker) {
-        await verifyClickerDesign(env, url, clicker.design);
-        return json({ name: clicker.name, quantity, subtotal: clicker.subtotal, shipping, amount: clicker.amount });
+        const sizeMm = await verifyClickerDesign(env, url, clicker.design);
+        return json({ name: clicker.name, quantity, subtotal: clicker.subtotal, shipping, amount: clicker.amount, sizeMm });
       }
       return json(await priceOrder(db, productId, quantity, shipping, isPickup));
     }
@@ -195,9 +205,19 @@ export async function storePayment(request: Request, env: Env) {
     let order = await lookup.first<Order>();
     if (!order) {
       const { name, subtotal, amount } = clicker ?? await priceOrder(db, productId, quantity, shipping, isPickup);
-      if (clicker) await verifyClickerDesign(env, url, clicker.design);
       if (body.total !== amount) throw new HttpError(409, '商品或運費金額已變更，請重新整理後確認。');
-      const snapshot = JSON.stringify({ ...details, name, subtotal, shipping, requestSnapshot });
+      let customSnapshot;
+      if (clicker) {
+        if (body.spellingConfirmed !== true) throw new HttpError(400, '請先確認客製文字的拼寫。');
+        if (body.design.style === 'press' || body.thumbnail !== undefined) readCustomPreview(body.thumbnail);
+        const sizeMm = await verifyClickerDesign(env, url, clicker.design);
+        customSnapshot = {
+          design: { ...clicker.design, style: 'press', sizeMm, unitPrice: subtotal },
+          spellingConfirmed: true,
+          thumbnail: body.thumbnail,
+        };
+      }
+      const snapshot = JSON.stringify({ ...details, ...customSnapshot, name, subtotal, shipping, requestSnapshot });
       const id = 'OGS-P-' + crypto.randomUUID().replaceAll('-', '').slice(0, 12).toUpperCase();
       await db.prepare('INSERT INTO store_orders (id,request_id,snapshot,amount,created_at) VALUES (?,?,?,?,?) ON CONFLICT(request_id) DO NOTHING')
         .bind(id, requestId, snapshot, amount, new Date().toISOString()).run();

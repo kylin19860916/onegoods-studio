@@ -346,6 +346,20 @@ export function createClickerViewer(canvas, host, reset, inspect) {
   resize();
   return {
     update, press,
+    thumbnail() {
+      // WebGL's drawing buffer is transient. Copy it in the same frame as the render.
+      render();
+      const image = document.createElement('canvas');
+      for (const resolution of [192, 128, 96]) {
+        const scale = Math.min(1, resolution / Math.max(canvas.width, canvas.height));
+        image.width = Math.max(1, Math.round(canvas.width * scale));
+        image.height = Math.max(1, Math.round(canvas.height * scale));
+        image.getContext('2d').drawImage(canvas, 0, 0, image.width, image.height);
+        const png = image.toDataURL('image/png');
+        if (png.startsWith('data:image/png;base64,') && png.length <= 65536) return png;
+      }
+      return null;
+    },
     dispose() {
       listeners.abort();
       observer.disconnect();

@@ -1,3 +1,4 @@
+import { readCustomPreview } from './custom-order-preview';
 import { canCreateLivePickup } from './store-pickup-shipment';
 import { isCheckoutTestHost } from './checkout-test-host';
 import { isAdmin, json, HttpError } from './catalog';
@@ -219,7 +220,8 @@ export async function clickerOrderApi(request: Request, env: Cloudflare.Env, use
         ORDER BY p.rowid DESC LIMIT 100
       `).all<{ receipt: string; status: string; product_id: string; quantity: number; product_name: string | null; shipment: string | null }>() : null;
       const liveOrders = await store.DB.prepare(`
-        SELECT id, snapshot, amount, created_at, payment_reference, paid_at,
+        SELECT id, json_remove(snapshot, '$.thumbnail') AS snapshot,
+          json_type(snapshot, '$.thumbnail') = 'text' AS has_thumbnail, amount, created_at, payment_reference, paid_at,
           (SELECT json_object('id', s.logistics_id, 'status', s.status, 'subtype', 'UNIMARTC2C',
             'notice', (SELECT status_code FROM logistics_notifications WHERE trade_no=s.trade_no ORDER BY received_at DESC LIMIT 1))
             FROM store_pickup_shipments s WHERE s.order_id=store_orders.id) AS pickup_shipment
@@ -227,12 +229,13 @@ export async function clickerOrderApi(request: Request, env: Cloudflare.Env, use
         WHERE id LIKE ? OR payment_reference LIKE ? OR json_extract(snapshot, '$.name') LIKE ?
           OR json_extract(snapshot, '$.delivery.contact') LIKE ? OR json_extract(snapshot, '$.design.text') LIKE ?
         ORDER BY created_at DESC LIMIT 100
-      `).bind(pattern, pattern, pattern, pattern, pattern).all<{ id: string; snapshot: string; amount: number; created_at: string; payment_reference: string | null; paid_at: string | null; pickup_shipment: string | null }>();
+      `).bind(pattern, pattern, pattern, pattern, pattern).all<{ id: string; snapshot: string; amount: number; created_at: string; payment_reference: string | null; paid_at: string | null; has_thumbnail: number | null; pickup_shipment: string | null }>();
       const liveItems = liveOrders.results.map(row => {
         const details = JSON.parse(row.snapshot);
         return { id: row.id, kind: details.kind === 'custom' ? 'custom' : 'physical', design: details.design, live: true, name: details.name, quantity: details.quantity,
           amount: row.amount, subtotal: details.subtotal, shipping: details.shipping, delivery: details.delivery,
           createdAt: row.created_at, matchedReference: row.payment_reference, matchedAt: row.paid_at,
+          hasThumbnail: Boolean(row.has_thumbnail),
           canCreatePickup: canCreateLivePickup(env, row.id), shipment: row.pickup_shipment ? JSON.parse(row.pickup_shipment) : undefined };
       });
       const physicalItems = (physical?.results ?? []).map(row => {
@@ -252,20 +255,38 @@ export async function clickerOrderApi(request: Request, env: Cloudflare.Env, use
         checkoutCreated: !!row.mock_reference, matchedReference: row.matched_reference, matchedAt: row.matched_at,
       })) });
     }
-    const paidClicker = /^\/api\/admin\/clicker-orders\/(OGS-P-[A-F0-9]{12})\/3mf$/.exec(path);
-    if (paidClicker && request.method === 'GET') {
-      const id = paidClicker[1];
+    const production = /^\/api\/admin\/clicker-orders\/(OGS-P-[A-F0-9]{12})\/(preview|3mf|design\.json)$/.exec(path);
+    if (production && request.method === 'GET') {
+      const [, id, format] = production;
+      const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+      if (format === 'preview') {
+        const row = await store.DB.prepare("SELECT json_extract(snapshot, '$.thumbnail') AS thumbnail FROM store_orders WHERE id=? AND json_extract(snapshot, '$.kind')='custom'")
+          .bind(id).first<{ thumbnail: string | null }>();
+        if (!row?.thumbnail) return fail('找不到客製預覽圖。', 404);
+        return new Response(new Uint8Array(readCustomPreview(row.thumbnail)), {
+          headers: { ...headers, 'Content-Type': 'image/png' },
+        });
+      }
       const row = await store.DB.prepare('SELECT snapshot FROM store_orders WHERE id=? AND payment_reference IS NOT NULL')
         .bind(id).first<{ snapshot: string }>();
       const snapshot = row && JSON.parse(row.snapshot);
       if (snapshot?.kind !== 'custom' || !snapshot.design) return fail('找不到已付款的客製訂單。', 404);
-      const design = snapshot.design as ClickerDesign;
-      const asset = await store.ASSETS.fetch(new Request(new URL('/assets/fonts/keyring/' + keyringFonts[design.font], url)));
-      const file = await generateClicker3mf(design, asset);
-      return new Response(new Uint8Array(file), { headers: {
-        'Content-Type': 'model/3mf', 'Content-Disposition': `attachment; filename="${id}.3mf"`,
-        'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
-      } });
+      const { design } = snapshot;
+      const style = design.style ?? 'press'; // Orders created before Fix5 only contained connected clickers.
+      if (format === 'design.json' && style === 'nameplate') {
+        return new Response(JSON.stringify({ style, ...design, unitPrice: design.unitPrice ?? snapshot.subtotal }, null, 2), {
+          headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': `attachment; filename="${id}.json"` },
+        });
+      }
+      if (format !== '3mf' || !['press', 'keyboard'].includes(style)) return fail('這個客製款式沒有此格式的製作檔。', 404);
+      const readFont = (font: keyof typeof keyringFonts) =>
+        store.ASSETS.fetch(new Request(new URL('/assets/fonts/keyring/' + keyringFonts[font], url)));
+      const file = style === 'keyboard'
+        ? await generateMechanical3mf({ text: design.text, base: design.base, keys: design.keys, style: 'mechanical' }, readFont)
+        : await generateClicker3mf(design as ClickerDesign, await readFont(design.font));
+      return new Response(new Uint8Array(file), {
+        headers: { ...headers, 'Content-Type': 'model/3mf', 'Content-Disposition': `attachment; filename="${id}.3mf"` },
+      });
     }
     const checkout = orderRoute.exec(path);
     const ecpayCheckout = ecpayRoute.exec(path);

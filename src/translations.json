@@ -1,4 +1,40 @@
 {
+  "'字体',": [
+    "'字型',",
+    "'Typeface',"
+  ],
+  "'外框色',": [
+    "'外框色',",
+    "'Border color',"
+  ],
+  "'内底色',": [
+    "'內底色',",
+    "'Inset color',"
+  ],
+  "'字色',": [
+    "'字色',",
+    "'Letter color',"
+  ],
+  "加入购物袋": [
+    "加入購物袋",
+    "Add to bag"
+  ],
+  "即将开放": [
+    "即將開放",
+    "Coming soon"
+  ],
+  "目前无法保存预览图，请重试。": [
+    "目前無法儲存預覽圖，請重試。",
+    "Could not save the preview. Try again."
+  ],
+  "客制设计预览": [
+    "客製設計預覽",
+    "Custom design preview"
+  ],
+  "单价": [
+    "單價",
+    "Unit price"
+  ],
   "按下去，就停不下来</title>": [
     "按下去，就停不下來</title>",
     "Press once. You won't stop.</title>"

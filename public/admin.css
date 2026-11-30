@@ -69,3 +69,5 @@
 .orders-table th[aria-sort] .order-sort span { color: #57396e; font-weight: 700; }
 .orders-table .order-sort:hover { background: #ece5f2; }
 .orders-table .order-sort:focus-visible { outline: 2px solid #79569a; outline-offset: 2px; }
+
+.order-design-preview { display: block; max-width: 160px; max-height: 128px; object-fit: contain; background: #f5f0fa; border-radius: 8px; margin-block: 8px; }
