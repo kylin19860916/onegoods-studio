@@ -1,3 +1,4 @@
+import { defaultCustomFont } from './custom-options.js';
 import { quoteConnectedClicker } from './clicker-test-pricing.js';
 import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { setupClickerOrderTest } from './clicker-order-test.js';
@@ -10,6 +11,7 @@ export function setupClicker({ active = true } = {}) {
   const form = document.querySelector('#clicker-form');
   const swatches = document.querySelector('#plate-swatch-options');
   const status = document.querySelector('#clicker-status');
+  const previewFrame = status.closest('.keyring-preview').querySelector('.keyring-preview-frame');
   const makeViewer = () => createClickerViewer(document.querySelector('#clicker-canvas'), document.querySelector('#clicker-view'), document.querySelector('#clicker-reset'), document.querySelector('#clicker-inspect'));
   let viewer = active ? makeViewer() : null;
   form.addEventListener('toggle', event => {
@@ -89,6 +91,8 @@ export function setupClicker({ active = true } = {}) {
   const keyFont = setupFont('key');
   if (saved?.text) clickerName.value = saved.text;
   if (saved?.font && Array.from(nameFont.options).some(option => option.value === saved.font)) nameFont.value = saved.font;
+  if (!saved?.font) nameFont.value = defaultCustomFont('press',document.documentElement.lang);
+  keyFont.value = defaultCustomFont('keyboard',document.documentElement.lang);
   setupFontPicker(nameFont);
   setupFontPicker(keyFont);
   const previewDimensions = document.querySelector('#clicker-dimensions');
@@ -123,9 +127,9 @@ export function setupClicker({ active = true } = {}) {
     const visibleName = form.querySelector('#r2-shared-name') || clickerName;
     visibleName.setAttribute('aria-invalid', String(tooLong));
     contactDesign.disabled = !form.querySelector('[data-r2-spelling]').checked || tooLong || (!wholeName && !letters.length);
-    if (tooLong) { form.dispatchEvent(new CustomEvent('ogs:dimensions')); return; }
+    if (tooLong) { previewFrame.classList.add('is-preview-ready'); form.dispatchEvent(new CustomEvent('ogs:dimensions')); return; }
     if (!active) return;
-    if (!viewer) { status.textContent = status.dataset.noWebgl; return; }
+    if (!viewer) { previewFrame.classList.add('is-preview-ready'); status.textContent = status.dataset.noWebgl; return; }
     try {
       const sources = wholeName
         ? [{ text: clickerName.value.trim() || nameFont.selectedOptions[0].dataset.sample || clickerName.placeholder, font: nameFont.value }]
@@ -145,12 +149,14 @@ export function setupClicker({ active = true } = {}) {
         ? { base: nameBorder.value, cap: nameFill.value, ink: nameInk.value }
         : { base: base.value };
       const size = viewer.update({ keys: entries, style, ...palette });
+      previewFrame.classList.add('is-preview-ready');
       const dimensions = document.querySelector('#clicker-dimensions');
       dimensions.textContent = dimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
       form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:size}));
       status.textContent = unsupported ? status.dataset.unsupported : '';
     } catch {
       if (currentVersion === version) {
+        previewFrame.classList.add('is-preview-ready');
         status.textContent = status.dataset.error;
         form.dispatchEvent(new CustomEvent('ogs:dimensions'));
       }
@@ -226,6 +232,7 @@ export function setupClicker({ active = true } = {}) {
       active = next;
       version++;
       if (active) {
+        previewFrame.classList.remove('is-preview-ready');
         viewer = makeViewer();
         void render();
       } else {
@@ -238,8 +245,15 @@ export function setupClicker({ active = true } = {}) {
       clickerName.value = text;
       clickerName.dispatchEvent(new Event('input',{ bubbles: true }));
     },
-    showNamedStyle() {
-      clickerStyle.value = 'name';
+    setFont(mode, font) {
+      const select = mode === 'name' ? nameFont : keyFont;
+      select.value = font;
+      select.dispatchEvent(new Event('input',{ bubbles: true }));
+    },
+    setStyle(mode) {
+      if(clickerStyle.value===mode)return;
+      previewFrame.classList.remove('is-preview-ready');
+      clickerStyle.value = mode;
       form.dispatchEvent(new Event('input',{ bubbles: true }));
     },
     getName() { return clickerName.value; },

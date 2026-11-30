@@ -30,12 +30,12 @@
       <div class="r2-home-custom" data-home-custom>
         <div class="r2-home-tabs" role="tablist" aria-label="客制类型">
           <button type="button" id="home-tab-nameplate" role="tab" aria-controls="home-custom-controls" data-type="nameplate" aria-selected="true">名牌款</button>
-          <button type="button" id="home-tab-press" role="tab" aria-controls="home-custom-controls" data-type="press" aria-selected="false" tabindex="-1">按压款</button>
-          <button type="button" id="home-tab-articulated" role="tab" aria-controls="home-custom-controls" data-type="articulated" aria-selected="false" tabindex="-1">关节字块</button>
+          <button type="button" id="home-tab-keyboard" role="tab" aria-controls="home-custom-controls" data-type="keyboard" aria-selected="false" tabindex="-1">键盘按压款</button>
+          <button type="button" id="home-tab-press" role="tab" aria-controls="home-custom-controls" data-type="press" aria-selected="false" tabindex="-1">连字按压款</button>
         </div>
         <div class="r2-home-visual" data-custom-visual data-rotate="拖曳旋转 · 双指缩放" aria-label="开启 3D 预览">
           <img src="/assets/custom/render/nameplate_face-1024.webp" alt="名牌款" width="1024" height="1024" loading="lazy" decoding="async">
-          <canvas aria-hidden="true"></canvas>
+          <span class="r2-preview-loading" role="status">载入中</span><canvas aria-hidden="true"></canvas>
           <div class="r2-preview-actions">
             <button type="button" data-shuffle-colors><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c6 0 6 10 12 10h3m-4-4 4 4-4 4M3 17h3c6 0 6-10 12-10h3m-4-4 4 4-4 4"/></svg>随机配色</button>
             <button type="button" data-reset-colors hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 12V6m0 6h6"/></svg>重置</button>
@@ -54,10 +54,8 @@
           <div class="r2-presets" data-presets></div>
           <div class="r2-home-custom-bottom">
             <p class="r2-order-price" data-custom-price data-estimate="预估 NT$80 起" hidden></p>
-            <p data-price-details data-format="{n} 字・每多 1 字 +NT$40" hidden></p>
             <div class="r2-custom-links">
-              <a href="custom.html?type=nameplate" class="btn-secondary" data-open-editor>客制<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-              <a href="custom.html?type=nameplate&amp;go=order" class="btn-primary" role="link" tabindex="0" data-open-editor="order">购买</a>
+              <a href="custom.html?type=nameplate" class="btn-secondary" data-open-editor>客制</a>
             </div>
           </div>
         </div>

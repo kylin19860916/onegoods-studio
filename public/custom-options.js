@@ -1,3 +1,9 @@
+export const customFonts = ['sans-tc','gensen-tw','huninn','tw-kai','lilita','nunito','chewy'];
+
+export function defaultCustomFont(type, language) {
+  return type === 'nameplate' ? (language === 'en' ? 'lilita' : 'gensen-tw') : 'sans-tc';
+}
+
 const colors = {
   white:'#fffcf5', lavender:'#a087c1', mint:'#b8d6bd', peach:'#efb39e',
   honey:'#f2c879', charcoal:'#393142',
@@ -31,9 +37,11 @@ export const customOptions = {
     ['honeyCharcoal','charcoal','honey'], ['mintCream','mint','white'], ['grapeNight','charcoal','lavender'],
   ]) },
 };
+customOptions.keyboard = customOptions.press;
+
 const stock = Object.values(colors).slice(0,6);
 export function paletteFields(type) {
-  return Array.from({length:type==='press'?3:2},()=>stock);
+  return Array.from({length:['press','keyboard'].includes(type)?3:2},()=>stock);
 }
 export function presetFromQuery(type, params) {
   const preset=customOptions[type].presets.find(item=>item.id===params.get('preset'));

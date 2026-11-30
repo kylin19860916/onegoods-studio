@@ -39,7 +39,7 @@
         <button class="btn-text" id="plate-reset-view" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6"/></svg>重置视角</button>
       </div>
       <div class="plate-view" id="plate-view" tabindex="0" aria-label="3D 预览，可拖动或用方向键旋转">
-        <canvas id="plate-canvas" hidden></canvas>
+        <span class="r2-preview-loading" role="status">载入中</span><canvas id="plate-canvas" hidden></canvas>
       <svg id="plate-preview" viewBox="0 0 90 43" role="img" aria-label="名牌即时预览" fill-rule="evenodd">
         <g id="plate-position">
           <path data-outline="base" class="plate-contour-side" transform="translate(0 1.4)"/>
@@ -72,8 +72,8 @@
               <option value="serif-tc">繁体宋体</option>
               <option value="chiron-round">昭源环方</option>
               <option value="gensen-tw">源泉圆体</option>
-              <option value="huninn" hidden>粉圆</option>
-              <option value="tw-kai">台灣正楷</option>
+              <option value="huninn">粉圆</option>
+              <option value="tw-kai">台湾正楷</option>
               <option value="genwan-tw">源云明体</option>
             </optgroup>
             <optgroup label="英文字型">
@@ -128,7 +128,7 @@
     <figure class="keyring-preview">
       <div class="nameplate-stage keyring-preview-frame">
         <div class="plate-view-header"><div class="plate-view-tools"><button class="btn-text" type="button" id="clicker-inspect" aria-pressed="false" data-inspect="看键轴" data-assemble="看键帽"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span>看键轴</span></button><button class="btn-text" type="button" id="clicker-reset"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6"/></svg>重置视角</button></div></div>
-        <div class="plate-view" id="clicker-view" tabindex="0" aria-label="3D 预览，可拖动或用方向键旋转"><canvas id="clicker-canvas"></canvas></div>
+        <span class="r2-preview-loading" role="status">载入中</span><div class="plate-view" id="clicker-view" tabindex="0" aria-label="3D 预览，可拖动或用方向键旋转"><canvas id="clicker-canvas"></canvas></div>
       </div>
       <div class="keyring-preview-meta">
         <p class="plate-view-hint" id="clicker-hint" data-keys="拖动旋转 · 双指缩放 · 点键帽" data-name="拖动旋转 · 双指缩放 · 点名字">拖动旋转 · 双指缩放 · 点键帽</p>
@@ -146,7 +146,7 @@
           <small class="nameplate-order-note" id="clicker-key-limit">每个字一个键帽，最多 6 个。</small>
           <small class="clicker-name-limit-error" id="clicker-name-limit-error" role="status" hidden>太长了，缩短一点。</small>
         </div>
-        <fieldset class="clicker-style-picker">
+        <fieldset class="clicker-style-picker" hidden>
           <legend>款式</legend>
           <label><input type="radio" name="clickerStyle" value="mechanical" checked> 键盘款</label>
           <label><input type="radio" name="clickerStyle" value="name"> 连字款</label>

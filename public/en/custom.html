@@ -7,9 +7,9 @@
   <title>Customize — One Goods Studio</title>
   <meta name="description" content="Pick a style, add your name and colors, see it in 3D.">
   <link rel="icon" href="../assets/icon.png">
-  <link rel="preload" href="/assets/fonts/site/dynapuff.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../style.css?v=c3da81199126">
-  <script src="/custom-types.js?v=c3da81199126" defer></script>
-  <script src="../locale.js?v=c3da81199126" defer></script><script src="../nameplate.js?v=c3da81199126" defer></script>
+  <link rel="preload" href="/assets/fonts/site/dynapuff.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="../style.css?v=8bf40b86d14d">
+  <script src="/custom-types.js?v=8bf40b86d14d" defer></script>
+  <script src="../locale.js?v=8bf40b86d14d" defer></script><script src="../nameplate.js?v=8bf40b86d14d" defer></script>
 <link rel="canonical" href="https://onegoods.studio/en/custom.html"><link rel="alternate" hreflang="zh-Hant" href="https://onegoods.studio/custom.html"><link rel="alternate" hreflang="zh-Hans" href="https://onegoods.studio/zh-cn/custom.html"><link rel="alternate" hreflang="en" href="https://onegoods.studio/en/custom.html"><meta property="og:type" content="website"><meta property="og:title" content="Customize — One Goods Studio"><meta property="og:description" content="Pick a style, add your name and colors, see it in 3D."><meta property="og:url" content="https://onegoods.studio/en/custom.html"><meta property="og:image" content="https://onegoods.studio/assets/ogs-sharing.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"></head>
 <body data-page="custom">
 <header class="r2-header on-stage"><a class="brand" href="index.html" aria-label="One Goods Studio home"><img class="brand-icon" src="../assets/ogs-symbol-header.png" width="337" height="330" alt=""><img class="brand-wordmark" src="../assets/ogs-wordmark-header.png" alt="OGS"></a><nav aria-label="Main navigation"><a href="products.html">Goods</a><a href="custom.html" aria-current="page">Customize</a><a href="about.html">About OGS</a></nav><nav class="language-switch" aria-label="Language"><details class="language-menu"><summary aria-label="Language: English">en<span class="language-chevron" aria-hidden="true"></span></summary><div class="language-options"><a href="../custom.html" lang="zh-Hant" hreflang="zh-Hant" data-language="zh-Hant">繁體中文</a><a href="../zh-cn/custom.html" lang="zh-Hans" hreflang="zh-Hans" data-language="zh-Hans">简体中文</a><a href="../en/custom.html" lang="en" hreflang="en" data-language="en" aria-current="true">English</a></div></details></nav></header>
@@ -49,7 +49,7 @@
         <button class="btn-text" id="plate-reset-view" type="button" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6"/></svg>Reset view</button>
       </div>
       <div class="plate-view" id="plate-view" tabindex="0" aria-label="3D preview. Drag or use arrow keys to rotate.">
-        <canvas id="plate-canvas" hidden></canvas>
+        <span class="r2-preview-loading" role="status">Loading</span><canvas id="plate-canvas" hidden></canvas>
       <svg id="plate-preview" viewBox="0 0 90 43" role="img" aria-label="Live nameplate preview" fill-rule="evenodd">
         <g id="plate-position">
           <path data-outline="base" class="plate-contour-side" transform="translate(0 1.4)"/>
@@ -78,12 +78,12 @@
           <label for="plate-style">Font</label>
           <select id="plate-style" name="style">
             <optgroup label="Chinese fonts">
-              <option value="sans-tc">Noto Sans TC</option>
+              <option value="sans-tc">繁體黑體</option>
               <option value="serif-tc">Noto Serif TC</option>
               <option value="chiron-round">Chiron GoRound TC</option>
-              <option value="gensen-tw">GenSen Rounded TW</option>
-              <option value="huninn" hidden>Huninn</option>
-              <option value="tw-kai">CNS Traditional Kai</option>
+              <option value="gensen-tw">源泉圓體</option>
+              <option value="huninn">粉圓</option>
+              <option value="tw-kai">臺灣正楷</option>
               <option value="genwan-tw">GenWan Mincho TW</option>
             </optgroup>
             <optgroup label="English fonts">
@@ -138,7 +138,7 @@
     <figure class="keyring-preview">
       <div class="nameplate-stage keyring-preview-frame">
         <div class="plate-view-header"><div class="plate-view-tools"><button class="btn-text" type="button" id="clicker-inspect" aria-pressed="false" data-inspect="Switches" data-assemble="Keycaps"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8v8l9 5 9-5V8zM3 8l9 5 9-5m-9 5v8"/></svg><span>Switches</span></button><button class="btn-text" type="button" id="clicker-reset"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 7M3 5v6h6"/></svg>Reset view</button></div></div>
-        <div class="plate-view" id="clicker-view" tabindex="0" aria-label="3D preview. Drag or use arrow keys to rotate."><canvas id="clicker-canvas"></canvas></div>
+        <span class="r2-preview-loading" role="status">Loading</span><div class="plate-view" id="clicker-view" tabindex="0" aria-label="3D preview. Drag or use arrow keys to rotate."><canvas id="clicker-canvas"></canvas></div>
       </div>
       <div class="keyring-preview-meta">
         <p class="plate-view-hint" id="clicker-hint" data-keys="Drag to rotate · Pinch to zoom · Tap a key" data-name="Drag to rotate · Pinch to zoom · Tap the name">Drag to rotate · Pinch to zoom · Tap a key</p>
@@ -156,7 +156,7 @@
           <small class="nameplate-order-note" id="clicker-key-limit">One character per key, up to 6 keys.</small>
           <small class="clicker-name-limit-error" id="clicker-name-limit-error" role="status" hidden>Too long — shorten it.</small>
         </div>
-        <fieldset class="clicker-style-picker">
+        <fieldset class="clicker-style-picker" hidden>
           <legend>Style</legend>
           <label><input type="radio" name="clickerStyle" value="mechanical" checked> Keyboard</label>
           <label><input type="radio" name="clickerStyle" value="name"> Joined</label>
@@ -206,7 +206,7 @@
   </div>
   </section>
   <section class="wrap r2-block r2-custom-guide">
-    <h2>Which one?</h2><figure><div class="r2-custom-guide-photos"><img src="../assets/custom/render/nameplate_face-1024.webp" alt="Name tag" width="1024" height="1024"><img src="../assets/custom/render/press_face-1024.webp" alt="Clicker" width="1024" height="1024"><img src="../assets/custom/render/articulated_face-1024.webp" alt="Articulated letters" width="1024" height="1024"></div><figcaption>3D preview</figcaption></figure><table id="r2-custom-comparison"></table>
+    <h2>Which one?</h2><figure><div class="r2-custom-guide-photos"><img src="../assets/custom/render/nameplate_face-1024.webp" alt="Name tag" width="1024" height="1024"><img src="../assets/custom/render/press_face-1024.webp" alt="Joined name clicker" width="1024" height="1024"></div><figcaption>3D preview</figcaption></figure><table id="r2-custom-comparison"></table>
     <h2>FAQ</h2>
     <details><summary><span>When do custom orders ship?</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></summary><p>Within 3 days.</p></details>
     <details><summary><span>Can I return an item?</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7v14"/></svg></summary><p>Standard items: request a return within 7 days of delivery. If a custom item is an exception, we'll tell you before you order. <a href="purchase-policy.html">Returns &amp; policy</a></p></details>

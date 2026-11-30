@@ -1,4 +1,4 @@
-import { articulatedPriceFor, customOptions, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
+import { customOptions, defaultCustomFont, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
 import { quoteConnectedClicker } from './clicker-test-pricing.js';
 
@@ -16,9 +16,8 @@ const reset=card.querySelector('[data-reset-colors]');
 const counter=card.querySelector('[data-name-count]');
 const hint=card.querySelector('[data-name-hint]');
 const amount=card.querySelector('[data-custom-price]');
-const detail=card.querySelector('[data-price-details]');
 const buttons=[...card.querySelectorAll('[role="tab"]')];
-const links=[...card.querySelectorAll('[data-open-editor]')];
+const link=card.querySelector('[data-open-editor]');
 let type=types[0], colors, activePreset, original, viewer, viewerType, lazy, canLoad=false, generation=0, timer;
 const format=(value,count)=>value.replace('{n}',count);
 function validation() {
@@ -26,24 +25,17 @@ function validation() {
   const n=nameCharacters(text).length;
   const latin=/^[\p{Script=Latin}\p{N}\s.'’\-]*$/u.test(text);
   const units=[...text.normalize('NFC').replace(/\s/gu,'')].reduce((sum,c)=>sum+(/[\p{Script=Latin}\p{N}.’'-]/u.test(c)?5:8),0);
-  const limit=type.id==='articulated'?8:type.id==='press'?(latin?8:5):0;
+  const limit=type.id==='press'?(latin?8:5):type.id==='keyboard'?6:0;
   const over=type.id==='press'?units>40:!!limit&&n>limit;
   return {text,n,limit,over};
 }
 function updateLinks(text) {
-  const prefix=location.pathname.startsWith('/en/')?'/en/':location.pathname.startsWith('/zh-cn/')?'/zh-cn/':'/';
-  for(const link of links){
-    const params=new URLSearchParams({type:type.id});
-    if(text)params.set('name',text);
-    if(activePreset)params.set('preset',activePreset);
-    else colors.forEach((color,i)=>params.set('c'+(i+1),color));
-    if(link.dataset.openEditor==='order')params.set('go','order');
-    link.href=prefix+'custom.html?'+params;
-  }
-}
-function disableBuy(disabled) {
-  links[1].setAttribute('aria-disabled',String(disabled));
-  if(disabled) links[1].removeAttribute('href');
+  const prefix=/^\/en(?:\/|$)/.test(location.pathname)?'/en/':/^\/zh-cn(?:\/|$)/.test(location.pathname)?'/zh-cn/':'/';
+  const params=new URLSearchParams({type:type.id,font:defaultCustomFont(type.id,document.documentElement.lang)});
+  if(text)params.set('name',text);
+  if(activePreset)params.set('preset',activePreset);
+  else colors.forEach((color,i)=>params.set('c'+(i+1),color));
+  link.href=prefix+'custom.html?'+params;
 }
 
 function refresh() {
@@ -51,19 +43,15 @@ function refresh() {
   counter.textContent=limit?n+' / '+limit:'';
   counter.dataset.state=over?'invalid':limit&&n===limit?'max':'';
   field.setAttribute('aria-invalid',String(over));
-  hint.textContent=over ? (type.id==='press'?hint.dataset.press:hint.dataset.articulated)
+  hint.textContent=over ? hint.dataset.press
     : limit&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
   const pressQuote=id==='press'?quoteConnectedClicker(text):null;
-  amount.hidden=id==='nameplate'||over||(id==='press'&&!pressQuote);
-  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:'') : n ? 'NT$'+articulatedPriceFor(n) : amount.dataset.estimate;
-  detail.hidden=id!=='articulated'||!n||over;
-  detail.textContent=format(detail.dataset.format,n);
+  amount.hidden=id!=='press'||over||!pressQuote;
+  amount.textContent=pressQuote?'NT$'+pressQuote.amount:'';
   markPreset(presets,activePreset);
   reset.hidden=!original;
   updateLinks(text);
-  const pendingNameplate=id==='nameplate'&&Boolean(text);
-  disableBuy(over||pendingNameplate);
   if(over) dimensions.parentElement.hidden=true;
   const version=++generation;
   clearTimeout(timer);
@@ -80,22 +68,17 @@ async function render(version, text) {
       viewerType=type.id;
     }
     if(!viewer) throw new Error('Preview unavailable');
-    const size=await viewer.render(text||customOptions[type.id].sample,colors,!!text&&type.id==='press');
+    const size=await viewer.render(text||(type.id==='press'?'好物':customOptions[type.id].sample),colors);
     if(version!==generation||!size) return;
     dimensions.textContent=dimensions.dataset.format.replace('{size}',size.slice(0,2).map(Math.round).join(' × '));
     dimensions.parentElement.hidden=false;
     host.classList.add('is-live');
-    if(type.id==='nameplate'&&text) {
-      updateLinks(text);
-      disableBuy(false);
-    }
   }catch{
     if(version!==generation) return;
     dimensions.parentElement.hidden=true;
     if(type.id==='nameplate'&&text){
       field.setAttribute('aria-invalid','true');
       hint.textContent=hint.dataset.nameplate;
-      disableBuy(true);
     }
   }
 }
@@ -110,7 +93,9 @@ function show(next) {
   viewer=null;
   viewerType=null;
   dimensions.parentElement.hidden=true;
-  poster.src='/assets/'+type.image;
+  if(type.image)poster.src='/assets/'+type.image;
+  else poster.removeAttribute('src');
+  poster.hidden=canLoad||type.id!=='nameplate';
   poster.alt=type.text[locale];
   card.querySelector('[role=tabpanel]').setAttribute('aria-labelledby','home-tab-'+type.id);
   buttons.forEach(button=>{
@@ -148,19 +133,9 @@ reset.addEventListener('click',()=>{
   activePreset=matchPreset(type.id,colors)?.id;
   refresh();
 });
-links[1].addEventListener('click',event=>{
-  if(links[1].getAttribute('aria-disabled')!=='true')return;
-  event.preventDefault();
-  if(!canLoad && type.id==='nameplate' && field.value.trim()) enable();
-});
-links[1].addEventListener('keydown',event=>{
-  if(event.key==='Enter'&&links[1].getAttribute('aria-disabled')==='true'){
-    event.preventDefault();
-    links[1].click();
-  }
-});
 function enable(){
   canLoad=true;
+  poster.hidden=true;
   host.removeAttribute('tabindex');
   host.setAttribute('aria-label',host.dataset.rotate);
   refresh();

@@ -1,3 +1,5 @@
+import { customFonts } from './custom-options.js';
+
 export const keyringFonts = {
   huninn: 'Huninn-Regular.woff',
   'sans-tc': 'NotoSansTC-Bold.woff',
@@ -13,17 +15,11 @@ export const keyringFonts = {
   lilita: 'lilita.woff', chewy: 'chewy.woff', yellowtail: 'yellowtail.woff', blackops: 'blackops.woff',
 };
 
-function sample(option, splitAfter) {
+function sample(option) {
   const element = document.createElement('span');
   element.className = 'keyring-font-sample';
   element.style.fontFamily = '"OGS Preview ' + option.value + '"';
-  const name = option.textContent.trim();
-  if (splitAfter) {
-    const words = name.split(' ');
-    element.append(words.slice(0, splitAfter).join(' '), document.createElement('br'), words.slice(splitAfter).join(' '));
-  } else {
-    element.textContent = name;
-  }
+  element.textContent = option.textContent.trim();
   return element;
 }
 
@@ -39,25 +35,20 @@ function setupFontChips(select) {
   group.setAttribute('aria-labelledby', caption.id);
   select.after(group);
 
-  const englishLineBreaks = document.documentElement.lang === 'en' ? { 'gensen-tw': 1, 'tw-kai': 2 } : {};
-  const featured = ['sans-tc', 'gensen-tw', 'huninn', 'tw-kai', 'lilita', 'nunito'];
   const options = new Map([...select.options].map(option => [option.value, option]));
   function syncSelection() {
     for (const button of group.children) button.setAttribute('aria-pressed', String(button.value === select.value));
   }
   function refresh(allowed) {
-    const available = [...options.values()]
-      .filter(option => !option.hidden && !option.closest('optgroup[hidden]'))
-      .map(option => option.value);
-    const choices = allowed ? [...allowed] : [...featured, ...available];
-    if (!choices.slice(0, 6).includes(select.value)) choices.unshift(select.value);
-    group.replaceChildren(...[...new Set(choices)].map(key => {
+    const choices = [...(allowed ?? customFonts)];
+    if (!choices.includes(select.value)) choices.unshift(select.value);
+    group.replaceChildren(...choices.map(key => {
       const button = document.createElement('button');
       button.type = 'button';
       button.value = key;
       const option = options.get(key);
       button.setAttribute('aria-label', option.textContent.trim());
-      button.append(sample(option, englishLineBreaks[key]));
+      button.append(sample(option));
       button.addEventListener('click', () => {
         select.value = key;
         select.dispatchEvent(new Event('input', { bubbles: true }));
