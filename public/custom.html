@@ -7,17 +7,17 @@
   <title>客製 — One Goods Studio</title>
   <meta name="description" content="選款式、打名字、配顏色，3D 馬上看。">
   <link rel="icon" href="assets/icon.png">
-  <link rel="preload" href="/assets/fonts/noto-sans-tc/noto-sans-tc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk/space-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=5dbe81bb3bc0">
-  <script src="/custom-types.js?v=5dbe81bb3bc0" defer></script>
-  <script src="locale.js?v=5dbe81bb3bc0" defer></script><script src="nameplate.js?v=5dbe81bb3bc0" defer></script>
+  <link rel="preload" href="/assets/fonts/noto-sans-tc/noto-sans-tc-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/space-grotesk/space-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/jetbrains-mono/jetbrains-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=78ccf14e8abf">
+  <script src="/custom-types.js?v=78ccf14e8abf" defer></script>
+  <script src="locale.js?v=78ccf14e8abf" defer></script><script src="nameplate.js?v=78ccf14e8abf" defer></script>
 <link rel="canonical" href="https://onegoods.studio/custom.html"><link rel="alternate" hreflang="zh-Hant" href="https://onegoods.studio/custom.html"><link rel="alternate" hreflang="zh-Hans" href="https://onegoods.studio/zh-cn/custom.html"><link rel="alternate" hreflang="en" href="https://onegoods.studio/en/custom.html"><meta property="og:type" content="website"><meta property="og:title" content="客製 — One Goods Studio"><meta property="og:description" content="選款式、打名字、配顏色，3D 馬上看。"><meta property="og:url" content="https://onegoods.studio/custom.html"><meta property="og:image" content="https://onegoods.studio/assets/ogs-sharing.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"></head>
 <body data-page="custom">
 <header class="r2-header on-stage"><a class="brand" href="index.html" aria-label="One Goods Studio 首頁"><img class="mix-wordmark" src="assets/ogs-wordmark-ink.svg" alt="OGS"></a><nav aria-label="主要導覽"><a href="products.html">好物</a><a href="custom.html" aria-current="page">客製</a><a href="about.html">關於 OGS</a></nav><details class="mix-menu"><summary aria-label="開啟選單"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary><nav aria-label="主要導覽"><a href="products.html">好物</a><a href="custom.html" aria-current="page">客製</a><a href="about.html">關於 OGS</a></nav></details><nav class="language-switch" aria-label="Language"><details class="language-menu"><summary aria-label="語言：繁體中文">繁<span class="language-chevron" aria-hidden="true"></span></summary><div class="language-options"><a href="custom.html" lang="zh-Hant" hreflang="zh-Hant" data-language="zh-Hant" aria-current="true">繁體中文</a><a href="zh-cn/custom.html" lang="zh-Hans" hreflang="zh-Hans" data-language="zh-Hans">簡體中文</a><a href="en/custom.html" lang="en" hreflang="en" data-language="en">English</a></div></details></nav></header>
 <main class="r2-custom">
   <section class="r2-stage on-stage r2-custom-intro">
-    <div class="wrap"><h1>客製</h1><p>選款式、打名字、配顏色，3D 馬上看。</p><div class="formula"><b><span class="k">A</span>材料</b>×<b><span class="k">B</span>配色</b>×<b><span class="k">C</span>文字與字型</b>＝<b><span class="k out">＝</span>成品</b></div></div>
+    <div class="wrap"><h1>客製</h1><p>選款式、打名字、配顏色，3D 馬上看。</p><div class="formula"><b><span class="k">A</span>材料</b>×<b><span class="k">B</span>配色</b>×<b><span class="k">C</span>文字與字體</b>＝<b><span class="k out">＝</span>成品</b></div></div>
   </section>
-  <div class="r2-custom-tabbar on-stage"><div class="wrap seg" role="tablist" aria-label="客製型別" id="r2-type-tabs"></div></div>
+  <div class="r2-custom-tabbar on-stage"><div class="wrap mod mix-style-bar"><div class="mix-style-label"><span class="key">款</span><span class="code">STYLE · 3</span></div><div class="seg" role="tablist" aria-label="客製型別" id="r2-type-tabs"></div></div></div>
   <section class="wrap r2-custom-editor nameplate-page" role="tabpanel" id="r2-custom-panel">
     <div class="r2-shared-field">
       <div class="r2-name-row"><label for="r2-shared-name">名字</label><span id="r2-name-counter" data-name-count></span></div>
@@ -76,7 +76,7 @@
           <input id="plate-name" name="nameText" maxlength="20" placeholder="你的名字" required pattern=".*\S.*" autocomplete="off">
         </div>
         <div class="nameplate-field">
-          <label for="plate-style">字型</label>
+          <label for="plate-style">字體</label>
           <select id="plate-style" name="style">
             <optgroup label="中文字型">
               <option value="sans-tc">繁體黑體</option>
@@ -160,7 +160,7 @@
           <label><input type="radio" name="clickerStyle" value="name"> 連字款</label>
         </fieldset>
         <div class="clicker-style-settings" id="clicker-mechanical-settings">
-          <div class="nameplate-field" id="clicker-key-font-field"><label for="clicker-key-font">字型</label></div>
+          <div class="nameplate-field" id="clicker-key-font-field"><label for="clicker-key-font">字體</label></div>
           <div class="clicker-key-colours">
             <details class="clicker-colour-picker" data-compact-colour>
               <summary><span>鍵帽色</span><span class="clicker-colour-current" data-clicker-current><i aria-hidden="true"></i><span></span></span></summary>
@@ -179,7 +179,7 @@
           </section>
         </div>
         <div class="clicker-style-settings" id="clicker-name-settings" hidden>
-          <div class="nameplate-field" id="clicker-name-font-field"><label for="clicker-name-font">字型</label></div>
+          <div class="nameplate-field" id="clicker-name-font-field"><label for="clicker-name-font">字體</label></div>
           <section class="clicker-colors" aria-labelledby="clicker-name-colors-heading">
             <h3 id="clicker-name-colors-heading">配色</h3>
             <div class="clicker-key-colours">

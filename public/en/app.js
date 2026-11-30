@@ -112,23 +112,26 @@ function renderFullProduct(){
  const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  const materialImage=galleryPhotos.length>=4?galleryPhotos[3]:null;
  const specsMaterial=product.specs.filter(spec=>/Material|材質|material/i.test(spec.label)).map(spec=>spec.value).join(' · ');
- const colorOptions=row?mixdesk.colorSwatches(row.colors):'';
+ const colorOptions=row?mixdesk.colorSwatches(row.colorParts?Object.keys(row.colorParts):row.colors,row.colorParts):'';
+ const photoCount=galleryPhotos.length;
+ const photoReadout=photoCount?t(`實拍 ${photoCount} 張`,`实拍 ${photoCount} 张`,`${photoCount} photos`):'';
+ const materialDescription=product.keynadeFacts?t('3D 列印的層紋與金色閃點，保留在真實物件的表面。','3D 打印的层纹与金色闪点，保留在真实物件的表面。','The 3D-printed surface retains its layer lines and gold flecks.'):'';
  const productColorNote=row?.colors.length===1?t('這件目前只有這一組Colors。','这件目前只有这一组Colors。','This piece currently comes in one colorway.'):'';
  target.innerHTML=`<nav class="r2-breadcrumb" aria-label="Breadcrumb"><a href="products.html">Goods</a><span aria-hidden="true">/</span><span>${name}</span><span class="mono mix-product-code">${row?.code||''}</span></nav>
  <div class="mix-product-layout">
-   <section class="mod mix-product-gallery">${moduleHead('＝',heading.out(),'OUTPUT',product.name)}<div class="mb keynade-gallery">${gallery}</div></section>
+   <section class="mod mix-product-gallery${product.keynadeFacts?' mix-keynade-gallery':''}">${moduleHead('＝',heading.out(),'PRODUCT',photoReadout)}<div class="mb keynade-gallery">${gallery}</div></section>
    <div class="mix-product-summary">
      <section class="mod mb mix-product-title"><p class="mix-en">${escapeHtml(product.en)}</p><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12-Key Mechanical Fidget Grenade</p>':''}${paragraphs(product.detail||product.desc)}</section>
      <p class="mono mix-formula-caption">${t('這一件由三組組成','这一件由三组组成','Three parts make this piece')}</p>
      <section class="mod">${moduleHead('A',heading.a(),'MATERIAL',row?mixdesk.materialLabel(row.material):'')}<div class="mb mix-material-detail">
        ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('View Material特寫','View Material特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
-       <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs(specsMaterial)}</div></div></section>
+       <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs([specsMaterial,materialDescription].filter(Boolean).join("\n"))}</div></div></section>
      ${join()}
      <section class="mod">${moduleHead('B',heading.b(),'COLOR',row?mixdesk.colorLabel(row.colors):'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
      ${join()}
-     <section class="mod">${moduleHead('C',heading.c(),'DESIGN')}<div class="mb">${facts||(product.specs.length?`<div class="keynade-facts">${product.specs.slice(0,3).map(spec=>`<span><b>${escapeHtml(spec.value)}</b>${escapeHtml(spec.label)}</span>`).join('')}</div>`:'')}</div></section>
+     <section class="mod">${moduleHead('C',heading.c(),'PLAY',product.keynadeFacts?t('12 鍵','12 键','12 keys'):'')}<div class="mb">${facts||(product.specs.length?`<div class="keynade-facts">${product.specs.slice(0,3).map(spec=>`<span><b>${escapeHtml(spec.value)}</b>${escapeHtml(spec.label)}</span>`).join('')}</div>`:'')}</div></section>
      ${join('＝')}
-     <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'CHECKOUT',priceLabel(product))}<div class="mb mix-buy-module">
+     <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'BUY',priceLabel(product))}<div class="mb mix-buy-module">
        ${priceLabel(product)?`<div class="lcd"><span>A ${row?mixdesk.materialLabel(row.material):''}　B ${row?mixdesk.colorLabel(row.colors):''}　C ${name}</span><b>${priceLabel(product)}</b></div>`:''}
        ${buying}${platformLinks}
        <div class="r2-product-shipping"><p>7-ELEVEN 超商取貨 <span data-shipping="pickup"></span> · 黑貓宅配 <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>

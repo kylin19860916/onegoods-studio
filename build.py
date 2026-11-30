@@ -9,6 +9,8 @@ pattern = re.compile('|'.join(re.escape(k) for k in sorted(translations, key=len
 origin = 'https://onegoods.studio'
 font_dirs = ('noto-sans-tc', 'noto-sans-sc', 'space-grotesk', 'jetbrains-mono')
 site_font_css = ''.join((dist / 'assets' / 'fonts' / name / 'fonts.css').read_text() for name in font_dirs)
+mix_labels = json.loads((src / 'mixdesk-data.json').read_text())['labels']
+label_tokens = re.compile(r'__MIX_LANG_(material|color|play|customText)__')
 mix_footer = (src / 'mix-footer.inc').read_text().strip()
 
 build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + site_font_css.encode()).hexdigest()[:12]
@@ -139,6 +141,9 @@ for lang, folder, _ in locales:
         text = page.read_text()
         if lang == 'zh-Hant':
             text = traditional.convert(text)
+        locale_index = {'zh-Hant': 0, 'zh-Hans': 1, 'en': 2}[lang]
+        text = label_tokens.sub(lambda match: mix_labels[match[1]][locale_index], text)
+        text = text.replace('__MIX_FONT_LABEL__', ('字體', '字体', 'Typeface')[locale_index])
         title = re.search(r'<title>(.*?)</title>', text).group(1)
         description = re.search(r'<meta name="description" content="([^"]*)"', text)
         description = description.group(1) if description else title

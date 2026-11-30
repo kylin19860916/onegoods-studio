@@ -25,8 +25,21 @@ const colorLabels = {
   charcoal: ['炭灰', '炭灰', 'Charcoal'],
 };
 
+// Display names from the approved Style 7 samples, keyed by the existing preset IDs.
+const presetNames = {
+  honeyButter: ['蜂蜜奶油','蜂蜜奶油','Honey butter'],
+  lavenderMilk: ['薰衣草牛奶','薰衣草牛奶','Lavender milk'],
+  mintCream: ['薄荷奶白','薄荷奶白','Mint cream'],
+  peachCream: ['蜜桃奶霜','蜜桃奶霜','Peach cream'],
+  honeyLavender: ['蜂蜜薰衣草','蜂蜜薰衣草','Honey lavender'],
+  toastedMarshmallow: ['棉花糖炭烤','棉花糖炭烤','Toasted marshmallow'],
+  mintChoc: ['薄荷巧克力','薄荷巧克力','Mint chocolate'],
+  peachSoda: ['蜜桃汽水','蜜桃汽水','Peach soda'],
+  grapeNight: ['葡萄夜','葡萄夜','Grape night'],
+};
+
 const entries = rows => rows.map(([id,...values])=>({
-  id, colors: values.map(key=>colors[key]), labels: values.map(key=>colorLabels[key]),
+  id, name: presetNames[id], colors: values.map(key=>colors[key]), labels: values.map(key=>colorLabels[key]),
 }));
 
 // Field order is contour and letters, or cap/border, letters and base/inset for press.
@@ -75,7 +88,10 @@ export function renderPresets(panel, type, values, locale, select) {
     chip.className='r2-preset';
     chip.dataset.preset=preset.id;
     chip.setAttribute('aria-pressed',String(preset.colors.every((color,i)=>color===values[i])));
-    chip.setAttribute('aria-label',preset.labels.map(label=>label[locale]).join(locale===2?', ':'、'));
+    const colorNames=preset.labels.map(label=>label[locale]).join(locale===2?', ':'、');
+    const name=preset.name?.[locale];
+    chip.setAttribute('aria-label',name ? name + ': ' + colorNames : colorNames);
+    if(name)chip.title=name;
     const dots=document.createElement('span');
     dots.className='r2-preset-colors';
     dots.setAttribute('aria-hidden','true');
@@ -85,6 +101,12 @@ export function renderPresets(panel, type, values, locale, select) {
       dots.append(dot);
     }
     chip.append(dots);
+    if(name){
+      const label=document.createElement('span');
+      label.className='mix-preset-name';
+      label.textContent=name;
+      chip.append(label);
+    }
     chip.addEventListener('click',()=>select(preset.colors,preset.id));
     return chip;
   }));

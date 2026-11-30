@@ -53,7 +53,7 @@ function refresh() {
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=text||customOptions[id].sample;
   const preset=customOptions[id].presets.find(item=>item.id===activePreset);
-  card.querySelector('[data-home-lcd-color]').textContent=preset?.labels.map(label=>label[locale]).join('・')||'';
+  card.querySelector('[data-home-lcd-color]').textContent=preset?.name?.[locale]||'';
   reset.hidden=!original;
   updateLinks(text);
   link.setAttribute('aria-disabled',String(over));

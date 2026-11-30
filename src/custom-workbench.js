@@ -39,7 +39,10 @@ export function setupWorkbenchOptions(form, getType, getPalette, setPalette) {
   badges.append(stageSize,dispatch.cloneNode(true));
   size.hidden=stageSize.hidden=true;
   bar.prepend(size);
-  frame.append(badges);
+  const previewHint=document.createElement('p');
+  previewHint.className='mix-rotate-hint';
+  previewHint.textContent=t('拖曳旋轉 · 雙指縮放','拖动旋转 · 双指缩放','Drag to rotate · Pinch to zoom');
+  frame.append(badges,previewHint);
 
   const palette=document.createElement('div');
   const caption=document.createElement('p');
@@ -150,7 +153,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const a=module('A',t('材料','材料','Material'),'MATERIAL',matte);
   const sample=document.createElement('img');sample.src='/assets/mixdesk/matte.webp';sample.alt='';
   const sampleCopy=document.createElement('span');
-  sampleCopy.textContent=t('客製三款目前都用這種材料。','客制三款目前都用这种材料。','All three styles currently use this material.');
+  sampleCopy.textContent=t('客製三款目前都用這種材料。新材料上線後會在這裡顯示。','客制三款目前都用这种材料。新材料上线后会在这里显示。','All three styles currently use this material. New materials will appear here.');
   const materialTile=document.createElement('div');materialTile.className='mat mix-custom-matte';
   const materialName=document.createElement('strong');materialName.textContent=matte;
   materialTile.append(sample,materialName);a.body.append(materialTile,sampleCopy);
@@ -194,7 +197,8 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
       :connected?t('外框色／字色／內底色','外框色／字色／内底色','Outline / lettering / inset')
         :t('鍵帽色／字色／底座色','键帽色／字色／底座色','Keycap / lettering / base');
     const preset=matchPreset(type,getPalette());
-    const color=preset?.labels.map(labels=>labels[locale]).join('・')||'';
+    caption.textContent+=t(' ・只能選預設配色',' ・只能选预设配色',' · Presets only');
+    const color=preset?.name?.[locale]||'';
     const validAmount=livePrice&&!priceBox.hidden?livePrice.textContent:'';
     const amount=connected?(validAmount||(!startingPrice.hidden?startingPrice.textContent:'')):closed;
     const pieces=quote?nameCharacters(quote.text).length:0;
@@ -202,7 +206,8 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
       node.textContent=label;node.hidden=!label;
     }
     price.readout.classList.toggle('idle',!connected);
-    previewScreen.firstChild.textContent='A '+matte+(color?'　B '+color:'')+(value?'　C '+value:'');
+    const previewLabel=connected?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
+    previewScreen.firstChild.title=previewScreen.firstChild.textContent=previewLabel;
     previewScreen.lastChild.textContent=amount;
     priceScreen.firstChild.textContent=connected?(pieces?t(pieces+' 字',pieces+' 字',pieces+' chars')+' · '+matte:matte):noPrice;
     priceScreen.lastChild.textContent=amount;

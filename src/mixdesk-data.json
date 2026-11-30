@@ -136,7 +136,19 @@
       ],
       "tag": "press",
       "image": "/assets/keynade/01-front-retouched-v2.jpg",
-      "cutout": "/assets/mixdesk/keynade-mx.webp"
+      "cutout": "/assets/mixdesk/keynade-mx.webp",
+      "colorParts": {
+        "gold": [
+          "機身",
+          "机身",
+          "Body"
+        ],
+        "silver": [
+          "珠鏈",
+          "珠链",
+          "Ball chain"
+        ]
+      }
     },
     "cai-shi-yun": {
       "code": "G02",
@@ -212,5 +224,27 @@
       "tag": "press",
       "placeholder": true
     }
+  },
+  "labels": {
+    "material": [
+      "材料",
+      "材料",
+      "Material"
+    ],
+    "color": [
+      "配色",
+      "配色",
+      "Color"
+    ],
+    "play": [
+      "玩法",
+      "玩法",
+      "Play"
+    ],
+    "customText": [
+      "文字與字體",
+      "文字与字体",
+      "Text & font"
+    ]
   }
 }

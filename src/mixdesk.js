@@ -25,8 +25,8 @@ export function moduleHead(key, title, code, readout='', idle=false) {
 }
 export const join = (separator='×') => `<div class="join" aria-hidden="true">${separator}</div>`;
 export const heading = {
-  a:()=>t('材料','材料','Material'), b:()=>t('配色','配色','Color'),
-  c:()=>t('原創設計','原创设计','Design'), text:()=>t('文字與字體','文字与字体','Text & font'),
+  a:()=>pick(data.labels.material), b:()=>pick(data.labels.color),
+  c:()=>pick(data.labels.play), text:()=>pick(data.labels.customText),
   out:()=>t('成品','成品','Output'), price:()=>t('價格與提交','价格与提交','Price & submit')
 };
 export const materialTile = (id, clickable=true) => {
@@ -57,7 +57,7 @@ export function setupHomeMixdesk(items) {
   };
   sections.A.innerHTML=moduleHead('A',heading.a(),'MATERIAL')+`<div class="mb mix-mats">${Object.keys(data.materials).map(id=>materialTile(id)).join('')}</div>`;
   sections.B.innerHTML=moduleHead('B',heading.b(),'COLOR')+`<div class="mb knobs">${colorsFor(data.heroColors)}</div>`;
-  sections.C.innerHTML=moduleHead('C',heading.c(),'DESIGN')+`<div class="mb mix-design-list">${products.map(item=>`<button type="button" data-goods="${item.id}">${photoFor(item)?`<img src="${cutoutFor(item)}" alt="" loading="lazy">`:`<span class="mix-image-placeholder">${icon('camera')}</span>`}<span>${escapeText(item.name)}</span><b>${priceLabel(item)}</b></button>`).join('')}</div>`;
+  sections.C.innerHTML=moduleHead('C',heading.c(),'PLAY')+`<div class="mb mix-design-list">${products.map(item=>`<button type="button" data-goods="${item.id}">${photoFor(item)?`<img src="${cutoutFor(item)}" alt="" loading="lazy">`:`<span class="mix-image-placeholder">${icon('camera')}</span>`}<span>${escapeText(item.name)}</span><b>${priceLabel(item)}</b></button>`).join('')}</div>`;
   const output=deck.querySelector('[data-mix-output]');
   output.innerHTML=moduleHead('＝',heading.out(),'OUTPUT')+`<div class="mix-output-art"></div><div class="mix-output-foot"><div class="lcd"><span></span><b></b></div><a class="btn s sm"></a></div>`;
   const dialog=deck.querySelector('dialog');
@@ -124,7 +124,9 @@ export function setupHomeMixdesk(items) {
     read(output,current.name);
     output.querySelector('.mix-output-art').innerHTML=photoFor(current)
       ? `<img src="${cutoutFor(current)}" alt="${escapeText(current.name)}" fetchpriority="high" decoding="async">` : placeholder();
-    output.querySelector('.lcd span').textContent=`A ${materialLabel(spec.material)}  B ${colorLabel(spec.colors)}  C ${current.name}`;
+    const readout=output.querySelector('.lcd span');
+    readout.title=
+      readout.textContent=`A ${materialLabel(spec.material)}  B ${colorLabel(spec.colors)}  C ${current.name}`;
     output.querySelector('.lcd b').textContent=priceLabel(current);
     const link=output.querySelector('a');
     link.href=`product.html?id=${encodeURIComponent(current.id)}`;
@@ -162,6 +164,6 @@ export function mixCard(product, fallbackImage) {
   </a>`;
 }
 
-export function colorSwatches(ids) {
-  return ids.map(id => `<span class="knob on"><i style="background:${data.colors[id].hex}"></i>${escapeText(pick(data.colors[id].label))}</span>`).join('');
+export function colorSwatches(ids, parts={}) {
+  return ids.map(id => `<span class="knob on"><i style="background:${data.colors[id].hex}"></i>${escapeText(pick(data.colors[id].label))}${parts[id]?'・'+escapeText(pick(parts[id])):''}</span>`).join('');
 }
