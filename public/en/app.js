@@ -77,11 +77,6 @@ function customCatalogCard(item) {
     <div class="r2-product-art">${customImage(item)}</div>
     <h3>${item.text[customLocaleIndex]}</h3><div><span class="r2-dispatch">Ships in 3 days</span>${customStartingPrice(item)}</div><span class="btn-secondary">Customize</span></a>`;
 }
-const customCards=qs('[data-custom-cards]');
-if(customCards)customCards.innerHTML=customCardItems.map(item=>`<article>
-  <figure>${customImage(item)}</figure>
-  <div><h3>${item.text[customLocaleIndex]}</h3><p>${item.description[customLocaleIndex]}</p>
-  <p><span class="r2-dispatch">Ships in 3 days</span> ${customStartingPrice(item)}</p><a href="custom?type=${item.id}" class="btn-secondary" data-custom-link>${item.action[customLocaleIndex]}</a></div></article>`).join('');
 function renderProducts(){
  const grid=qs('#products');
  if(!grid)return;

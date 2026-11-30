@@ -2,25 +2,9 @@ import { quoteConnectedClicker } from './clicker-test-pricing.js';
 import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { setupClickerOrderTest } from './clicker-order-test.js';
 import { expandChoices } from './keyring-choices.js';
-import { keyringFonts, setupFontPicker } from './keyring-font-picker.js';
-import { parseKeyringFont } from '../server/keyring-geometry.mjs';
+import { setupFontPicker } from './keyring-font-picker.js';
+import { loadPreviewFont } from './custom-preview-model.js';
 import { createClickerViewer } from './clicker-viewer.js';
-
-const fontCache = new Map();
-function loadFont(key) {
-  if (!fontCache.has(key)) {
-    const pending = fetch('/assets/fonts/keyring/' + keyringFonts[key]).then(response => {
-      if (!response.ok) throw new Error('Font unavailable');
-      return response.arrayBuffer();
-    }).then(buffer => parseKeyringFont(new Uint8Array(buffer))).catch(error => {
-      fontCache.delete(key);
-      throw error;
-    });
-    fontCache.set(key, pending);
-    if (fontCache.size > 5) fontCache.delete(fontCache.keys().next().value);
-  }
-  return fontCache.get(key);
-}
 
 export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
   const form = document.querySelector('#clicker-form');
@@ -60,6 +44,10 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
     const selected = () => field.querySelector('input:checked');
     return {
       get value() { return selected().value; },
+      select(value) {
+        const option = [...field.querySelectorAll('input')].find(option=>option.value===value);
+        if(option) option.checked=true;
+      },
       label() { return selected().closest('label').querySelector('span').textContent; },
       sync() {
         const radio = selected();
@@ -152,7 +140,7 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
         ? [{ text: clickerName.value.trim() || nameFont.selectedOptions[0].dataset.sample || clickerName.placeholder, font: nameFont.value }]
         : mechanicalKeys(letters.length ? letters : ['A', 'B', 'C']);
       const entries = await Promise.all(sources.map(async entry => ({
-        ...entry, text: entry.text.normalize('NFC'), font: await loadFont(entry.font),
+        ...entry, text: entry.text.normalize('NFC'), font: await loadPreviewFont(entry.font),
       })));
       if (currentVersion !== version) return;
       let unsupported = false;
@@ -256,5 +244,10 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
       form.dispatchEvent(new Event('input',{ bubbles: true }));
     },
     getName() { return clickerName.value; },
+    setPalette(values) {
+      const slots = clickerStyle.value==='name' ? [nameBorder,nameInk,nameFill] : [keyCap,keyInk,base];
+      slots.forEach((slot,index)=>slot.select(values[index]));
+      form.dispatchEvent(new Event('input',{bubbles:true}));
+    },
   };
 }

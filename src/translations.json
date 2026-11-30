@@ -3018,5 +3018,14 @@
   "原创 3D 列印纾压小物<span>可客制名字｜台湾出货</span>": [
     "原創 3D 列印紓壓小物<span>可客製名字｜台灣出貨</span>",
     "Original 3D-printed fidgets<span>Custom names · Ships from Taiwan</span>"
-  ]
+  ],
+  "开启 3D 预览": ["開啟 3D 預覽", "Open 3D preview"],
+  "拖曳旋转 · 双指缩放": ["拖曳旋轉 · 雙指縮放", "Drag to rotate · Pinch to zoom"],
+  "随机配色": ["隨機配色", "Shuffle colors"],
+  "约 {size} mm": ["約 {size} mm", "Approx. {size} mm"],
+  "刚好 {n} 字，再多就印不出来。": ["剛好 {n} 字，再多就印不出來。", "That's the max: {n} characters."],
+  "名字太长了，缩短一点。": ["名字太長了，縮短一點。", "Try a shorter name."],
+  "预估 NT$80 起": ["預估 NT$80 起", "Est. from NT$80"],
+  "NT$80 起": ["NT$80 起", "From NT$80"],
+  "{n} 字・每多 1 字 +NT$40": ["{n} 字・每多 1 字 +NT$40", "{n} characters · +NT$40 per extra character"]
 }

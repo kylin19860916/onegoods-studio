@@ -1,4 +1,6 @@
-import { articulatedNameCharacters, articulatedNameLimit, parseKeyringFont, generateKeyring } from '../server/keyring-geometry.mjs';
+import { articulatedNameCharacters, articulatedNameLimit } from '../server/keyring-geometry.mjs';
+import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
+import { articulatedFirstPrice, articulatedPriceFor, presetFromQuery } from './custom-options.js';
 import { createKeyringViewer } from './keyring-viewer.js';
 import { setupClicker } from './keyring-clicker.js';
 import { expandChoices } from './keyring-choices.js';
@@ -70,40 +72,17 @@ const articulatedAmount = articulatedPrice.querySelector('output');
 const spelling = form.querySelector('[data-r2-spelling]');
 let nameReady = false;
 spelling.addEventListener('change', () => { generate.disabled = !nameReady || !spelling.checked; });
-const articulatedFirstPrice = 80;
-const articulatedExtraPrice = 40;
 
 const fonts = keyringFonts;
 const refreshFontPicker = setupFontPicker(style);
 const nameplateFonts = new Set(['gensen-tw', 'huninn', 'tw-kai', 'lilita', 'nunito', 'chewy']);
 const defaultNameplateFont = language === 'en' ? 'lilita' : 'gensen-tw';
 const selectedFonts = { 'name-tag': defaultNameplateFont, 'name-articulated': 'sans-tc' };
-const nameplateHeightMm = 27; // Existing medium template height, including the outline allowance.
 const nameplateMaxWidthMm = 80; // Existing largest nameplate width.
 let fontMode;
-const spec = { baseMm: 3, letteringMm: 1, holeMm: 4, rimMm: 1.8 };
-let currentFont;
-let fontPromise;
 let previewVersion = 0;
 let timer;
 let articulated = false;
-
-function loadFont(key) {
-  if (key === currentFont && fontPromise) return fontPromise;
-  currentFont = key;
-  const pending = fetch('/assets/fonts/keyring/' + fonts[key])
-    .then(response => {
-      if (!response.ok) throw new Error('Font unavailable');
-      return response.arrayBuffer();
-    })
-    .then(bytes => parseKeyringFont(new Uint8Array(bytes)))
-    .catch(error => {
-      if (fontPromise === pending) fontPromise = undefined;
-      throw error;
-    });
-  fontPromise = pending;
-  return pending;
-}
 
 function shade(color) {
   const parts = color.slice(1).match(/../g);
@@ -113,17 +92,14 @@ function shade(color) {
 async function render(version) {
   previewStatus.textContent = previewStatus.dataset.loading;
   try {
-    const font = await loadFont(style.value);
+    const font = await loadPreviewFont(style.value);
     if (version !== previewVersion) return;
     const base = baseColor.value;
     const ink = textColor.value;
     const enteredName = nameText.value.trim();
     const sample = style.selectedOptions[0].dataset.sample ? 'Mia' : '小飛';
-    const name = enteredName || (articulated ? 'OGS' : sample);
-    const model = generateKeyring(font, name, {
-      ...spec, widthMm: Infinity, heightMm: nameplateHeightMm,
-      shape: articulated ? 'articulated' : 'contour', baseColor: base, textColor: ink,
-    });
+    const name = enteredName || (articulated ? 'LEO' : sample);
+    const model = makeKeyringPreview(font, name, articulated, [base, ink]);
     if (!articulated && model.dimensions[0] > nameplateMaxWidthMm) {
       throw new RangeError(previewStatus.dataset.nameplateLength);
     }
@@ -190,7 +166,7 @@ function queuePreview() {
   const count = articulatedNameCharacters(nameText.value.trim()).length;
   articulatedPrice.hidden = !articulated || tooLong;
   articulatedAmount.value = count
-    ? 'NT$' + (articulatedFirstPrice + (count - 1) * articulatedExtraPrice)
+    ? 'NT$' + articulatedPriceFor(count)
     : articulatedAmount.dataset.start.replace('%s', articulatedFirstPrice);
   updateKeyringSummary();
   if (tooLong) {
@@ -404,7 +380,26 @@ if (customTabs) {
   });
   // Existing links that land directly on a named clicker still open that ordering mode.
   if (params.get('type') === 'press' && shared.value.trim()) clicker.showNamedStyle();
-  choose(customTypes.find(type => type.id === params.get('type')) || customTypes[0]);
+  const initial = customTypes.find(type => type.id === params.get('type')) || customTypes[0];
+  const incoming = presetFromQuery(initial.id, params);
+  if (initial.id === 'press') {
+    clicker.setPalette(incoming);
+  } else {
+    for (const [index, name] of ['baseColor', 'textColor'].entries()) {
+      const option = [...form.querySelectorAll(`input[name="${name}"]`)].find(input=>input.value===incoming[index]);
+      if(option) option.checked=true;
+    }
+  }
+  choose(initial);
+  if(params.get('go')==='order') {
+    requestAnimationFrame(()=>{
+      const bar = panel.querySelector(initial.id==='press' ? '#clicker-form .r2-order-bar' : '#nameplate-form .r2-order-bar');
+      bar.scrollIntoView({block:'center'});
+      const button=[...bar.querySelectorAll('.btn-primary')].find(button=>button.getClientRects().length);
+      if(button?.disabled) { bar.tabIndex=-1; bar.focus({preventScroll:true}); }
+      else button?.focus({preventScroll:true});
+    });
+  }
 } else {
   window.addEventListener('hashchange', showProduct);
 }
