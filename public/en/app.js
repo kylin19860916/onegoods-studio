@@ -132,6 +132,7 @@ function renderFullProduct(){
  const notes=product.keynadeFacts?'<p>Props in the photos are not included.</p>':'';
  const specs=product.specs.length?`<dl>${product.specs.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
  const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,3);
+ const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  target.innerHTML=`<nav class="r2-breadcrumb" aria-label="Breadcrumb"><a href="products.html">Goods</a><span aria-hidden="true">/</span><span>${name}</span></nav>
    <div class="keynade-intro r2-product-layout"><div class="keynade-gallery">${gallery}${photo?'<p class="r2-photo-caption">Real photos, background retouched.</p>':''}</div>
    <div class="keynade-summary"><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12-Key Mechanical Fidget Grenade</p>':''}
@@ -140,9 +141,9 @@ function renderFullProduct(){
    <div class="r2-product-shipping"><p>7-ELEVEN Convenience-store pickup <span data-shipping="pickup"></span> · Black Cat home delivery <span data-shipping="home"></span></p><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
    ${platformLinks}
    <div class="r2-product-details">
-     <details><summary>About</summary>${detail||paragraphs(product.desc)}${notes}</details>
-     ${specs||product.included?`<details><summary>Specs</summary>${specs}${paragraphs(product.included)}</details>`:''}
-     <details><summary>Shipping and returns</summary><p>For Shopee or MyShip orders, shipping is set at their checkout.</p><a class="btn-text" href="purchase-policy.html">Returns &amp; policy</a></details>
+     <details><summary>介绍${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
+     ${specs||product.included?`<details><summary>规格${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
+     <details><summary>Shipping and returns${detailChevron}</summary><p>For Shopee or MyShip orders, shipping is set at their checkout.</p><a class="btn-text" href="purchase-policy.html">Returns &amp; policy</a></details>
    </div></div></div>
    <section class="r2-product-custom"><div><h2>Want one with your name on it?</h2>
    <label for="r2-product-name">Name</label><input id="r2-product-name" data-custom-name autocomplete="off">

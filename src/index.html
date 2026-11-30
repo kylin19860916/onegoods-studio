@@ -49,15 +49,15 @@
         <div class="r2-home-controls" id="home-custom-controls" role="tabpanel" aria-labelledby="home-tab-nameplate">
           <div class="r2-name-row"><label for="home-custom-name">名字</label><span data-name-count></span></div>
           <input id="home-custom-name" placeholder="Mia、小飞" autocomplete="off" aria-describedby="home-name-hint">
-          <p id="home-name-hint" data-name-hint role="status" data-max="刚好 {n} 字，再多就印不出来。" data-articulated="最多 8 字，空格不算。" data-press="太长了，缩短一点。" data-nameplate="名字太长了，缩短一点。"></p>
+          <p id="home-name-hint" data-name-hint role="status" data-max="刚好 {n} 字，再多就印不出来。" data-articulated="最多 8 字，空格不算。" data-press="太长了，缩短一点。" data-nameplate="无法生成名牌，试试缩短名字或换用其他字。"></p>
           <p class="r2-preset-label">配色</p>
           <div class="r2-presets" data-presets></div>
           <div class="r2-home-custom-bottom">
-            <p class="r2-order-price" data-custom-price data-from="NT$80 起" data-estimate="预估 NT$80 起" hidden></p>
+            <p class="r2-order-price" data-custom-price data-estimate="预估 NT$80 起" hidden></p>
             <p data-price-details data-format="{n} 字・每多 1 字 +NT$40" hidden></p>
             <div class="r2-custom-links">
               <a href="custom.html?type=nameplate" class="btn-secondary" data-open-editor>客制<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a>
-              <a href="custom.html?type=nameplate&amp;go=order" class="btn-primary" data-open-editor="order">购买</a>
+              <a href="custom.html?type=nameplate&amp;go=order" class="btn-primary" role="link" tabindex="0" data-open-editor="order">购买</a>
             </div>
           </div>
         </div>

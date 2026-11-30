@@ -132,6 +132,7 @@ function renderFullProduct(){
  const notes=product.keynadeFacts?'<p>實拍中的道具不含在內。</p>':'';
  const specs=product.specs.length?`<dl>${product.specs.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
  const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,3);
+ const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  target.innerHTML=`<nav class="r2-breadcrumb" aria-label="麵包屑"><a href="products.html">好物</a><span aria-hidden="true">/</span><span>${name}</span></nav>
    <div class="keynade-intro r2-product-layout"><div class="keynade-gallery">${gallery}${photo?'<p class="r2-photo-caption">實拍照，背景經統一處理。</p>':''}</div>
    <div class="keynade-summary"><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12 鍵機械按壓手雷</p>':''}
@@ -140,9 +141,9 @@ function renderFullProduct(){
    <div class="r2-product-shipping"><p>7-ELEVEN 超商取貨 <span data-shipping="pickup"></span> · 黑貓宅配 <span data-shipping="home"></span></p><p>收到 7 天內可申請退貨 <a href="purchase-policy.html">售後說明</a></p></div>
    ${platformLinks}
    <div class="r2-product-details">
-     <details><summary>介紹</summary>${detail||paragraphs(product.desc)}${notes}</details>
-     ${specs||product.included?`<details><summary>規格</summary>${specs}${paragraphs(product.included)}</details>`:''}
-     <details><summary>配送與退換</summary><p>在蝦皮、賣貨便下單的，運費以該平臺結帳為準。</p><a class="btn-text" href="purchase-policy.html">售後說明</a></details>
+     <details><summary>介绍${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
+     ${specs||product.included?`<details><summary>规格${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
+     <details><summary>配送與退換${detailChevron}</summary><p>在蝦皮、賣貨便下單的，運費以該平臺結帳為準。</p><a class="btn-text" href="purchase-policy.html">售後說明</a></details>
    </div></div></div>
    <section class="r2-product-custom"><div><h2>也想要一個有你名字的？</h2>
    <label for="r2-product-name">名字</label><input id="r2-product-name" data-custom-name autocomplete="off">

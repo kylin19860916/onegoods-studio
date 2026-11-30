@@ -3022,5 +3022,6 @@
   "预估 NT$80 起": ["預估 NT$80 起", "Est. from NT$80"],
   "NT$80 起": ["NT$80 起", "From NT$80"],
   "{n} 字・每多 1 字 +NT$40": ["{n} 字・每多 1 字 +NT$40", "{n} characters · +NT$40 per extra character"],
-  "名牌款": ["名牌款", "Name tag"]
+  "名牌款": ["名牌款", "Name tag"],
+  "无法生成名牌，试试缩短名字或换用其他字。": ["無法生成名牌，試試縮短名字或換用其他字。", "The name tag could not be generated. Try a shorter name or different characters."]
 }

@@ -190,11 +190,13 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
   let orderEnabled = false;
   function showOrderPrice() {
     const quote = quoteConnectedClicker(clickerName.value);
-    startingPrice.textContent = clickerStyle.value === 'name' ? startingPrice.dataset.joined : startingPrice.dataset.keyboard;
-    orderPanel.hidden = !orderEnabled || clickerStyle.value !== 'name';
-    startingPrice.hidden = false;
-    orderStart.hidden = orderPanel.hidden;
-    contactPanel.hidden = !orderPanel.hidden;
+    const connected = clickerStyle.value === 'name';
+    const canOrder = orderEnabled && connected;
+    startingPrice.textContent = startingPrice.dataset.joined;
+    startingPrice.hidden = !connected || Boolean(quote) || Boolean(clickerName.value.trim());
+    orderPanel.hidden = !connected || !quote;
+    orderStart.hidden = !canOrder;
+    contactPanel.hidden = canOrder;
     orderPrice.textContent = quote ? 'NT$' + quote.amount : '';
     orderStart.disabled = !quote || !spelling.checked;
     contactDesign.disabled = !spelling.checked || (clickerStyle.value === 'name' ? exceedsClickerTextLimit(clickerName.value) : !mechanicalLetters().length || mechanicalLetters().length > mechanicalLimit);
@@ -212,7 +214,7 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
   orderStart.addEventListener('click', () => {
     const design = readContactDesign();
     const quote = quoteConnectedClicker(design?.text);
-    if (orderPanel.hidden || !quote) return;
+    if (!orderEnabled || clickerStyle.value !== 'name' || !quote || !spelling.checked) return;
     sessionStorage.setItem('ogs-connected-checkout', JSON.stringify({
       kind: 'custom', design: { ...design, text: quote.text }, price: quote.amount,
       fontName: nameFont.selectedOptions[0].textContent.trim(),

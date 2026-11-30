@@ -85,8 +85,12 @@ for script_name in ('checkout-preview.js', 'checkout-preview-shipping.js'):
 (dist / 'taiwan-address.js').write_text((src / 'taiwan-address.js').read_text().replace('__OGS_TW_ADDRESS_DATA__', (src / 'taiwan-address-data.json').read_text().strip()))
 (dist / 'locale.js').write_text((src / 'locale.js').read_text())
 (dist / 'custom-types.js').write_text((src / 'custom-types.js').read_text())
-for script_name in ('home-custom.js', 'custom-options.js'):
-    (dist / script_name).write_text((src / script_name).read_text())
+(dist / 'custom-options.js').write_text((src / 'custom-options.js').read_text())
+subprocess.run([
+    str(root / 'node_modules' / '.bin' / 'esbuild'), 'src/home-custom.js',
+    '--bundle', '--platform=browser', '--format=esm', '--minify',
+    '--external:/home-custom-viewer.js', '--outfile=public/home-custom.js',
+], cwd=root, check=True)
 subprocess.run([
     str(root / 'node_modules' / '.bin' / 'esbuild'), 'src/home-custom-viewer.js',
     '--bundle', '--platform=browser', '--format=esm', '--minify', '--legal-comments=eof',

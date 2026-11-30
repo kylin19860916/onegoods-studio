@@ -46,7 +46,8 @@ export function setupFontPicker(select) {
     radios.length = 0;
     picker.open = false;
     if (workbench) {
-      quick.replaceChildren(...quickChoices.map(key => {
+      const visibleChoices = allowed ? [...allowed] : quickChoices;
+      quick.replaceChildren(...visibleChoices.map(key => {
         const option = [...select.options].find(option => option.value === key);
         const button = document.createElement('button');
         button.type = 'button';

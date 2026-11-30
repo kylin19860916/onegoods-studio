@@ -1029,15 +1029,16 @@ body[data-page="home"] { --home-hero-bg: #E5D5F5; }
 .r2-product-shipping a { display: inline-flex; align-items: center; min-height: 44px; float: inline-end; color: var(--brand-ink); }
 .r2-product-details details { border-bottom: 1px solid var(--line); }
 .r2-product-details summary { min-height: 54px; align-content: center; font-weight: 700; cursor: pointer; }
-.r2-product-custom { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: var(--sp-7); background: var(--brand-soft); padding: var(--sp-8) var(--gutter); margin-block-start: var(--sp-8); border-radius: var(--r-card); }
+.r2-product-custom { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: var(--sp-7); background: var(--tint); padding: var(--sp-5) var(--gutter); margin-block-start: var(--sp-8); border-radius: var(--r-card); }
 .r2-product-custom h2 { font-size: clamp(28px, 4vw, 36px); margin-block: 0 var(--sp-4); }
 .r2-product-custom input { display: block; width: 100%; min-height: 52px; border: 1px solid var(--line-strong); border-radius: var(--r-btn); background: var(--ground); padding: 0 var(--sp-4); font: inherit; margin: var(--sp-2) 0 var(--sp-3); }
-.r2-product-custom figure { position: relative; margin: 0; }
-.r2-product-custom img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: contain; border-radius: var(--r-img); background: linear-gradient(var(--photo-1),var(--photo-2)); }
+.r2-product-custom figure { position: relative; margin: 0; width: min(100%, 500px); justify-self: center; }
+.r2-product-custom figure img { width: 100%; height: auto; display: block; aspect-ratio: 1 / 1; object-fit: contain; border-radius: var(--r-img); background: linear-gradient(var(--photo-1),var(--photo-2)); }
 .r2-product-custom figcaption { position: absolute; bottom: 8px; inset-inline-end: 8px; font-size: 13px; background: var(--ground); border-radius: var(--r-btn); padding: 2px 8px; }
 @media (max-width: 767px) {
   .r2-product-layout.keynade-intro, .r2-product-custom { grid-template-columns: minmax(0,1fr); gap: var(--sp-5); }
   .r2-product-layout .keynade-gallery { position: static; }
+  .r2-product-custom figure { width: min(100%, 260px); }
   .r2-product-layout .keynade-price { font-size: 26px; }
   .r2-related .r2-product-card:nth-child(n+3) { display: none; }
 }
@@ -1390,7 +1391,7 @@ h1, h2 { font-family: var(--font-head); font-weight: 900; letter-spacing: 0; }
 .r2-name-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font: 600 14px var(--font-ui); margin-block-end: 6px; }
 [data-name-count], [data-name-hint], [data-price-details] { font-size: 13px; color: var(--ink-2); }
 [data-name-hint]:empty { display: none; }
-input[aria-invalid="true"] { box-shadow: inset 0 0 0 1px var(--warn); border-color: var(--warn); }
+:is(.r2-home-controls,.r2-shared-field) input[aria-invalid="true"] { border: 2px solid var(--warn); box-shadow: none; }
 [data-name-hint]:not(:empty) { margin-block: 6px 0; }
 input[aria-invalid="true"] + [data-name-hint] { color: var(--warn); font-weight: 600; }
 .r2-preset-label { margin-block: 12px 6px; font: 600 14px var(--font-ui); }
@@ -1454,7 +1455,7 @@ input[aria-invalid="true"] + [data-name-hint] { color: var(--warn); font-weight:
 .r2-manual-colors > summary svg { width: 18px; height: 18px; }
 .r2-manual-colors[open] > summary svg { transform: rotate(180deg); }
 .r2-manual-colors [data-manual-mode] { display: grid; gap: 8px; }
-.r2-custom-editor :is(#connected-order, .keyring-preview-meta #plate-preview-status:not(:empty):not(:focus)) { display: none; }
+.r2-custom-editor .keyring-preview-meta #plate-preview-status:not(:empty):not(:focus) { display: none; }
 .r2-custom-editor .r2-order-bar .r2-press-start { margin: 0; font: 700 16px var(--font-num); color: var(--brand-ink); }
 #articulated-price p { margin: 0; }
 @media (min-width: 768px) {
@@ -1514,3 +1515,29 @@ body:has(.store-checkout,.checkout-preview) :is(.language-menu summary,.language
 #checkout-method-options strong { font-family: var(--font-num); }
 .r2-custom-editor #clicker-form :is(#clicker-key-limit,#clicker-name-limit,#clicker-name-limit-error) { display: none; }
 body[data-page="about"] button.close svg { width: 24px; height: 24px; }
+
+.r2-manual-colors > summary::after, .r2-product-details summary::after { content: none; }
+.r2-product-details summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none;
+}
+.r2-product-details summary::-webkit-details-marker { display: none; }
+.r2-product-details summary svg { width: 18px; height: 18px; flex: none; }
+.r2-product-details details[open] summary svg { transform: rotate(180deg); }
+
+.r2-font-chips .keyring-font-sample { white-space: normal; overflow-wrap: anywhere; display: inline-block; max-width: 100%; }
+.r2-order-bar #connected-order { margin: 0; color: var(--brand-ink); }
+#connected-order-price { font: 700 16px var(--font-num); }
+@media (min-width: 768px) {
+  html[lang="en"] .r2-custom-editor .r2-presets { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  html[lang="en"] .r2-custom-editor .r2-preset { padding-inline: 6px; min-width: 0; width: 100%; gap: 4px; font-size: 13px; letter-spacing: -.015em; }
+  html[lang="en"] .r2-custom-editor .r2-preset-colors { flex: none; }
+  html[lang="en"] .r2-custom-editor .r2-preset-label-text { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  html[lang="en"] .r2-custom-editor .r2-font-chips .keyring-font-sample { font-size: 13px; line-height: 1.2; }
+}
+body[data-page="checkout"] .site-footer { background: var(--surface); border-top: 1px solid var(--line); }
+body[data-page="checkout"] :is(.checkout-preview,.store-checkout) h1 { font-size: clamp(28px,3.5vw,40px); }
+body[data-page="checkout"] :is(#checkout-total,#store-total) { color: var(--brand-ink); font: 700 clamp(18px,2vw,24px)/1.25 var(--font-num); }
+body[data-page="checkout"] :is(.checkout-preview,.store-checkout) .button {
+  border-radius: var(--r-btn); border: 1.5px solid transparent; box-shadow: none;
+}
+body[data-page="checkout"] :is(.checkout-preview,.store-checkout) .button.cream { border-color: var(--cta-bg); }

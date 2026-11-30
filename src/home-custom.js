@@ -1,5 +1,7 @@
 import { articulatedPriceFor, customOptions, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
+import { quoteConnectedClicker } from './clicker-test-pricing.js';
+
 const card=document.querySelector('[data-home-custom]');
 const locale=document.documentElement.lang==='en'?2:document.documentElement.lang==='zh-Hans'?1:0;
 const types=window.OGSCustomTypes;
@@ -39,6 +41,11 @@ function updateLinks(text) {
     link.href=prefix+'custom.html?'+params;
   }
 }
+function disableBuy(disabled) {
+  links[1].setAttribute('aria-disabled',String(disabled));
+  if(disabled) links[1].removeAttribute('href');
+}
+
 function refresh() {
   const {text,n,limit,over}=validation();
   counter.textContent=limit?n+' / '+limit:'';
@@ -47,14 +54,16 @@ function refresh() {
   hint.textContent=over ? (type.id==='press'?hint.dataset.press:hint.dataset.articulated)
     : limit&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
-  amount.hidden=id==='nameplate'||over;
-  amount.textContent=id==='press'?amount.dataset.from : n ? 'NT$'+articulatedPriceFor(n) : amount.dataset.estimate;
+  const pressQuote=id==='press'?quoteConnectedClicker(text):null;
+  amount.hidden=id==='nameplate'||over||(id==='press'&&!pressQuote);
+  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:'') : n ? 'NT$'+articulatedPriceFor(n) : amount.dataset.estimate;
   detail.hidden=id!=='articulated'||!n||over;
   detail.textContent=format(detail.dataset.format,n);
   markPreset(presets,activePreset);
   reset.hidden=!original;
   updateLinks(text);
-  links[1].setAttribute('aria-disabled',String(over));
+  const pendingNameplate=id==='nameplate'&&Boolean(text);
+  disableBuy(over||pendingNameplate);
   if(over) dimensions.parentElement.hidden=true;
   const version=++generation;
   clearTimeout(timer);
@@ -70,19 +79,23 @@ async function render(version, text) {
       viewer=module.createHomeViewer(type.id,canvas,host);
       viewerType=type.id;
     }
-    if(!viewer) return;
+    if(!viewer) throw new Error('Preview unavailable');
     const size=await viewer.render(text||customOptions[type.id].sample,colors,!!text&&type.id==='press');
     if(version!==generation||!size) return;
     dimensions.textContent=dimensions.dataset.format.replace('{size}',size.slice(0,2).map(Math.round).join(' × '));
     dimensions.parentElement.hidden=false;
     host.classList.add('is-live');
-  }catch(error){
+    if(type.id==='nameplate'&&text) {
+      updateLinks(text);
+      disableBuy(false);
+    }
+  }catch{
     if(version!==generation) return;
     dimensions.parentElement.hidden=true;
-    if(error instanceof RangeError && text){
+    if(type.id==='nameplate'&&text){
       field.setAttribute('aria-invalid','true');
       hint.textContent=hint.dataset.nameplate;
-      links[1].setAttribute('aria-disabled','true');
+      disableBuy(true);
     }
   }
 }
@@ -135,7 +148,17 @@ reset.addEventListener('click',()=>{
   activePreset=matchPreset(type.id,colors)?.id;
   refresh();
 });
-links[1].addEventListener('click',event=>{if(links[1].getAttribute('aria-disabled')==='true')event.preventDefault();});
+links[1].addEventListener('click',event=>{
+  if(links[1].getAttribute('aria-disabled')!=='true')return;
+  event.preventDefault();
+  if(!canLoad && type.id==='nameplate' && field.value.trim()) enable();
+});
+links[1].addEventListener('keydown',event=>{
+  if(event.key==='Enter'&&links[1].getAttribute('aria-disabled')==='true'){
+    event.preventDefault();
+    links[1].click();
+  }
+});
 function enable(){
   canLoad=true;
   host.removeAttribute('tabindex');

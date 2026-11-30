@@ -1,6 +1,6 @@
 import { articulatedNameCharacters, articulatedNameLimit } from '../server/keyring-geometry.mjs';
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
-import { articulatedPriceFor, presetFromQuery } from './custom-options.js';
+import { articulatedPriceFor, customOptions, presetFromQuery } from './custom-options.js';
 import { setupWorkbenchOptions } from './custom-workbench.js';
 import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { createKeyringViewer } from './keyring-viewer.js';
@@ -80,6 +80,7 @@ spelling.addEventListener('change', () => { generate.disabled = !nameReady || !s
 const fonts = keyringFonts;
 const refreshFontPicker = setupFontPicker(style);
 const nameplateFonts = new Set(['gensen-tw', 'huninn', 'tw-kai', 'lilita', 'nunito', 'chewy']);
+const articulatedFonts = new Set(['sans-tc', 'gensen-tw', 'tw-kai', 'lilita', 'nunito', 'chewy']);
 const defaultNameplateFont = language === 'en' ? 'lilita' : 'gensen-tw';
 const selectedFonts = { 'name-tag': defaultNameplateFont, 'name-articulated': 'sans-tc' };
 const nameplateMaxWidthMm = 80; // Existing largest nameplate width.
@@ -275,7 +276,7 @@ function showProduct() {
       if (fontMode) selectedFonts[fontMode] = style.value;
       fontMode = selected;
       style.value = selectedFonts[selected];
-      refreshFontPicker(articulated ? null : nameplateFonts);
+      refreshFontPicker(articulated ? articulatedFonts : nameplateFonts);
     }
     queuePreview();
   }
@@ -293,6 +294,10 @@ if (customTabs) {
   const counter = document.querySelector('#r2-name-counter');
   const feedback = document.querySelector('#r2-name-feedback');
   const keyColors = [baseColor,textColor];
+  const keyringPalettes = {
+    nameplate: keyColors.map(group => group.value),
+    articulated: customOptions.articulated.presets[0].colors,
+  };
   function setKeyPalette(values) {
     keyColors.forEach((group,index)=>{
       const choice=[...group].find(option=>option.value===values[index]);
@@ -345,8 +350,11 @@ if (customTabs) {
     nameText.dispatchEvent(new Event('input',{ bubbles: true }));
     clicker.setName(shared.value);
   }
-  function choose(type, { focus = false } = {}) {
+  function choose(type, { focus = false, incoming = [] } = {}) {
     const previousType = activeType;
+    if (previousType && previousType !== 'press' && previousType !== type.id) {
+      keyringPalettes[previousType] = keyColors.map(group => group.value);
+    }
     activeType = type.id;
     const url = new URL(location.href);
     const switched = url.searchParams.get('type') !== type.id;
@@ -359,6 +367,9 @@ if (customTabs) {
     shared.setAttribute('aria-describedby', 'r2-name-feedback');
     shared.removeAttribute('aria-invalid');
     showProduct();
+    if (previousType !== type.id && type.id !== 'press') {
+      setKeyPalette(keyringPalettes[type.id].map((value,index) => incoming[index] ?? value));
+    }
     clicker.setActive(type.id === 'press');
     tabs.forEach((button,index) => {
       const selected = customTypes[index] === type;
@@ -424,12 +435,8 @@ if (customTabs) {
   if (params.get('type') === 'press' && shared.value.trim()) clicker.showNamedStyle();
   const initial = customTypes.find(type => type.id === params.get('type')) || customTypes[0];
   const incoming = presetFromQuery(initial.id, params);
-  if (initial.id === 'press') {
-    clicker.setPalette(incoming);
-  } else {
-    setKeyPalette(incoming);
-  }
-  choose(initial);
+  if (initial.id === 'press') clicker.setPalette(incoming);
+  choose(initial, { incoming });
   if(params.get('go')==='order') {
     requestAnimationFrame(()=>{
       const bar = panel.querySelector(initial.id==='press' ? '#clicker-form .r2-order-bar' : '#nameplate-form .r2-order-bar');

@@ -30,7 +30,7 @@ export const customOptions = {
     ['peachSoda','peach','white','white'], ['grapeNight','lavender','white','charcoal'], ['mintChoc','mint','white','charcoal'],
   ]) },
   articulated: { sample:'LEO', presets:entries([
-    ['mintForest','lavender','mint'], ['lavenderMilk','lavender','white'], ['peachCream','peach','white'],
+    ['mintForest','mint','charcoal'], ['lavenderMilk','lavender','white'], ['peachCream','peach','white'],
     ['honeyCharcoal','charcoal','honey'], ['mintCream','mint','white'], ['grapeNight','charcoal','lavender'],
   ]) },
 };
@@ -71,7 +71,10 @@ export function renderPresets(panel, type, values, locale, select) {
       dot.style.backgroundColor=color;
       dots.append(dot);
     }
-    chip.append(dots,preset.text[locale]);
+    const label=document.createElement('span');
+    label.className='r2-preset-label-text';
+    label.textContent=preset.text[locale];
+    chip.append(dots,label);
     chip.addEventListener('click',()=>select(preset.colors,preset.id));
     return chip;
   }));
