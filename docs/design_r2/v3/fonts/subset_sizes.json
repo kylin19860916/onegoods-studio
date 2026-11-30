@@ -1,0 +1,18 @@
+{
+ "kb": {
+  "swei-tc-900-core": 125.4,
+  "swei-tc-700-core": 125.4,
+  "swei-sc-900-core": 120.9,
+  "swei-sc-700-core": 120.3,
+  "dynapuff": 27.5
+ },
+ "core_chars_tc": 701,
+ "core_chars_sc": 752,
+ "ext_chars": 4721,
+ "missing": {
+  "tc-900": "·",
+  "tc-700": "·",
+  "sc-900": "·",
+  "sc-700": "·"
+ }
+}
