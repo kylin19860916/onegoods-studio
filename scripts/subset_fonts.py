@@ -22,6 +22,8 @@ from fontTools.varLib import instancer
 ap = argparse.ArgumentParser()
 ap.add_argument('--repo', required=True); ap.add_argument('--src', required=True); ap.add_argument('--out', required=True)
 ap.add_argument('--extra-text', default=''); ap.add_argument('--url-prefix', default='')
+ap.add_argument('--catalog', help='Public GET /api/catalog response JSON, including locale translations')
+ap.add_argument('--catalog-copy', help='Optional localized catalog copy draft JSON')
 ap.add_argument('--weights', default='900,700', help='默认只出 Black/Bold；内文用系统黑体，见 fix4 §1.4')
 ap.add_argument('--ext', action='store_true', help='另出 Big5 常用字扩展档（每字重约 850 KB；默认不出）')
 a = ap.parse_args()
@@ -34,7 +36,8 @@ def collect(paths):
         s |= set(CJK.findall(open(p, encoding='utf-8', errors='ignore').read()))
     return s
 
-files = glob.glob(os.path.join(a.repo, 'src', '*.html')) + glob.glob(os.path.join(a.repo, 'src', '*.js'))
+files = [path for suffix in ('html', 'js', 'inc')
+         for path in glob.glob(os.path.join(a.repo, 'src', '*.' + suffix))]
 tr = os.path.join(a.repo, 'src', 'translations.json')
 def enc(c, cs):
     try: c.encode(cs); return True
@@ -46,10 +49,34 @@ if os.path.exists(tr):
         keys |= set(CJK.findall(k))
         if isinstance(v, list) and v: tcv |= set(CJK.findall(str(v[0])))
 PUNCT = set('，。！？「」、：；（）｜…·×')
+ASCII = set(chr(c) for c in range(0x20, 0x7F))
 # 繁中页：翻译繁中值 ＋ 源码里不属于简中原文、且在 Big5 里的字（写死的繁中）
 tc = tcv | {c for c in src if c not in keys and enc(c, 'big5')} | PUNCT
 # 简中页：翻译 key ＋ 源码里在 GB2312 里的字
 sc = keys | {c for c in src if enc(c, 'gb2312')} | PUNCT
+# Collect exact localized storefront strings, including the product text served by D1.
+tc |= ASCII | {c for c in src if enc(c, 'big5')}
+sc |= ASCII
+fields = ('name', 'tagline', 'description', 'detail')
+if a.catalog:
+    with open(a.catalog, encoding='utf-8') as source:
+        items = json.load(source)['items']
+    for item in items:
+        translated = item.get('translations') or {}
+        traditional = translated.get('zh-Hant') or {}
+        simplified = translated.get('zh-Hans') or {}
+        for field in fields:
+            value = item.get(field) or ''
+            tc |= set(CJK.findall(traditional.get(field) or value))
+            sc |= set(CJK.findall(simplified.get(field) or value))
+if a.catalog_copy:
+    with open(a.catalog_copy, encoding='utf-8') as source:
+        copy = json.load(source)
+    for item in copy.values():
+        for values in item.values():
+            tc |= set(CJK.findall(values.get('zh-Hant', '')))
+            sc |= set(CJK.findall(values.get('zh-Hans', '')))
+
 
 big5 = []
 for hi in range(0xA4, 0xC7):
@@ -82,10 +109,12 @@ for loc, chars in (('tc', tc), ('sc', sc)):
         missing[f'{loc}-{w}'] = ''.join(sorted(c for c in chars if ord(c) not in cm))
         k = f'swei-{loc}-{w}-core'; sizes[k] = save(TTFont(p, recalcTimestamp=False), chars, os.path.join(a.out, k + '.woff2'))
         fam = 'OGS Swei' if loc == 'tc' else 'OGS Swei SC'
-        css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k}.woff2) format("woff2");font-weight:{w};font-display:swap;unicode-range:{ur(chars)}}}')
+        if w == '900': fam += ' Head'
+        css_weight = '700' if w == '900' else w
+        css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k}.woff2) format("woff2");font-weight:{css_weight};font-display:swap;unicode-range:{ur(chars)}}}')
         if loc == 'tc' and a.ext:
             k2 = f'swei-tc-{w}-ext'; sizes[k2] = save(TTFont(p, recalcTimestamp=False), ext, os.path.join(a.out, k2 + '.woff2'))
-            css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k2}.woff2) format("woff2");font-weight:{w};font-display:swap;unicode-range:{ur(ext)}}}')
+            css.append(f'@font-face{{font-family:"{fam}";src:url({a.url_prefix}{k2}.woff2) format("woff2");font-weight:{css_weight};font-display:swap;unicode-range:{ur(ext)}}}')
 
 LATIN = ''.join(chr(c) for c in range(0x20, 0x7F)) + ' ·×‘’“”…•€©'
 dp = os.path.join(a.src, 'DynaPuff[wdth,wght].ttf')
@@ -96,7 +125,7 @@ if os.path.exists(dp):
     f = instancer.instantiateVariableFont(f, {'wdth': 100})
     dst = os.path.join(a.out, 'dynapuff.woff2'); f.flavor = 'woff2'; f.save(dst)
     sizes['dynapuff'] = round(os.path.getsize(dst) / 1024, 1)
-    css.insert(0, f'@font-face{{font-family:"OGS Latin";src:url({a.url_prefix}dynapuff.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC}}')
+    css.insert(0, f'@font-face{{font-family:"OGS Latin";src:url({a.url_prefix}dynapuff.woff2) format("woff2");font-weight:600 700;font-display:swap;unicode-range:U+20-7E,U+A0,U+A9,U+B7,U+D7,U+2018-2019,U+201C-201D,U+2022,U+2026,U+20AC}}')
 
 open(os.path.join(a.out, 'fonts.css'), 'w').write('\n'.join(css) + '\n')
 json.dump(dict(kb=sizes, core_chars_tc=len(tc), core_chars_sc=len(sc), ext_chars=len(ext), missing=missing),
