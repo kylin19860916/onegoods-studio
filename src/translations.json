@@ -3302,5 +3302,13 @@
   "文字": [
     "文字",
     "Text"
+  ],
+  "文字与字体": [
+    "文字與字體",
+    "Text & font"
+  ],
+  "中文、英文都可以；太长会印不出来，这里会先提醒。": [
+    "中文、英文都可以；太長會印不出來，這裡會先提醒。",
+    "Chinese and English both work. We will flag names that are too long to print."
   ]
 }

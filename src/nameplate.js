@@ -192,8 +192,6 @@ if (customTabs) {
   const panel = document.querySelector('#r2-custom-panel');
   const shared = document.querySelector('#r2-shared-name');
   const sharedField = shared.closest('.r2-shared-field');
-  const keyringOptions = form.querySelector('.keyring-shared');
-  const clickerNameOptions = clickerPanel.querySelector('.keyring-step-panel');
   const pressForm = clickerPanel.querySelector('form');
   const counter = document.querySelector('#r2-name-counter');
   const feedback = document.querySelector('#r2-name-feedback');
@@ -234,7 +232,10 @@ if (customTabs) {
     button.setAttribute('role','tab');
     button.setAttribute('aria-controls',panel.id);
     button.setAttribute('aria-label', type.text[localeIndex]);
-    button.append(type.text[localeIndex]);
+    const title=document.createElement('span'),state=document.createElement('small');
+    title.textContent=type.text[localeIndex];
+    state.textContent=type.priceLabel?.[localeIndex] || ['即將開放','即将开放','Coming soon'][localeIndex];
+    button.append(title,state);
     customTabs.append(button);
     button.addEventListener('click',() => choose(type));
     return button;
@@ -263,7 +264,7 @@ if (customTabs) {
     if (shared.value.trim()) url.searchParams.set('name',shared.value.trim());
     else url.searchParams.delete('name');
     history.replaceState(null,'',url);
-    (type.id !== 'nameplate' ? clickerNameOptions : keyringOptions).prepend(sharedField);
+    (type.id==='nameplate'?keyControls:pressControls).placeName(sharedField);
     shared.setAttribute('aria-describedby', 'r2-name-length-hint r2-font-notice r2-name-feedback');
     shared.removeAttribute('aria-invalid');
     showProduct();
@@ -289,6 +290,7 @@ if (customTabs) {
     mirrorName();
     showNameState(false);
     if(previousType!==type.id)(type.id==='nameplate'?keyControls:pressControls).restart();
+    (type.id==='nameplate'?keyControls:pressControls).sync();
   }
   customTabs.addEventListener('keydown',event => {
     const current = tabs.indexOf(event.target);
@@ -301,6 +303,7 @@ if (customTabs) {
   function updateSharedName() {
     mirrorName();
     showNameState(false);
+    (activeType==='nameplate'?keyControls:pressControls).sync();
   }
   shared.addEventListener('input', event => {
     event.stopPropagation();
@@ -311,28 +314,22 @@ if (customTabs) {
     updateSharedName();
   });
   const comparison = document.querySelector('#r2-custom-comparison');
-  const headings = comparison.createTHead().insertRow();
-  headings.append(document.createElement('th'));
-  const body = comparison.createTBody();
-  const play = body.insertRow();
-  play.insertCell().textContent = ['玩法','玩法','Play'][localeIndex];
-  const row = body.insertRow();
-  row.insertCell().textContent = ['可改','可改','Options'][localeIndex];
-  const dispatch = comparison.tBodies[0].insertRow();
-  dispatch.insertCell().textContent = ['出貨','出货','Ships'][localeIndex];
   customTypes.forEach(type => {
-    const header = document.createElement('th');
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'btn-text';
-    button.textContent = type.text[localeIndex];
-    button.addEventListener('click',() => { choose(type,{focus:true}); customTabs.scrollIntoView({block:'nearest'}); });
-    header.append(button);
-    headings.append(header);
-    play.insertCell().textContent = type.play[localeIndex];
-    row.insertCell().textContent = type.description[localeIndex];
-    dispatch.insertCell().textContent = localeIndex === 2 ? `${type.dispatchDays} days` : `${type.dispatchDays} 天內`;
+    const card=document.createElement('article'), image=document.createElement('img'), info=document.createElement('div');
+    const button=document.createElement('button'), play=document.createElement('p'), options=document.createElement('p'), price=document.createElement('p');
+    card.className='mod mix-comparison-card';
+    image.src='/assets/'+(type.image||'mixdesk/keyboard.webp');image.alt='';image.loading='lazy';
+    info.className='mb';
+    button.type='button';button.className='btn s sm';button.textContent=type.text[localeIndex];
+    button.addEventListener('click',()=>{choose(type,{focus:true});customTabs.scrollIntoView({block:'nearest'});});
+    play.textContent=type.play[localeIndex];options.textContent=type.description[localeIndex];
+    price.className='mono';price.textContent=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
+    info.append(button,play,options,price);card.append(image,info);comparison.append(card);
   });
+  for(const [target,controls] of [[form,keyControls],[pressForm,pressControls]]){
+    target.addEventListener('input',()=>controls.sync());
+    target.addEventListener('click',()=>queueMicrotask(()=>controls.sync()));
+  }
   const initial = customTypes.find(type => type.id === params.get('type')) || customTypes[0];
   const requestedFont=params.get('font');
   if(customFonts.includes(requestedFont)){
