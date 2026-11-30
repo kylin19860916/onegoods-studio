@@ -7658,3 +7658,44 @@ body[data-page=custom] .r2-custom-editor { max-width:none; width:100%; padding:0
  .mix-comparison { grid-template-columns:minmax(0,1fr); }
  body[data-page=custom] .mix-footer { padding-bottom:calc(92px + env(safe-area-inset-bottom)); }
 }
+
+/* Informational pages and transactional surfaces */
+body[data-page=about] main { padding:0 var(--gutter); max-width:1440px; margin:auto; }
+body[data-page=about] main > section { width:100%; margin:0 auto 16px; border:0; padding:24px; color:var(--ink); }
+body[data-page=about] .about-intro { background:transparent; }
+body[data-page=about] .about-intro h1 { margin:0 0 8px; }
+.mix-about-lead { font-weight:700; font-size:var(--t4); }
+body[data-page=about] #about { padding:0 0 16px; gap:16px; overflow:hidden; grid-template-columns:minmax(0,.7fr) minmax(0,1fr); }
+.mix-about-head { grid-column:1/-1; }
+body[data-page=about] .about-visual { margin:16px; width:auto; height:180px; min-height:0; box-shadow:none; border:0; background:var(--well); }
+body[data-page=about] .about-visual img { width:45%; max-width:166px; height:auto; }
+body[data-page=about] .about-copy { padding:16px; }
+body[data-page=about] .studio-values { background:none; padding:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+body[data-page=about] .studio-values article { padding:0; border:0; }
+body[data-page=about] .studio-values h3 { font:700 var(--t2)/1.3 var(--f-tc); margin:0; }
+body[data-page=about] .studio-values p { margin:0; font-size:var(--t2); }
+body[data-page=about] .closing { background:var(--mod); }
+body[data-page=about] .closing h2 { color:var(--ink); }
+.policy-page { margin-block:16px; padding:24px; background:var(--mod); border-radius:8px; }
+.design-intro, .design-explainer { background:var(--mod); border:1px solid var(--line); border-radius:8px; box-shadow:none; }
+.store-checkout { max-width:1200px; padding-inline:var(--gutter); }
+.store-order-panel, .checkout-card, .checkout-review, body:has(#payment-result) main.store-checkout { border:1px solid var(--line); border-radius:8px; background:var(--mod); box-shadow:none; }
+body:has(#payment-result) main.store-checkout { margin:40px auto; }
+.store-order-panel label, .store-order-panel legend { color:var(--ink); }
+.store-order-panel input:not([type=checkbox]):not([type=radio]), .store-order-panel select { background:#fff; border:1px solid var(--line); border-radius:6px; min-height:52px; color:var(--ink); }
+.store-order-panel h2 { font:700 var(--t5)/1.25 var(--font-head); }
+.store-order-panel :is(.button,.btn-primary) { min-height:52px; border-radius:6px; }
+.store-checkout .checkout-totals { background:var(--lcd); color:var(--lcdt); padding:12px 16px; border-radius:6px; }
+.store-checkout .checkout-totals :is(dt,dd) { color:inherit; font:500 var(--t2)/1.4 var(--f-mono); }
+.store-checkout .checkout-totals dd#store-total { color:#fff; font-size:var(--t4); }
+.store-checkout :is(#store-custom-design,#store-review-design) dd { font-family:var(--f-tc); font-weight:400; }
+body[data-page=checkout] > header .brand-icon { display:none; }
+body[data-page=checkout] > header .brand-wordmark { content:url('/assets/ogs-wordmark-ink.svg'); height:24px; width:auto; }
+body[data-page=checkout] > header { background:var(--body); }
+body[data-page=checkout] > footer { background:var(--mod); border-top:1px solid var(--line); }
+@media(max-width:740px) {
+ body[data-page=about] main > section, .policy-page { padding:16px; }
+ body[data-page=about] .studio-values, body[data-page=about] #about { grid-template-columns:minmax(0,1fr); }
+ body[data-page=about] .about-visual { height:120px; }
+ body:has(#payment-result) main.store-checkout { margin:16px 12px; }
+}
