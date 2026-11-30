@@ -50,8 +50,12 @@ function refresh() {
   amount.hidden=true;
   amount.textContent=pressQuote?'NT$'+pressQuote.amount:'';
   markPreset(presets,activePreset);
+  card.querySelector('[data-home-lcd-name]').textContent=text||customOptions[id].sample;
+  const preset=customOptions[id].presets.find(item=>item.id===activePreset);
+  card.querySelector('[data-home-lcd-color]').textContent=preset?.labels.map(label=>label[locale]).join('・')||'';
   reset.hidden=!original;
   updateLinks(text);
+  link.setAttribute('aria-disabled',String(over));
   host.classList.remove('is-live');
   host.classList.toggle('is-preview-invalid',over);
   dimensions.parentElement.hidden=true;
@@ -83,6 +87,7 @@ async function render(version, text) {
     host.classList.add('is-preview-invalid');
     if(text){
       field.setAttribute('aria-invalid','true');
+      link.setAttribute('aria-disabled','true');
       hint.textContent=type.id==='nameplate'?hint.dataset.nameplate:hint.dataset.previewError;
     }
   }
@@ -124,6 +129,7 @@ tabs.addEventListener('keydown',event=>{
   show(types[next]);
   buttons[next].focus();
 });
+link.addEventListener('click',event=>{if(link.getAttribute('aria-disabled')==='true') event.preventDefault();});
 field.addEventListener('input',event=>{if(!event.isComposing)refresh();});
 field.addEventListener('compositionend',refresh);
 card.querySelector('[data-shuffle-colors]').addEventListener('click',()=>{

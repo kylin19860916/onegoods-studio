@@ -1,39 +1,50 @@
 <!doctype html>
-<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#a087c1"><title>One Goods Studio — 按下去，就停不下来</title><meta name="description" content="原创 3D 打印解压小物，可客制名字，台湾出货。"><link rel="icon" href="assets/icon.png"><link rel="preload" as="image" media="(max-width: 767px)" imagesrcset="/assets/r2-studio/home-hero-mobile-390.8e965efeac5e.webp 390w, /assets/r2-studio/home-hero-mobile-780.b1558b55222b.webp 780w" imagesizes="100vw" fetchpriority="high"><link rel="stylesheet" href="style.css"><script src="/custom-types.js" defer></script><script src="app.js" defer></script><script type="module" src="/home-custom.js"></script></head>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#a087c1"><title>One Goods Studio — 按下去，就停不下来</title><meta name="description" content="原创 3D 打印解压小物，可客制名字，台湾出货。"><link rel="icon" href="assets/icon.png"><link rel="stylesheet" href="style.css"><script src="/custom-types.js" defer></script><script src="app.js" defer></script><script type="module" src="/home-custom.js"></script></head>
 <body data-page="home">
 <header class="r2-header"><a class="brand" href="index.html" aria-label="One Goods Studio 首页"><img class="brand-icon" src="assets/ogs-symbol-header.png" width="337" height="330" alt=""><img class="brand-wordmark" src="assets/ogs-wordmark-header.png" alt="OGS"></a><nav aria-label="主导航"><a href="products.html">好物</a><a href="custom.html">客制</a><a href="about.html">关于 OGS</a></nav></header>
 <main class="r2-home">
-  <section class="r2-hero">
-    <div class="r2-hero-grid">
-      <div class="r2-hero-copy">
-        <h1>按下去，<br>就停不下来。</h1>
-        <p>原创 3D 列印纾压小物<span>可客制名字｜台湾出货</span></p>
-        <div class="r2-hero-actions"><a class="btn-primary" href="products.html">逛好物</a><a class="btn-secondary" href="custom.html">客制</a></div>
-      </div>
-      <figure class="r2-hero-scene">
-        <picture>
-          <source media="(max-width: 767px)" srcset="/assets/r2-studio/home-hero-mobile-390.8e965efeac5e.webp 390w, /assets/r2-studio/home-hero-mobile-780.b1558b55222b.webp 780w" sizes="100vw" width="390" height="370">
-          <img class="r2-hero-backdrop" src="/assets/r2-studio/home-hero-desktop-920.d9ae36dfe953.webp" srcset="/assets/r2-studio/home-hero-desktop-920.d9ae36dfe953.webp 920w, /assets/r2-studio/home-hero-desktop-1840.3ca714c31780.webp 1840w" sizes="calc(64vw - 2px)" width="920" height="518" alt="OGS 的 3D 打印解压小物" fetchpriority="high" loading="eager">
-        </picture>
-      </figure>
+  <section class="mix-deck" data-mixdesk>
+    <div class="mod mix-copy">
+      <p class="mono">OGS / MIX DESK</p>
+      <p class="mix-en">Material × Color × Design</p>
+      <h1>按下去，<br>就停不下来。</h1>
+      <p class="mix-sub">原创 3D 列印纾压小物。<br>可客制名字，台湾出货。</p>
+      <ol class="mix-how">
+        <li><span class="key">A</span>选材料，看印出来的质感。</li>
+        <li><span class="key">B</span>挑配色，找喜欢的搭配。</li>
+        <li><span class="key">C</span>挑设计，看看做出来的样子。</li>
+      </ol>
+      <div class="mix-cta"><a class="btn p" href="products.html">逛好物</a><a class="btn s" href="custom.html">客制</a></div>
     </div>
+    <section class="mod mix-output" data-mix-output aria-live="polite"></section>
+    <div class="mix-controls">
+      <section class="mod" data-panel="A"></section><div class="join" aria-hidden="true">×</div>
+      <section class="mod" data-panel="B"></section><div class="join" aria-hidden="true">×</div>
+      <section class="mod" data-panel="C"></section>
+    </div>
+    <div class="mix-shortcuts">
+      <button class="mod" type="button" data-drawer="A" aria-haspopup="dialog"><span class="key">A</span><span>材料</span><small></small></button><span aria-hidden="true">×</span>
+      <button class="mod" type="button" data-drawer="B" aria-haspopup="dialog"><span class="key">B</span><span>配色</span><small></small></button><span aria-hidden="true">×</span>
+      <button class="mod" type="button" data-drawer="C" aria-haspopup="dialog"><span class="key">C</span><span>原创设计</span><small></small></button>
+    </div>
+    <dialog class="mix-drawer"><button type="button" aria-label="关闭" class="btn s sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button><div class="mix-drawer-content"></div></dialog>
   </section>
-  <!-- storefront-service-strip -->
+  <div class="mix-strip mod"><div class="formula"><b><span class="k">A</span>材料</b>×<b><span class="k">B</span>配色</b>×<b><span class="k">C</span>原创设计</b>＝<b><span class="k out">＝</span>成品</b></div><p>挑你喜欢的材料、配色和设计。</p></div>
   <section class="shop wrap r2-block" id="shop">
-    <div class="r2-section-head"><h2>我们最爱的这几件。</h2><a class="btn-text" href="products.html">看全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
-    <div class="products" id="products"></div>
+    <div class="r2-section-head"><h2>好物</h2><a class="btn-text" href="products.html">看全部<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a></div>
+    <div class="shop-tools"><div class="filters seg mix-filters" role="group" aria-label="按玩法筛选"><button class="active" data-filter="all" aria-pressed="true">全部</button><button data-filter="press" aria-pressed="false">按压</button><button data-filter="other" aria-pressed="false">吊饰</button><button data-filter="custom" aria-pressed="false">可客制</button></div></div><div class="products" id="products"></div>
   </section>
   <section class="r2-stage r2-block">
     <div class="wrap">
-      <h2>你的名字，我们印出来。</h2>
+      <h2>把你的名字，做成好物。</h2>
       <p>三款任选。打上名字、挑好配色，3D 直接转给你看。</p>
       <div class="r2-home-custom" data-home-custom>
-        <div class="r2-home-tabs" role="tablist" aria-label="客制类型">
-          <button type="button" id="home-tab-nameplate" role="tab" aria-controls="home-custom-controls" data-type="nameplate" aria-selected="true">名牌款</button>
-          <button type="button" id="home-tab-keyboard" role="tab" aria-controls="home-custom-controls" data-type="keyboard" aria-selected="false" tabindex="-1">键盘按压款</button>
-          <button type="button" id="home-tab-press" role="tab" aria-controls="home-custom-controls" data-type="press" aria-selected="false" tabindex="-1">连字按压款</button>
+        <div class="r2-home-tabs seg" role="tablist" aria-label="客制类型">
+          <button type="button" id="home-tab-nameplate" role="tab" aria-controls="home-custom-controls" data-type="nameplate" aria-selected="true"><span>名牌款</span><small>即将开放</small></button>
+          <button type="button" id="home-tab-keyboard" role="tab" aria-controls="home-custom-controls" data-type="keyboard" aria-selected="false" tabindex="-1"><span>键盘按压款</span><small>即将开放</small></button>
+          <button type="button" id="home-tab-press" role="tab" aria-controls="home-custom-controls" data-type="press" aria-selected="false" tabindex="-1"><span>连字按压款</span><small>NT$80 起</small></button>
         </div>
-        <div class="r2-home-visual" data-custom-visual data-rotate="拖曳旋转 · 双指缩放" aria-label="开启 3D 预览">
+        <section class="mix-home-preview mod"><div class="mh"><span class="key out">＝</span><h3>成品</h3><span class="code">OUTPUT</span></div><div class="r2-home-visual" data-custom-visual data-rotate="拖曳旋转 · 双指缩放" aria-label="开启 3D 预览">
           <img src="/assets/custom/render/nameplate_face-1024.webp" alt="名牌款" width="1024" height="1024" loading="lazy" decoding="async">
           <span class="r2-preview-loading" role="status">载入中</span><canvas aria-hidden="true"></canvas>
           <div class="r2-preview-actions">
@@ -46,13 +57,15 @@
           </div>
           <span class="r2-preview-hint">拖曳旋转 · 双指缩放</span>
         </div>
+          <div class="lcd"><span>A <span data-home-lcd-material>雾面 PLA</span>　B <span data-home-lcd-color></span>　C <span data-home-lcd-name></span></span></div>
+        </section>
         <div class="r2-home-controls" id="home-custom-controls" role="tabpanel" aria-labelledby="home-tab-nameplate">
-          <div class="r2-name-row"><label for="home-custom-name">名字</label><span data-name-count></span></div>
+<section class="mod"><div class="mh"><span class="key">A</span><h3>材料</h3><span class="code">MATERIAL</span></div><div class="mb">雾面 PLA</div></section><div class="join" aria-hidden="true">×</div><section class="mod"><div class="mh"><span class="key">B</span><h3>配色</h3><span class="code">COLOR</span></div><div class="mb">
+          <div class="r2-presets" data-presets></div>
+</div></section><div class="join" aria-hidden="true">×</div><section class="mod"><div class="mh"><span class="key">C</span><h3>文字</h3><span class="code">TEXT</span></div><div class="mb">          <div class="r2-name-row"><label for="home-custom-name">名字</label><span data-name-count></span></div>
           <input id="home-custom-name" placeholder="Mia、小飞" autocomplete="off" aria-describedby="home-name-hint">
           <p id="home-name-hint" data-name-hint role="status" data-max="刚好 {n} 字，再多就印不出来。" data-articulated="最多 8 字，空格不算。" data-press="太长了，缩短一点。" data-preview-error="无法生成预览，请调整名字。" data-nameplate="无法生成名牌，试试缩短名字或换用其他字。"></p>
-          <p class="r2-preset-label">配色</p>
-          <div class="r2-presets" data-presets></div>
-          <div class="r2-home-custom-bottom">
+</div></section><div class="join" aria-hidden="true">＝</div>          <div class="r2-home-custom-bottom mod mb">
             <p class="r2-order-price" data-custom-price data-estimate="预估 NT$80 起" hidden></p>
             <div class="r2-custom-links">
               <a href="custom.html?type=nameplate" class="btn-secondary" data-open-editor>客制</a>

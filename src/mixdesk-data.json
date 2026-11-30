@@ -1,0 +1,216 @@
+{
+  "_note": "材料與配色叫法待 Ken 調整，改這裡即可。",
+  "heroPool": [
+    "keynade-mx",
+    "cai-shi-yun",
+    "enerkey-magnetic-keychain",
+    "lucky-stir-stick"
+  ],
+  "heroColors": [
+    "gold",
+    "white",
+    "cocoa",
+    "cream",
+    "black",
+    "glowBlue"
+  ],
+  "materials": {
+    "matte": {
+      "label": [
+        "霧面 PLA",
+        "雾面 PLA",
+        "Matte PLA"
+      ],
+      "short": [
+        "霧面",
+        "雾面",
+        "Matte"
+      ],
+      "image": "/media/f0a9a403-8267-4a2c-ac93-60ddfad1d547"
+    },
+    "glitter": {
+      "label": [
+        "金蔥 PLA",
+        "金葱 PLA",
+        "Glitter PLA"
+      ],
+      "short": [
+        "金蔥",
+        "金葱",
+        "Glitter"
+      ],
+      "image": "/assets/keynade/03-top-and-pin-retouched-v2.jpg"
+    },
+    "glow": {
+      "label": [
+        "夜光 PLA",
+        "夜光 PLA",
+        "Glow PLA"
+      ],
+      "short": [
+        "夜光",
+        "夜光",
+        "Glow"
+      ]
+    }
+  },
+  "colors": {
+    "gold": {
+      "label": [
+        "金",
+        "金",
+        "Gold"
+      ],
+      "hex": "#C9952F"
+    },
+    "white": {
+      "label": [
+        "白",
+        "白",
+        "White"
+      ],
+      "hex": "#F4F2EC"
+    },
+    "cocoa": {
+      "label": [
+        "可可",
+        "可可",
+        "Cocoa"
+      ],
+      "hex": "#5B4636"
+    },
+    "cream": {
+      "label": [
+        "奶油",
+        "奶油",
+        "Cream"
+      ],
+      "hex": "#F3E3C8"
+    },
+    "black": {
+      "label": [
+        "墨黑",
+        "墨黑",
+        "Ink black"
+      ],
+      "hex": "#1B1A1E"
+    },
+    "glowBlue": {
+      "label": [
+        "夜光藍",
+        "夜光蓝",
+        "Glow blue"
+      ],
+      "hex": "#5EC8E5"
+    },
+    "orange": {
+      "label": [
+        "橘",
+        "橘",
+        "Orange"
+      ],
+      "hex": "#E98A3A"
+    },
+    "silver": {
+      "label": [
+        "銀",
+        "银",
+        "Silver"
+      ],
+      "hex": "#B9BBBE"
+    }
+  },
+  "goods": {
+    "keynade-mx": {
+      "code": "G01",
+      "material": [
+        "glitter"
+      ],
+      "colors": [
+        "gold"
+      ],
+      "design": [
+        "12 鍵機械按壓手雷",
+        "12 键机械按压手雷",
+        "12-key mechanical clicker"
+      ],
+      "tag": "press",
+      "image": "/assets/keynade/01-front-retouched-v2.jpg",
+      "cutout": "/assets/mixdesk/keynade-mx.webp"
+    },
+    "cai-shi-yun": {
+      "code": "G02",
+      "material": [
+        "matte",
+        "glitter"
+      ],
+      "colors": [
+        "white",
+        "gold",
+        "cocoa"
+      ],
+      "design": [
+        "拖鞋踩便便吊飾",
+        "拖鞋踩便便吊饰",
+        "Slipper-and-poop charm"
+      ],
+      "tag": "charm",
+      "image": "/media/33a9e528-53c9-4091-9c03-0e2264915a2c",
+      "cutout": "/assets/mixdesk/cai-shi-yun.webp"
+    },
+    "enerkey-magnetic-keychain": {
+      "code": "G03",
+      "material": [
+        "glitter"
+      ],
+      "colors": [
+        "gold"
+      ],
+      "design": [
+        "磁吸雙件，可拆可合",
+        "磁吸双件，可拆可合",
+        "Two snap-together magnetic charms"
+      ],
+      "tag": "charm",
+      "image": "/media/2e1e80aa-ddac-4b22-bb49-871879854497",
+      "cutout": "/assets/mixdesk/enerkey-magnetic-keychain.webp"
+    },
+    "lucky-stir-stick": {
+      "code": "G04",
+      "material": [
+        "matte"
+      ],
+      "colors": [
+        "white",
+        "cocoa",
+        "orange"
+      ],
+      "design": [
+        "機械軸按壓吊飾",
+        "机械轴按压吊饰",
+        "Mechanical switch charm"
+      ],
+      "tag": "press",
+      "image": "/media/a4473e71-8e1f-4981-a0d9-467fb71662d9",
+      "cutout": "/assets/mixdesk/lucky-stir-stick.webp"
+    },
+    "glow-karambit": {
+      "code": "G05",
+      "material": [
+        "matte",
+        "glow"
+      ],
+      "colors": [
+        "black",
+        "glowBlue"
+      ],
+      "design": [
+        "夜光旋轉握環",
+        "夜光旋转握环",
+        "Glowing spinning ring"
+      ],
+      "tag": "press",
+      "placeholder": true
+    }
+  }
+}

@@ -1,4 +1,5 @@
 let products=[];
+let mixdesk;
 let storePayment = { enabled: false };
 async function paymentConfig() {
  if (!qs('#full-product') && !qs('#store-checkout') && !qs('[data-shipping]')) return storePayment;
@@ -21,7 +22,7 @@ function priceLabel(p){return p.price!==null&&p.price!==undefined&&!(typeof p.pr
 function art(p){if(p.image)return `<img class="real-product-image" src="${escapeHtml(assetUrl(p.image))}" alt="${escapeHtml(p.images?.[0]?.alt||p.name)}" loading="lazy" decoding="async">`;return '<span class="photo-slot" aria-hidden="true"></span>';}
 let filter='all';
 let categories=[];
-function renderCategoryFilters(){if(qs('.r2-listing'))return;const group=qs('.shop-tools .filters');if(!group||document.body.dataset.catalog==='digital')return;group.innerHTML='<button data-filter="all" class="active" aria-pressed="true">全部</button>'+categories.filter(c=>products.some(p=>p.kind==='physical'&&!p.isPlaceholder&&p.type===c.id)).map(c=>`<button data-filter="${escapeHtml(c.id)}" aria-pressed="false">${escapeHtml(locale==='en'?(c.nameEn||c.name):locale==='zh-Hans'?(c.nameZhHans||c.name):c.name)}</button>`).join('');if(filter!=='all'&&!categories.some(c=>c.id===filter))filter='all';setFilter(filter);}
+function renderCategoryFilters(){if(qs('.r2-listing') || qs('[data-mixdesk]'))return;const group=qs('.shop-tools .filters');if(!group||document.body.dataset.catalog==='digital')return;group.innerHTML='<button data-filter="all" class="active" aria-pressed="true">全部</button>'+categories.filter(c=>products.some(p=>p.kind==='physical'&&!p.isPlaceholder&&p.type===c.id)).map(c=>`<button data-filter="${escapeHtml(c.id)}" aria-pressed="false">${escapeHtml(locale==='en'?(c.nameEn||c.name):locale==='zh-Hans'?(c.nameZhHans||c.name):c.name)}</button>`).join('');if(filter!=='all'&&!categories.some(c=>c.id===filter))filter='all';setFilter(filter);}
 
 function canOrder(p){
  return p?.kind==='physical'&&!p.isPlaceholder&&p.saleStatus==='available'&&Number.isSafeInteger(Number(p.price))&&Number(p.price)>0;
@@ -93,11 +94,11 @@ function renderProducts(){
  const count=qs('#product-count');
  if(sort?.value==='price') list.sort((a,b)=>(priceLabel(a)?Number(a.price):Infinity)-(priceLabel(b)?Number(b.price):Infinity));
  const isHome=document.body.dataset.page==='home';
- if(isHome)list=list.slice(0,4);
+ if(isHome)list=list.slice(0,5);
  if(count)count.value=count.dataset.format.replace('{count}',String(filter==='custom'?customCardItems.length:list.length));
  grid.classList.add('r2-product-grid');
  grid.innerHTML=filter==='custom'?customCardItems.map(customCatalogCard).join('')+'<p class="r2-image-note r2-grid-note">3D 預覽圖</p>':
-   list.length?list.map(product=>productCard(product,isHome)).join(''):'<p class="catalog-note">這裡還沒有商品。</p>';
+   list.length?list.map(product=>isHome && mixdesk ? mixdesk.mixCard(product,art(product)) : productCard(product,isHome)).join(''):'<p class="catalog-note">這裡還沒有商品。</p>';
 }
 qs('#product-sort')?.addEventListener('change',renderProducts);
 function setFilter(value){filter=value;document.querySelectorAll('[data-filter]').forEach(b=>{const active=b.dataset.filter===value;b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)});renderProducts();}
@@ -196,6 +197,10 @@ async function loadCatalog(){
    const data=await r.json();
    categories=data.categories||[];
    products=data.items.map(localize);
+   if (qs('[data-mixdesk]')) {
+     mixdesk=await import('/mixdesk.js');
+     mixdesk.setupHomeMixdesk(products);
+   }
    renderCategoryFilters();
    renderProducts();
    renderFullProduct();

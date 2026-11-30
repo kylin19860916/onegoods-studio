@@ -95,6 +95,10 @@ for script_name in ('checkout-preview.js', 'checkout-preview-shipping.js'):
 (dist / 'custom-types.js').write_text((src / 'custom-types.js').read_text())
 (dist / 'custom-options.js').write_text((src / 'custom-options.js').read_text())
 subprocess.run([
+    str(root / 'node_modules' / '.bin' / 'esbuild'), 'src/mixdesk.js',
+    '--bundle', '--platform=browser', '--format=esm', '--minify', '--outfile=public/mixdesk.js',
+], cwd=root, check=True)
+subprocess.run([
     str(root / 'node_modules' / '.bin' / 'esbuild'), 'src/home-custom.js',
     '--bundle', '--platform=browser', '--format=esm', '--minify',
     '--external:/home-custom-viewer.js', '--outfile=public/home-custom.js',

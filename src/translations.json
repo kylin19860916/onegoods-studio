@@ -281,7 +281,7 @@
   ],
   "把你的名字，做成好物。": [
     "把你的名字，做成好物。",
-    "Make something with your name on it."
+    "Make your name into something playful."
   ],
   "选择名牌款、按压款或关节字块，换上你的名字和配色，即时看 3D 效果。": [
     "選擇名牌款、按壓款或關節字塊，換上你的名字和配色，即時看 3D 效果。",
@@ -3258,5 +3258,49 @@
   "One Goods Studio · 台湾": [
     "One Goods Studio · 臺灣",
     "One Goods Studio · Taiwan"
+  ],
+  "原创 3D 列印纾压小物。": [
+    "原創 3D 列印紓壓小物。",
+    "Original 3D-printed fidgets."
+  ],
+  "可客制名字，台湾出货。": [
+    "可客製名字，臺灣出貨。",
+    "Personalize a name. Ships from Taiwan."
+  ],
+  "选材料，看印出来的质感。": [
+    "選材料，看印出來的質感。",
+    "Pick a material to see its print finish."
+  ],
+  "挑配色，找喜欢的搭配。": [
+    "挑配色，找喜歡的搭配。",
+    "Find a color combination you like."
+  ],
+  "挑设计，看看做出来的样子。": [
+    "挑設計，看看做出來的樣子。",
+    "Choose a design to see the finished piece."
+  ],
+  "挑你喜欢的材料、配色和设计。": [
+    "挑你喜歡的材料、配色和設計。",
+    "Choose a material, color, and design."
+  ],
+  "原创设计": [
+    "原創設計",
+    "Design"
+  ],
+  "材料": [
+    "材料",
+    "Material"
+  ],
+  "成品": [
+    "成品",
+    "Output"
+  ],
+  "雾面 PLA": [
+    "霧面 PLA",
+    "Matte PLA"
+  ],
+  "文字": [
+    "文字",
+    "Text"
   ]
 }
