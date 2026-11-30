@@ -85,5 +85,5 @@ export function articulatedPriceFor(count) {
   return articulatedFirstPrice+Math.max(0,count-1)*articulatedExtraPrice;
 }
 export function nameCharacters(text) {
-  return [...text.trim().normalize('NFC').replace(/\s/gu,'')];
+  return [...text.trim().normalize('NFC').replace(/ +/g,'')];
 }

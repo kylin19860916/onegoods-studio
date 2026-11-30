@@ -131,8 +131,8 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
     clickerName.setCustomValidity(tooLong ? textLimit.textContent : '');
     const visibleName = form.querySelector('#r2-shared-name') || clickerName;
     visibleName.setAttribute('aria-invalid', String(tooLong));
-    contactDesign.disabled = tooLong || (!wholeName && !letters.length);
-    if (tooLong) return;
+    contactDesign.disabled = !form.querySelector('[data-r2-spelling]').checked || tooLong || (!wholeName && !letters.length);
+    if (tooLong) { form.dispatchEvent(new CustomEvent('ogs:dimensions')); return; }
     if (!active) return;
     if (!viewer) { status.textContent = status.dataset.noWebgl; return; }
     try {
@@ -157,9 +157,13 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
       const dimensions = document.querySelector('#clicker-dimensions');
       dimensions.textContent = dimensions.dataset.label + ' · ' + size.map(n => Number(n.toFixed(1))).join(' × ') + ' mm';
       updateReview();
+      form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:size}));
       status.textContent = unsupported ? status.dataset.unsupported : '';
     } catch {
-      if (currentVersion === version) status.textContent = status.dataset.error;
+      if (currentVersion === version) {
+        status.textContent = status.dataset.error;
+        form.dispatchEvent(new CustomEvent('ogs:dimensions'));
+      }
     }
   }
   clickerName.addEventListener('compositionend', render);
@@ -182,16 +186,18 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
   const startingPrice = form.querySelector('.r2-press-start');
   const orderPrice = document.querySelector('#connected-order-price');
   const orderStart = document.querySelector('#connected-order-start');
+  const spelling = form.querySelector('[data-r2-spelling]');
   let orderEnabled = false;
   function showOrderPrice() {
     const quote = quoteConnectedClicker(clickerName.value);
     startingPrice.textContent = clickerStyle.value === 'name' ? startingPrice.dataset.joined : startingPrice.dataset.keyboard;
     orderPanel.hidden = !orderEnabled || clickerStyle.value !== 'name';
-    startingPrice.hidden = !orderPanel.hidden && Boolean(quote);
+    startingPrice.hidden = false;
     orderStart.hidden = orderPanel.hidden;
     contactPanel.hidden = !orderPanel.hidden;
     orderPrice.textContent = quote ? 'NT$' + quote.amount : '';
-    orderStart.disabled = !quote;
+    orderStart.disabled = !quote || !spelling.checked;
+    contactDesign.disabled = !spelling.checked || (clickerStyle.value === 'name' ? exceedsClickerTextLimit(clickerName.value) : !mechanicalLetters().length || mechanicalLetters().length > mechanicalLimit);
   }
   const contactPanel = document.querySelector('#design-contact');
   form.addEventListener('input', showOrderPrice);
@@ -236,6 +242,7 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
       }
     },
     setName(text) {
+      if(clickerName.value!==text)spelling.checked=false;
       clickerName.value = text;
       clickerName.dispatchEvent(new Event('input',{ bubbles: true }));
     },
@@ -244,6 +251,9 @@ export function setupClicker({ active = true, updateSummary = () => {} } = {}) {
       form.dispatchEvent(new Event('input',{ bubbles: true }));
     },
     getName() { return clickerName.value; },
+    getPalette() {
+      return (clickerStyle.value==='name'?[nameBorder,nameInk,nameFill]:[keyCap,keyInk,base]).map(slot=>slot.value);
+    },
     setPalette(values) {
       const slots = clickerStyle.value==='name' ? [nameBorder,nameInk,nameFill] : [keyCap,keyInk,base];
       slots.forEach((slot,index)=>slot.select(values[index]));

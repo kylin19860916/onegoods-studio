@@ -1,6 +1,8 @@
 import { articulatedNameCharacters, articulatedNameLimit } from '../server/keyring-geometry.mjs';
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
-import { articulatedFirstPrice, articulatedPriceFor, presetFromQuery } from './custom-options.js';
+import { articulatedPriceFor, presetFromQuery } from './custom-options.js';
+import { setupWorkbenchOptions } from './custom-workbench.js';
+import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { createKeyringViewer } from './keyring-viewer.js';
 import { setupClicker } from './keyring-clicker.js';
 import { expandChoices } from './keyring-choices.js';
@@ -69,6 +71,8 @@ const download = document.querySelector('#plate-download');
 const payment = document.querySelector('#plate-payment');
 const articulatedPrice = document.querySelector('#articulated-price');
 const articulatedAmount = articulatedPrice.querySelector('output');
+const articulatedDetail = articulatedPrice.querySelector('[data-price-details]');
+let showNameState = () => {};
 const spelling = form.querySelector('[data-r2-spelling]');
 let nameReady = false;
 spelling.addEventListener('change', () => { generate.disabled = !nameReady || !spelling.checked; });
@@ -117,18 +121,20 @@ async function render(version) {
       ? dimensions.dataset.label + ' · ' + numbers.join(' × ') + ' mm'
       : previewStatus.dataset.approximate + ' ' + numbers.slice(0, 2).join(' × ') + ' mm';
     previewStatus.textContent = '';
+    form.dispatchEvent(new CustomEvent('ogs:dimensions',{detail:model.dimensions}));
+    showNameState(false);
     nameReady = Boolean(enteredName);
     generate.disabled = !nameReady || !spelling.checked;
     updateKeyringSummary();
   } catch (error) {
     if (version !== previewVersion) return;
-    viewer?.setMeshes([]);
     dimensions.textContent = '';
+    form.dispatchEvent(new CustomEvent('ogs:dimensions'));
     updateKeyringSummary();
-    preview.querySelectorAll('[data-outline]').forEach(path => path.removeAttribute('d'));
     if (error.message === '有字元不在此款支援的字型中。') previewStatus.textContent = previewStatus.dataset.unsupported;
     else previewStatus.textContent = error.message === previewStatus.dataset.nameplateLength
       ? previewStatus.dataset.nameplateLength : previewStatus.dataset.error;
+    showNameState(Boolean(nameText.value.trim()));
   }
 }
 
@@ -167,13 +173,15 @@ function queuePreview() {
   articulatedPrice.hidden = !articulated || tooLong;
   articulatedAmount.value = count
     ? 'NT$' + articulatedPriceFor(count)
-    : articulatedAmount.dataset.start.replace('%s', articulatedFirstPrice);
+    : articulatedAmount.dataset.start;
+  articulatedDetail.hidden = !count || tooLong;
+  articulatedDetail.textContent = articulatedDetail.dataset.format.replace('{n}',count);
   updateKeyringSummary();
   if (tooLong) {
-    viewer?.setMeshes([]);
     dimensions.textContent = '';
-    preview.querySelectorAll('[data-outline]').forEach(path => path.removeAttribute('d'));
-    previewStatus.textContent = nameText.validationMessage;
+    form.dispatchEvent(new CustomEvent('ogs:dimensions'));
+    previewStatus.textContent = '';
+    showNameState(true);
   } else {
     timer = setTimeout(() => render(version), 120);
   }
@@ -281,6 +289,37 @@ if (customTabs) {
   const sharedField = shared.closest('.r2-shared-field');
   const keyringOptions = form.querySelector('.keyring-shared');
   const clickerNameOptions = clickerPanel.querySelector('.keyring-step-panel');
+  const pressForm = clickerPanel.querySelector('form');
+  const counter = document.querySelector('#r2-name-counter');
+  const feedback = document.querySelector('#r2-name-feedback');
+  const keyColors = [baseColor,textColor];
+  function setKeyPalette(values) {
+    keyColors.forEach((group,index)=>{
+      const choice=[...group].find(option=>option.value===values[index]);
+      if(choice)choice.checked=true;
+    });
+    queuePreview();
+  }
+  const keyControls=setupWorkbenchOptions(form,()=>articulated?'articulated':'nameplate',()=>keyColors.map(group=>group.value),setKeyPalette);
+  const pressControls=setupWorkbenchOptions(pressForm,()=> 'press',clicker.getPalette,clicker.setPalette);
+  let activeType;
+  showNameState = invalid => {
+    if(!activeType)return;
+    const text=shared.value.trim();
+    const count=articulatedNameCharacters(text).length;
+    const mode=pressForm.elements.clickerStyle.value;
+    const latin=/^[\p{Script=Latin}\p{N} .’'-]*$/u.test(text);
+    const max=activeType==='articulated'?articulatedNameLimit:activeType==='press'?(mode==='name'?(latin?8:5):6):0;
+    if(activeType==='articulated')invalid=count>max || invalid;
+    if(activeType==='press')invalid=mode==='name'?exceedsClickerTextLimit(text):count>max;
+    counter.textContent=max?count+' / '+max:'';
+    counter.dataset.state=invalid?'invalid':count===max&&max?'max':'';
+    shared.setAttribute('aria-invalid',String(invalid));
+    feedback.textContent=invalid? (activeType==='articulated'?feedback.dataset.articulated:activeType==='press'?feedback.dataset.press:previewStatus.textContent||feedback.dataset.nameplate)
+      : max&&count===max?feedback.dataset.max.replace('{n}',max):'';
+  };
+  pressForm.addEventListener('input',()=>{if(activeType==='press')showNameState(false);});
+
   const localeIndex = document.documentElement.lang === 'en' ? 2 : document.documentElement.lang === 'zh-Hans' ? 1 : 0;
   shared.value = params.get('name')?.trim() || (params.has('custom-order') ? clicker.getName() : '');
   const tabs = customTypes.map(type => {
@@ -296,7 +335,7 @@ if (customTabs) {
     photo.height = 36;
     button.setAttribute('aria-label', type.text[localeIndex]);
     button.append(photo);
-    if (language === 'en') button.append(type.text[localeIndex]);
+    button.append(type.text[localeIndex]);
     customTabs.append(button);
     button.addEventListener('click',() => choose(type));
     return button;
@@ -307,14 +346,17 @@ if (customTabs) {
     clicker.setName(shared.value);
   }
   function choose(type, { focus = false } = {}) {
+    const previousType = activeType;
+    activeType = type.id;
     const url = new URL(location.href);
     const switched = url.searchParams.get('type') !== type.id;
+    if(switched && previousType) ['preset','c1','c2','c3','go'].forEach(key=>url.searchParams.delete(key));
     url.searchParams.set('type',type.id);
     if (shared.value.trim()) url.searchParams.set('name',shared.value.trim());
     else url.searchParams.delete('name');
     history.replaceState(null,'',url);
     (type.id === 'press' ? clickerNameOptions : keyringOptions).prepend(sharedField);
-    shared.setAttribute('aria-describedby', type.id === 'press' ? 'clicker-key-limit clicker-name-limit clicker-name-limit-error' : 'plate-preview-status');
+    shared.setAttribute('aria-describedby', 'r2-name-feedback');
     shared.removeAttribute('aria-invalid');
     showProduct();
     clicker.setActive(type.id === 'press');
@@ -331,6 +373,8 @@ if (customTabs) {
       panel.animate([{opacity:.65},{opacity:1}],{duration:150});
     }
     mirrorName();
+    showNameState(false);
+    if(previousType!==type.id)(type.id==='press'?pressControls:keyControls).restart();
   }
   customTabs.addEventListener('keydown',event => {
     const current = tabs.indexOf(event.target);
@@ -343,6 +387,7 @@ if (customTabs) {
   function updateSharedName() {
     spelling.checked = false;
     mirrorName();
+    showNameState(false);
   }
   shared.addEventListener('input', event => {
     event.stopPropagation();
@@ -362,8 +407,6 @@ if (customTabs) {
   row.insertCell().textContent = ['可改','可改','Options'][localeIndex];
   const dispatch = comparison.tBodies[0].insertRow();
   dispatch.insertCell().textContent = ['出貨','出货','Ships'][localeIndex];
-  const prices = body.insertRow();
-  prices.insertCell().textContent = ['價格','价格','Price'][localeIndex];
   customTypes.forEach(type => {
     const header = document.createElement('th');
     const button = document.createElement('button');
@@ -374,7 +417,6 @@ if (customTabs) {
     header.append(button);
     headings.append(header);
     play.insertCell().textContent = type.play[localeIndex];
-    prices.insertCell().textContent = type.priceLabel?.[localeIndex] ?? (type.startingPrice ? ('NT$' + type.startingPrice + (localeIndex === 2 ? '+' : ' 起')) : '—');
     row.insertCell().textContent = type.description[localeIndex];
     dispatch.insertCell().textContent = localeIndex === 2 ? `${type.dispatchDays} days` : `${type.dispatchDays} 天內`;
   });
@@ -385,10 +427,7 @@ if (customTabs) {
   if (initial.id === 'press') {
     clicker.setPalette(incoming);
   } else {
-    for (const [index, name] of ['baseColor', 'textColor'].entries()) {
-      const option = [...form.querySelectorAll(`input[name="${name}"]`)].find(input=>input.value===incoming[index]);
-      if(option) option.checked=true;
-    }
+    setKeyPalette(incoming);
   }
   choose(initial);
   if(params.get('go')==='order') {

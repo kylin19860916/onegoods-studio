@@ -24,6 +24,10 @@ export function setupFontPicker(select) {
   menu.className = 'keyring-font-menu';
   picker.append(menu);
   const radios = [];
+  const quick = document.createElement('div');
+  quick.className = 'r2-font-chips';
+  const quickChoices = ['gensen-tw','huninn','tw-kai','lilita','nunito','chewy'];
+  const workbench = Boolean(select.closest('.r2-custom-editor'));
   function sample(option) {
     const element = document.createElement('span');
     element.className = 'keyring-font-sample';
@@ -35,11 +39,28 @@ export function setupFontPicker(select) {
     const option = select.selectedOptions[0];
     selected.replaceChildren(sample(option));
     radios.forEach(input => { input.checked = input.value === select.value; });
+    for (const button of quick.children) button.setAttribute('aria-pressed', String(button.value === select.value));
   }
   function refresh(allowed) {
     menu.replaceChildren();
     radios.length = 0;
     picker.open = false;
+    if (workbench) {
+      quick.replaceChildren(...quickChoices.map(key => {
+        const option = [...select.options].find(option => option.value === key);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.value = key;
+        button.append(sample(option));
+        button.addEventListener('click', () => {
+          select.value = key;
+          update();
+          select.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        return button;
+      }));
+      picker.hidden = Boolean(allowed);
+    }
     for (const group of select.querySelectorAll('optgroup:not([hidden])')) {
       const options = [...group.children].filter(option => allowed ? allowed.has(option.value) : !option.hidden);
       if (!options.length) continue;
@@ -88,7 +109,7 @@ export function setupFontPicker(select) {
   selected.id = select.id + '-selected-font';
   summary.setAttribute('aria-labelledby', caption.id + ' ' + selected.id);
   select.hidden = true;
-  select.after(picker);
+  select.after(...(workbench ? [quick, picker] : [picker]));
   refresh();
   return refresh;
 }

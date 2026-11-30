@@ -42,6 +42,7 @@ function updateLinks(text) {
 function refresh() {
   const {text,n,limit,over}=validation();
   counter.textContent=limit?n+' / '+limit:'';
+  counter.dataset.state=over?'invalid':limit&&n===limit?'max':'';
   field.setAttribute('aria-invalid',String(over));
   hint.textContent=over ? (type.id==='press'?hint.dataset.press:hint.dataset.articulated)
     : limit&&n===limit ? format(hint.dataset.max,limit) : '';
