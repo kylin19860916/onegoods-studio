@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&family=Lilita+One&family=Nunito:wght@900&family=Chewy&display=block" rel="stylesheet">
+<link rel="stylesheet" href="ogs7.css"><style>
+.wrap{padding:0 40px}
+.b2b{display:flex;align-items:center;gap:10px;font-size:var(--t1);color:var(--ink2);min-height:44px}
+.b2b svg{width:18px;height:18px;flex:none}
+.b2b a{white-space:nowrap;flex:none;color:var(--ink);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.foot{padding:48px 40px 32px}
+.fin{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr;gap:24px;padding:32px}
+.fcol{display:flex;flex-direction:column;gap:2px;font-size:var(--t2)}
+.fcol a{min-height:32px;display:flex;align-items:center}
+.fcol .lab{font-size:var(--t1);color:var(--ink2);margin-bottom:6px}
+.fwm{height:26px;margin-bottom:12px;width:auto;align-self:flex-start}
+.fcol .sm{font-size:var(--t1);color:var(--ink2)}
+.cr{font-size:var(--t1);color:var(--ink2);margin-top:16px}
+.foot.m{padding:32px 12px 24px}.foot.m .fin{grid-template-columns:1fr 1fr;padding:20px;gap:20px}.foot.m .brand{grid-column:1/-1}
+.foot.m .fcol a{min-height:44px}
+.nav.m{height:56px;padding:0 12px}.nav.m .wm{height:20px}
+.navbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-ctl)}
+.navbtn svg{width:22px;height:22px}
+.navbtn.lang{font:500 13px var(--f-mono);box-shadow:inset 0 0 0 1px var(--line);background:var(--mod)}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 84%,rgba(0,0,0,.09),transparent 34%)}
+.stage .pimg{filter:drop-shadow(0 16px 16px rgba(40,30,20,.18))}
+.formula{display:flex;align-items:center;gap:10px;font:500 var(--t1)/1 var(--f-mono);color:var(--ink2)}
+.formula b{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:500}
+.formula .k{width:22px;height:22px;border-radius:4px;background:var(--ink);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.formula .k.out{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+
+body{width:1440px}
+.crumb{padding:4px 40px 16px;font:500 var(--t1) var(--f-mono);color:var(--ink2);display:flex;gap:8px;align-items:center}
+.crumb a{min-height:44px;display:flex;align-items:center}
+.pd{display:grid;grid-template-columns:1fr 560px;gap:16px;padding:0 40px;align-items:start}
+.gal{display:flex;flex-direction:column}
+.gal .big{padding:16px}.gal .big img{width:100%;height:600px;object-fit:cover;border-radius:6px}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 16px 16px}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:5px;box-shadow:inset 0 0 0 1px var(--line)}
+.thumbs .on{outline:2px solid var(--ink);outline-offset:2px}
+.info{display:flex;flex-direction:column}
+.ttl{padding:24px}
+.ttl .eb{font:500 var(--t1) var(--f-mono);color:var(--ink2)}
+.ttl h1{font:700 var(--t7)/1.1 var(--f-en);margin-top:10px;letter-spacing:-.01em}
+.ttl .zh{font-size:var(--t4);font-weight:700;margin-top:8px}
+.ttl p.d{font-size:var(--t2);color:var(--ink2);margin-top:12px;line-height:1.75}
+.ra{display:grid;grid-template-columns:88px 1fr;gap:14px;align-items:center}
+.ra img{width:88px;height:88px;border-radius:6px;object-fit:cover}
+.ra b{font-size:var(--t3)}.ra p{font-size:var(--t1);color:var(--ink2);margin-top:4px;line-height:1.6}
+.cols{display:flex;gap:16px;align-items:center}
+.cols .knob{flex-direction:row;gap:10px;font-size:var(--t2)}
+.cols .knob i{width:36px;height:36px}
+.note{font-size:var(--t1);color:var(--ink2);margin-top:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:var(--well);border-radius:6px;padding:12px}
+.stats b{font:500 var(--t5)/1 var(--f-mono);display:block}
+.stats span{font-size:var(--t1);color:var(--ink2);margin-top:6px;display:block}
+.buyrow{display:grid;grid-template-columns:132px 1fr;gap:10px;margin-top:12px}
+.qty span{display:flex;align-items:center;justify-content:center;height:44px}.qty svg{width:18px;height:18px}
+.qty{display:grid;grid-template-columns:44px 1fr 44px;height:52px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);background:#fff;align-items:center;text-align:center;font:500 var(--t3) var(--f-mono)}
+.plat{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.plat a{height:44px;border-radius:var(--r-ctl);box-shadow:inset 0 0 0 1px var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:var(--t1);background:#fff}
+.plat svg{width:16px;height:16px}
+.small{font-size:var(--t1);color:var(--ink2);margin-top:10px}
+.det{padding:72px 40px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.det .txt{padding:28px}
+.det .txt .eb{font:500 var(--t1) var(--f-mono);color:var(--ink2)}
+.det .txt h2{font-size:var(--t5);margin-top:10px;line-height:1.35}
+.det .txt p{font-size:var(--t2);color:var(--ink2);margin-top:14px;line-height:1.8}
+.det .ph img{width:100%;height:420px;object-fit:cover;border-radius:6px}
+.det .ph{padding:12px}
+.spec2{padding:16px 40px 0}
+.spec2 table{width:100%;border-collapse:collapse;font-size:var(--t2)}
+.spec2 td{padding:14px 16px;border-top:1px solid var(--line)}
+.spec2 td:first-child{width:220px;color:var(--ink2);font:500 var(--t1) var(--f-mono)}
+.more{padding:72px 40px 0}
+.more h2{font-size:var(--t5);margin-bottom:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g4 .stage{height:200px}.g4 .stage .pimg{max-height:150px;max-width:70%}
+.g4 .nm{display:flex;justify-content:space-between;padding:12px 14px 14px;font-size:var(--t2);font-weight:700}
+.g4 .nm b{font:500 var(--t2) var(--f-mono)}
+</style></head><body class=""><nav class="nav"><img class="wm" src="../img/wm_black.png" alt="OGS"><ul><li><a class="on">好物</a></li><li><a class="">客製</a></li><li><a class="">關於 OGS</a></li><li><a class="lang">繁</a></li></ul></nav>
+<div class="crumb"><a>好物</a><span>/</span><span style="color:var(--ink)">Keynade MX</span><span style="margin-left:auto">G01</span></div>
+<section class="pd">
+ <div class="mod gal"><div class="mh"><span class="key out">＝</span><h3>成品</h3><span class="code">PRODUCT</span><span class="rd">實拍 4 張</span></div>
+  <div class="big"><img src="../img/kn_front.jpg" alt=""></div>
+  <div class="thumbs"><img class="on" src="../img/kn_front.jpg" alt=""><img src="../img/kn_side.jpg" alt=""><img src="../img/kn_top.jpg" alt=""><img src="../img/kn_macro.jpg" alt=""></div>
+ </div>
+ <div class="info">
+  <div class="mod ttl"><p class="eb">12-KEY MECHANICAL FIDGET</p><h1>Keynade MX</h1><p class="zh">12 鍵機械按壓手雷</p>
+   <p class="d">手雷造型與機械鍵軸結合的掌心紓壓小物。12 個大面板可獨立按壓，其餘小面板為固定造型件。轉動握持角度，找到下一個想按的位置。</p></div>
+  <div class="join">這一件由三組組成</div>
+  <div class="mod"><div class="mh"><span class="key">A</span><h3>材料</h3><span class="code">MATERIAL</span><span class="rd">金蔥 PLA</span></div><div class="mb"><div class="ra"><img src="../img/kn_macro.jpg" alt=""><div><b>金蔥 PLA</b><p>3D 列印的層紋與金色閃點，保留在真實物件的表面。</p></div></div></div></div>
+  <div class="join">×</div>
+  <div class="mod"><div class="mh"><span class="key">B</span><h3>配色</h3><span class="code">COLOR</span><span class="rd">金</span></div><div class="mb"><div class="cols"><div class="knob on"><i style="background:#C9952F"></i>金・機身</div><div class="knob"><i style="background:#B9BBBE"></i>銀・珠鏈</div></div><p class="note">這件目前只有這一組配色。</p></div></div>
+  <div class="join">×</div>
+  <div class="mod"><div class="mh"><span class="key">C</span><h3>原創設計</h3><span class="code">DESIGN</span><span class="rd">12 鍵</span></div><div class="mb"><div class="stats"><div><b>12</b><span>獨立按鍵</span></div><div><b>MX</b><span>機械鍵軸結構</span></div><div><b>1</b><span>金屬珠鏈隨附</span></div></div></div></div>
+  <div class="join">＝</div>
+  <div class="mod"><div class="mh"><span class="key">NT$</span><h3>購買</h3><span class="code">BUY</span><span class="rd">NT$499</span></div><div class="mb">
+   <div class="lcd"><span class="seg3"><span><em>A</em>金蔥 PLA</span><span><em>B</em>金</span><span><em>C</em>12 鍵</span></span><b>NT$499</b></div>
+   <div class="buyrow"><div class="qty"><span aria-label="減少"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></span><span>1</span><span aria-label="增加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></span></div><a class="btn p">購買<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+   <div class="plat"><a><span>蝦皮購買</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a><a><span>賣貨便（需登入 uniopen 會員）</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+   <p class="small">平台訂單的配送方式與運費，請在蝦皮或賣貨便結帳時確認。官網結帳、付款流程與現站相同。</p>
+  </div></div>
+ </div>
+</section>
+<section class="det">
+ <div class="mod txt"><p class="eb">THE LITTLE DETAILS</p><h2>讓每一次按壓，都有手感。</h2>
+  <p>幾何外殼上的 12 個大面板，都是可獨立按壓的機械按鍵。頂部插銷可以拔出、插回，是造型與把玩的裝飾細節。</p>
+  <p>3D 列印的層紋與金色閃點，保留在真實物件的表面。按壓聲音與手感依搭配的軸體而定。</p></div>
+ <div class="mod ph"><img src="../img/kn_side.jpg" alt=""></div>
+ <div class="mod ph"><img src="../img/kn_top.jpg" alt=""></div>
+</section>
+<section class="spec2"><div class="mod"><div class="mh"><span class="key">i</span><h3>規格與隨附內容</h3><span class="code">SPEC</span></div><table>
+<tr><td>按鍵數量</td><td>12 個獨立按鍵</td></tr><tr><td>結構</td><td>MX 機械鍵軸結構</td></tr>
+<tr><td>頂部插銷</td><td>可拔出、插回</td></tr><tr><td>隨附</td><td>金屬珠鏈 1 條</td></tr></table></div></section>
+<section class="more"><h2>其他好物</h2><div class="g4"><div class="mod"><div class="stage"><img class="pimg" src="../img/cut_cai.png" alt=""></div><p class="nm"><span>財屎運</span><b>NT$79</b></p></div><div class="mod"><div class="stage"><img class="pimg" src="../img/cut_ener.png" alt=""></div><p class="nm"><span>Enerkey 磁吸雙件鑰匙扣</span><b>NT$120</b></p></div><div class="mod"><div class="stage"><img class="pimg" src="../img/cut_stir.png" alt=""></div><p class="nm"><span>攪屎棍</span><b>NT$79</b></p></div><div class="mod"><div class="stage" style="padding:16px"><div class="todo" style="width:100%;height:100%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>實拍待補</span></div></div><p class="nm"><span>夜光爪刀</span><b>NT$189</b></p></div></div></section>
+<footer class="foot"><div class="mod fin">
+<div class="fcol brand"><img src="../img/wm_black.png" alt="OGS" class="fwm"><p>紓壓、有趣，自成一格。</p><p class="mono sm">One Goods Studio · 臺灣</p></div>
+<div class="fcol"><p class="mono lab">PAGES</p><a>首頁</a><a>好物</a><a>客製</a><a>關於 OGS</a></div>
+<div class="fcol"><p class="mono lab">HELP</p><a>購買與授權說明</a><a>隱私權說明</a><a>聯絡我們</a></div>
+<div class="fcol"><p class="mono lab">CONTACT</p><a>aka051118@gmail.com</a><a>0916662580</a><a>Instagram</a></div>
+</div><p class="cr mono">© 2026 One Goods Studio</p></footer></body></html>

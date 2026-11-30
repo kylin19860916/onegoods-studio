@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500&display=block" rel="stylesheet">
+<link rel="stylesheet" href="ogs7.css">
+<style>
+body{width:1800px;padding:56px 64px 64px}
+h1{font-size:var(--t7);line-height:1.1}
+h1 small{font:500 var(--t5) var(--f-mono);color:var(--ink2);margin-left:14px}
+.lead{font-size:var(--t3);color:var(--ink2);margin-top:10px}
+.row{display:grid;gap:16px;margin-top:24px}
+.r3{grid-template-columns:1.25fr 1fr 1fr}.r2{grid-template-columns:1fr 1fr}
+.mb h4{font-size:var(--t1);color:var(--ink2);font-weight:500;margin:14px 0 8px}
+.mb h4:first-child{margin-top:0}
+.sw{display:grid;grid-template-columns:56px 150px 1fr 70px;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);font-size:var(--t1)}
+.sw i{width:56px;height:34px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw code{font:500 var(--t1) var(--f-mono)}
+.sw span:last-child{text-align:right;font-family:var(--f-mono);color:var(--ink2)}
+.bar100{display:flex;height:28px;border-radius:5px;overflow:hidden;margin-top:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.lav{display:flex;gap:16px;align-items:center;background:var(--well);border-radius:6px;padding:12px 14px;font-size:var(--t1);margin-top:12px;line-height:1.6}
+.lav i{width:36px;height:36px;border-radius:50%;flex:none;background:#A087C1}
+.fs{border-bottom:1px solid var(--line);padding:12px 0}
+.fs .smp{line-height:1.25}
+.fs p{font-size:var(--t1);color:var(--ink2);margin-top:4px}
+.scale{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;align-items:end;margin-top:6px}
+.scale div{display:flex;flex-direction:column;gap:6px;font-family:var(--f-mono);font-size:var(--t1);color:var(--ink2)}
+.scale b{color:var(--ink);font-family:var(--f-tc);line-height:1}
+.comp{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px}
+.comp > div > p{font-size:var(--t1);color:var(--ink2);margin-bottom:6px}
+.stack{display:flex;flex-direction:column;gap:8px}
+.anat{position:relative}
+.callout{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;font-size:var(--t1);color:var(--ink2)}
+.callout b{color:var(--ink);font:500 var(--t1) var(--f-mono);display:block}
+.sp{display:flex;align-items:flex-end;gap:14px;margin-top:6px}
+.sp div{display:flex;flex-direction:column;align-items:center;gap:6px;font:500 var(--t1) var(--f-mono);color:var(--ink2)}
+.sp i{background:var(--ink2);display:block}
+.rules{display:grid;gap:8px;font-size:var(--t2);line-height:1.6}
+.rules p{display:grid;grid-template-columns:28px 1fr;gap:10px}
+.rules p span{font:500 var(--t1) var(--f-mono);color:var(--ink2);padding-top:3px}
+.ban{font-size:var(--t1);color:var(--ink2);margin-top:12px;line-height:1.7}
+</style></head><body>
+<h1>設計規範板 <small>OGS · 07 MIX DESK</small></h1>
+<p class="lead">每個模組是一塊獨立面板：自己的編號鍵、標題、讀數、邊界；模組之間只用 × ／ ＝ 連接，不共用底色、不互相嵌套。</p>
+
+<div class="row r3">
+ <div class="mod"><div class="mh"><span class="key">01</span><h3>配色</h3><span class="code">COLOR · 首頁 1440 整頁實測面積（純色填充）</span></div><div class="mb">
+  <div class="sw"><i style="background:#E7E5E0"></i><code>--body #E7E5E0</code><span>機身：頁面底</span><span>30%</span></div>
+  <div class="sw"><i style="background:#FAF9F6"></i><code>--mod #FAF9F6</code><span>模組面板（另有 #FFF 選項格 3.8%）</span><span>49%</span></div>
+  <div class="sw"><i style="background:#F0EEE9"></i><code>--well #F0EEE9</code><span>模組內凹槽：選中列、只讀格</span><span>1.4%</span></div>
+  <div class="sw"><i style="background:#1B1A1E"></i><code>--ink #1B1A1E</code><span>主文字、主按鈕、選中、編號鍵</span><span>2.0%</span></div>
+  <div class="sw"><i style="background:#67636C"></i><code>--ink2 #67636C</code><span>次文字（對面板 5.6:1）</span><span>—</span></div>
+  <div class="sw"><i style="background:#D3D0C9"></i><code>--line #D3D0C9</code><span>1px 線、未選框</span><span>—</span></div>
+  <div class="sw"><i style="background:#23252A"></i><code>--lcd #23252A</code><span>讀數屏（字 #D8F0C8，12.6:1）</span><span>1.6%</span></div>
+  <div class="sw"><i style="background:#F2541B"></i><code>--sig #F2541B</code><span>訊號橘：只做 7px 圓點，不當文字色</span><span>0.01%</span></div>
+  <div class="sw" style="border:none"><i style="background:#B3261E"></i><code>--warn #B3261E</code><span>錯誤框與錯誤字（6.4:1）</span><span>—</span></div>
+  <div class="lav"><i></i><div><b>薰衣草：不當介面色。</b>只以「配色選項」和商品本身出現（薰衣草紫 #A087C1 色鈕、Mia 名牌實物）。實測首頁 0.01%、商品頁 0%、客製頁 0.9–2.9%（鍵盤款預覽是紫鍵帽實物），全部來自商品，介面 0%。</div></div>
+ </div></div>
+
+ <div class="mod"><div class="mh"><span class="key">02</span><h3>字體</h3><span class="code">TYPE · 全部 SIL OFL、繁中完整</span></div><div class="mb">
+  <div class="fs"><div class="smp" style="font:700 40px var(--f-tc)">按下去，就停不下來。</div><p>思源黑體 Noto Sans TC 700／500／400 · 標題與內文</p></div>
+  <div class="fs"><div class="smp" style="font:500 26px var(--f-en)">Material × Color × Design</div><p>Space Grotesk 500 · 英文副標、商品英文名</p></div>
+  <div class="fs"><div class="smp" style="font:500 22px var(--f-mono)">A 材料 · B 配色 · NT$499</div><p>JetBrains Mono 400／500 · 模組代碼、讀數、價格</p></div>
+  <h4 style="margin-top:14px">字號 8 級（px）</h4>
+  <div class="scale"><div><b style="font-size:13px">字</b>13</div><div><b style="font-size:15px">字</b>15</div><div><b style="font-size:17px">字</b>17</div><div><b style="font-size:20px">字</b>20</div><div><b style="font-size:24px">字</b>24</div><div><b style="font-size:32px">字</b>32</div><div><b style="font-size:44px">字</b>44</div><div><b style="font-size:64px">字</b>64</div></div>
+  <p class="ban">可見文字 ≥13px。不用：粉圓、源泉圓體、清松手寫 Q萌、Mochiy Pop One、站酷快樂體、獅尾圓體、DynaPuff（介面字）。客製器「字體」選項是商品功能，字體名不翻譯、用該字體本身顯示，清單由 Ken 另定。</p>
+ </div></div>
+
+ <div class="mod"><div class="mh"><span class="key">03</span><h3>間距與圓角</h3><span class="code">SPACE · RADIUS</span></div><div class="mb">
+  <h4>間距 8 級（px）</h4>
+  <div class="sp"><div><i style="width:4px;height:4px"></i>4</div><div><i style="width:8px;height:8px"></i>8</div><div><i style="width:12px;height:12px"></i>12</div><div><i style="width:16px;height:16px"></i>16</div><div><i style="width:24px;height:24px"></i>24</div><div><i style="width:32px;height:32px"></i>32</div><div><i style="width:48px;height:48px"></i>48</div><div><i style="width:80px;height:80px"></i>80</div></div>
+  <h4 style="margin-top:20px">層級</h4>
+  <div class="rules">
+   <p><span>16</span>模組與模組之間（含 × ／＝ 連接符 24px 高）</p>
+   <p><span>16</span>模組內距；模組標頭固定 48px 高</p>
+   <p><span>8</span>同組選項（預設、字體、材料格）之間</p>
+   <p><span>80</span>首頁區塊之間（桌面）；手機 48</p>
+   <p><span>40</span>桌面左右邊距；手機 12</p>
+  </div>
+  <h4 style="margin-top:20px">圓角</h4>
+  <div class="rules"><p><span>8</span>模組面板</p><p><span>6</span>按鈕、輸入框、預設、字體格、讀數屏</p><p><span>○</span>只給色鈕。全站不用膠囊。</p></div>
+ </div></div>
+</div>
+
+<div class="row r2">
+ <div class="mod"><div class="mh"><span class="key">04</span><h3>模組結構（最重要）</h3><span class="code">MODULE ANATOMY</span></div><div class="mb">
+  <div style="display:grid;grid-template-columns:1fr 24px 1fr;align-items:start">
+   <div class="mod anat"><div class="mh"><span class="key">B</span><h3>配色</h3><span class="code">COLOR</span><span class="rd">蜜桃汽水</span></div>
+    <div class="mb"><div class="presets"><div class="pre"><span class="dots"><i style="background:#F2C879"></i><i style="background:#FFFCF5"></i></span><span>蜂蜜奶油</span></div><div class="pre on"><span class="dots"><i style="background:#EFB39E"></i><i style="background:#FFFCF5"></i></span><span>蜜桃汽水</span></div><div class="pre"><span class="dots"><i style="background:#A087C1"></i><i style="background:#393142"></i></span><span>葡萄夜</span></div></div></div></div>
+   <div class="join" style="height:120px">×</div>
+   <div class="mod"><div class="mh"><span class="key out">＝</span><h3>成品</h3><span class="code">OUTPUT</span><span class="rd">飛</span></div>
+    <div class="mb"><div class="lcd"><span class="seg3"><span><em>A</em>霧面 PLA</span><span><em>B</em>蜜桃汽水</span></span><b>NT$80</b></div></div></div>
+  </div>
+  <div class="callout"><div><b>① 編號鍵</b>A 材料／B 配色／C 設計（客製頁為文字與字體）／＝ 成品／NT$ 價格。28px 墨色方塊，成品用白底框。</div><div><b>② 標題＋代碼</b>中文 15/700 ＋ 英文 mono 13。每頁同一模組用同一編號與名稱。</div><div><b>③ 讀數</b>右上角顯示「這一組現在選了什麼」，橘點＝已選，灰點＝未開放。</div><div><b>④ 連接符</b>× 連接輸入模組，＝ 連到成品或價格。模組之間只用它連，不合併。</div></div>
+ </div></div>
+
+ <div class="mod"><div class="mh"><span class="key">05</span><h3>元件</h3><span class="code">COMPONENTS · 手機點擊區 ≥44px</span></div><div class="mb"><div class="comp">
+  <div><p>按鈕（52／44 高，6px）</p><div class="stack" style="flex-direction:row;gap:8px"><a class="btn p">購買</a><a class="btn s">客製</a><span class="btn off">即將開放</span></div></div>
+  <div><p>款式標籤（分段，44+ 高）</p><div class="seg" style="grid-template-columns:repeat(3,1fr)"><span>名牌款</span><span>鍵盤按壓款</span><span class="on">連字按壓款</span></div></div>
+  <div><p>色鈕：預設／選中／不可選（每行 3 個）</p><div class="knobs" style="width:300px"><div class="knob"><i style="background:#F3E3C8"></i>奶油</div><div class="knob on"><i style="background:#C9952F"></i>金</div><div class="knob dim"><i style="background:#5EC8E5"></i>夜光藍</div></div></div>
+  <div><p>輸入框：一般／聚焦／錯誤</p><div class="stack"><div class="input idle">輸入名字</div><div class="input">Olivia</div><div class="input err">ALEXANDRIA</div><p class="hint err" style="margin-top:0">太長了，縮短一點。</p></div></div>
+  <div><p>讀數屏（材料・配色・設計・價格）</p><div class="lcd"><span class="seg3"><span><em>A</em>霧面 PLA</span><span><em>B</em>蜜桃汽水</span><span><em>C</em>Olivia</span></span><b>NT$330</b></div></div>
+  <div><p>標籤／規格</p><div class="stack" style="flex-direction:row;gap:8px;flex-wrap:wrap"><span class="tag">按壓</span><span class="tag ok">可下單</span><span class="tag">即將開放</span><span class="spec">約 W × H mm</span></div></div>
+ </div></div></div>
+</div>
+</body></html>

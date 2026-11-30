@@ -1,0 +1,193 @@
+{
+ "home_d": {
+  "ovf": false,
+  "sw": 1440,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "JetBrains Mono",
+   "Noto Sans TC",
+   "Space Grotesk"
+  ],
+  "purple_pct": 0.01,
+  "size": [
+   1440,
+   2766
+  ]
+ },
+ "product_d": {
+  "ovf": false,
+  "sw": 1440,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "JetBrains Mono",
+   "Noto Sans TC",
+   "Space Grotesk"
+  ],
+  "purple_pct": 0.0,
+  "size": [
+   1440,
+   2749
+  ]
+ },
+ "custom_d_press": {
+  "ovf": false,
+  "sw": 1440,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "Chewy",
+   "JetBrains Mono",
+   "Lilita One",
+   "Noto Sans TC",
+   "Nunito",
+   "Huninn",
+   "TWKai"
+  ],
+  "purple_pct": 0.94,
+  "size": [
+   1440,
+   2120
+  ]
+ },
+ "custom_d_nameplate": {
+  "ovf": false,
+  "sw": 1440,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "Chewy",
+   "JetBrains Mono",
+   "Lilita One",
+   "Noto Sans TC",
+   "Nunito",
+   "Huninn",
+   "TWKai"
+  ],
+  "purple_pct": 1.18,
+  "size": [
+   1440,
+   2092
+  ]
+ },
+ "custom_d_keyboard": {
+  "ovf": false,
+  "sw": 1440,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "Chewy",
+   "JetBrains Mono",
+   "Lilita One",
+   "Noto Sans TC",
+   "Nunito",
+   "Huninn",
+   "TWKai"
+  ],
+  "purple_pct": 2.88,
+  "size": [
+   1440,
+   2092
+  ]
+ },
+ "home_m_fold": {
+  "ovf": false,
+  "sw": 390,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "JetBrains Mono",
+   "Noto Sans TC",
+   "Space Grotesk"
+  ],
+  "purple_pct": 0.0,
+  "size": [
+   780,
+   1688
+  ]
+ },
+ "custom_m_fold": {
+  "ovf": false,
+  "sw": 390,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "Chewy",
+   "JetBrains Mono",
+   "Lilita One",
+   "Noto Sans TC",
+   "Nunito",
+   "Huninn",
+   "TWKai"
+  ],
+  "purple_pct": 0.0,
+  "size": [
+   780,
+   1688
+  ]
+ },
+ "custom_m_full": {
+  "ovf": false,
+  "sw": 390,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "Chewy",
+   "JetBrains Mono",
+   "Lilita One",
+   "Noto Sans TC",
+   "Nunito",
+   "Huninn",
+   "TWKai"
+  ],
+  "purple_pct": 0.08,
+  "size": [
+   780,
+   4296
+  ]
+ },
+ "spec_board": {
+  "ovf": false,
+  "sw": 1800,
+  "broken": [],
+  "clip": [],
+  "small": [],
+  "tiny": [],
+  "overlap": [],
+  "fonts": [
+   "JetBrains Mono",
+   "Noto Sans TC",
+   "Space Grotesk"
+  ],
+  "purple_pct": 0.05,
+  "size": [
+   1800,
+   1345
+  ]
+ }
+}
