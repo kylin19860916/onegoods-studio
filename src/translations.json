@@ -1523,10 +1523,7 @@
     "軸體結構",
     "Switch format"
   ],
-  "配色": [
-    "配色",
-    "Finish"
-  ],
+  "配色": ["配色", "Colors"],
   "金色闪点，依实拍展示": [
     "金色閃點，依實拍展示",
     "Gold sparkle, as photographed"
@@ -2819,10 +2816,7 @@
     ">名字與字型<",
     ">Name &amp; font<"
   ],
-  "长度随字数和字形变化。": [
-    "長度隨字數和字形變化。",
-    "Length varies with the letters."
-  ],
+  "长度随字数和字形变化。": ["長度隨字數和字形變化。", "Length varies with the name and letter shapes."],
   ">字体<": [
     ">字型<",
     ">Font<"
@@ -3027,5 +3021,6 @@
   "名字太长了，缩短一点。": ["名字太長了，縮短一點。", "Try a shorter name."],
   "预估 NT$80 起": ["預估 NT$80 起", "Est. from NT$80"],
   "NT$80 起": ["NT$80 起", "From NT$80"],
-  "{n} 字・每多 1 字 +NT$40": ["{n} 字・每多 1 字 +NT$40", "{n} characters · +NT$40 per extra character"]
+  "{n} 字・每多 1 字 +NT$40": ["{n} 字・每多 1 字 +NT$40", "{n} characters · +NT$40 per extra character"],
+  "名牌款": ["名牌款", "Name tag"]
 }

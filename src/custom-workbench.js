@@ -18,6 +18,11 @@ const locale=document.documentElement.lang==='en'?2:document.documentElement.lan
 const t=(...values)=>values[locale];
 
 export function setupWorkbenchOptions(form, getType, getPalette, setPalette) {
+  for(const summary of form.querySelectorAll(':is(.keyring-font-picker,.keyring-colour-section,.clicker-colour-picker,.r2-order-review) > summary')){
+    const chevron=icon(paths.chevron);
+    chevron.classList.add('r2-picker-chevron');
+    summary.append(chevron);
+  }
   const frame=form.closest('.nameplate-workspace').querySelector('.keyring-preview-frame');
   const actions=document.createElement('div');
   actions.className='r2-preview-actions';

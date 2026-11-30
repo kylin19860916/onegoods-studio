@@ -1259,7 +1259,7 @@ body[data-page="home"] > main.r2-home { width: 100%; }
 .r2-custom-editor .keyring-colour-section { min-width: 0; padding: 0; }
 .r2-custom-editor :is(.keyring-font-picker, .keyring-colour-section, .clicker-colour-picker, .r2-order-review) > summary {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 8px;
+  grid-template-columns: minmax(0,1fr) 16px;
   align-items: center;
   gap: 4px 8px;
   padding: 6px 10px;
@@ -1273,22 +1273,10 @@ body[data-page="home"] > main.r2-home { width: 100%; }
 .r2-custom-editor :is(.keyring-font-picker, .keyring-colour-section, .clicker-colour-picker, .r2-order-review) > summary::-webkit-details-marker {
   display: none;
 }
-.r2-custom-editor :is(.keyring-font-picker, .keyring-colour-section, .clicker-colour-picker, .r2-order-review) > summary::after {
-  content: "";
-  position: static;
-  grid-column: -2;
-  grid-row: 1;
-  align-self: center;
-  width: 7px;
-  height: 7px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-}
-.r2-custom-editor :is(.keyring-font-picker, .keyring-colour-section, .clicker-colour-picker, .r2-order-review)[open] > summary::after {
-  transform: translateY(2px) rotate(225deg);
-}
-.r2-custom-editor :is(.keyring-colour-section, .clicker-colour-picker) > summary::after { grid-row: 1 / span 2; }
+.r2-custom-editor :is(.keyring-font-picker, .keyring-colour-section, .clicker-colour-picker, .r2-order-review) > summary::after { content: none; }
+.r2-picker-chevron { width: 16px; height: 16px; grid-column: -2; grid-row: 1; }
+.r2-custom-editor details[open] > summary > .r2-picker-chevron { transform: rotate(180deg); }
+.r2-custom-editor :is(.keyring-colour-section, .clicker-colour-picker) .r2-picker-chevron { grid-row: 1 / span 2; }
 .r2-custom-editor :is(.keyring-colour-section, .clicker-colour-picker) > summary > .clicker-colour-current {
   grid-column: 1;
   margin: 0;
@@ -1507,3 +1495,17 @@ input[aria-invalid="true"] + [data-name-hint] { color: var(--warn); font-weight:
   .r2-custom-editor #clicker-form .r2-preset-label { margin-block-start: 6px; }
   .r2-custom-editor #clicker-form .r2-spelling { min-height: 30px; }
 }
+
+/* Minimum readable size for the storefront and checkout controls. */
+:is(.r2-product-details, .r2-custom-guide, .about-intro, .studio-values, .faq-list) :is(p,a,small),
+.r2-custom-editor .keyring-font-language,
+body[data-page="about"] .closing .button,
+:is(.checkout-preview,.store-checkout) :is(small,.text-button),
+body:has(.store-checkout,.checkout-preview) :is(.language-menu summary,.language-options a,footer small,footer small span) {
+  font-size: max(13px,1em);
+}
+:is(.checkout-preview,.store-checkout) .text-button { color: var(--brand-ink); font-family: var(--font-ui); }
+#checkout-method-options label:has(:checked) :is(strong,.checkout-shipping-carriers) { color: var(--on-purple-2); }
+#checkout-method-options strong { font-family: var(--font-num); }
+.r2-custom-editor #clicker-form :is(#clicker-key-limit,#clicker-name-limit,#clicker-name-limit-error) { display: none; }
+body[data-page="about"] button.close svg { width: 24px; height: 24px; }

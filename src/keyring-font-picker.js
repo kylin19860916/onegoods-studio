@@ -78,7 +78,7 @@ export function setupFontPicker(select) {
         radios.push(input);
         const badge = document.createElement('span');
         badge.className = 'keyring-font-language';
-        badge.textContent = option.dataset.sample ? 'English' : '中文';
+        badge.textContent = option.dataset.sample ? 'English' : document.documentElement.lang==='en' ? 'Chinese' : '中文';
         label.append(input, sample(option), badge);
         field.append(label);
         input.addEventListener('input', event => {

@@ -7,11 +7,11 @@ src, dist = root / 'src', root / 'public'
 translations = json.loads((src / 'translations.json').read_text())
 pattern = re.compile('|'.join(re.escape(k) for k in sorted(translations, key=len, reverse=True)))
 origin = 'https://onegoods.studio'
-build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + (dist / 'assets/fonts/site/fonts.css').read_bytes()).hexdigest()[:12]
-locales = [('zh-Hant', '', 0), ('zh-Hans', 'zh-cn', None), ('en', 'en', 1)]
-
 site_fonts = dist / 'assets' / 'fonts' / 'site'
 site_font_css = (site_fonts / 'fonts.css').read_text()
+
+build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + site_font_css.encode()).hexdigest()[:12]
+locales = [('zh-Hant', '', 0), ('zh-Hans', 'zh-cn', None), ('en', 'en', 1)]
 
 workspace_source = (src / 'nameplate.html').read_text()
 service_markup = (src / 'service-strip.inc').read_text().strip()
