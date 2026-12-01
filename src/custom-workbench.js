@@ -1,4 +1,4 @@
-import { keyboardKeyLimit, quoteConnectedClicker, quoteKeyboardClicker } from './clicker-test-pricing.js';
+import { quoteConnectedClicker, quoteKeyboardClicker } from './clicker-test-pricing.js';
 import { markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
 function icon(path) {
@@ -151,31 +151,22 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const previewScreen=lcd();
   preview.append(previewScreen);
   const a=module('A',t('材料','材料','Material'),'MATERIAL',matte);
-  const sample=document.createElement('img');sample.src='/assets/mixdesk/matte.webp';sample.alt='';
   const sampleCopy=document.createElement('span');
   sampleCopy.textContent=t('客製三款目前都用這種材料。新材料上線就在這裡多一格。','客制三款目前都用这种材料。新材料上线就在这里多一格。','All three styles currently use this material. New materials will get a slot here.');
-  const materialTile=document.createElement('div');materialTile.className='mat mix-custom-matte';
   const materialName=document.createElement('strong');materialName.textContent=matte;
-  materialTile.append(sample,materialName);a.body.append(materialTile,sampleCopy);
+  a.body.classList.add('mix-custom-matte');
+  a.body.append(materialName,sampleCopy);
   const b=module('B',t('配色','配色','Color'),'COLOR','');
   b.body.append(palette);
   const c=module('C',textTitle,'TEXT · FONT','');
   c.body.append(...settings);
   const price=module('NT$',t('價格與提交','价格与提交','Price & submit'),'CHECKOUT','');
-  const priceScreen=lcd(), staircase=document.createElement('ol'), comingCopy=document.createElement('p');
-  staircase.className='mix-price-stair';
+  const priceScreen=lcd(), comingCopy=document.createElement('p');
   comingCopy.className='hint mix-coming-copy';
   comingCopy.textContent=t('預覽、改名字、換配色都能先玩；價格公佈後就能下單。','预览、改名字、换配色都能先玩；价格公布后就能下单。','Try the preview, names and colors. Ordering opens once pricing is announced.');
-  for(let count=1;count<=8;count++){
-    const tier=quoteConnectedClicker('A'.repeat(count));
-    const item=document.createElement('li');
-    const character=document.createElement('span'),amount=document.createElement('b');
-    character.textContent=t(count+' 字',count+' 字',count+' char.');
-    amount.textContent='NT$'+tier.amount;item.append(character,amount);staircase.append(item);
-  }
   const mobileAmount=document.createElement('output');mobileAmount.className='mix-mobile-amount';
   legacyBar.prepend(mobileAmount);
-  price.body.append(priceScreen,staircase,comingCopy,legacyBar);
+  price.body.append(priceScreen,comingCopy,legacyBar);
   const oldPanel=form.querySelector('.keyring-step-panel');
   oldPanel.classList.add('mix-legacy-panel');
   form.insertBefore(a.section,oldPanel);
@@ -215,12 +206,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
     priceScreen.firstChild.textContent=priced?(pieces?countLabel+' · '+matte:matte):noPrice;
     priceScreen.lastChild.textContent=amount;
     mobileAmount.textContent=amount;
-    staircase.hidden=!priced;comingCopy.hidden=priced;
-    [...staircase.children].forEach((item,index)=>{
-      item.hidden=keyboard&&index>=keyboardKeyLimit;
-      item.firstChild.textContent=keyboard?t((index+1)+' 鍵',(index+1)+' 键',index===0?'1 key':(index+1)+' keys'):t((index+1)+' 字',(index+1)+' 字',(index+1)+' char.');
-      item.classList.toggle('on',index+1===pieces&&Boolean(validAmount));
-    });
+    comingCopy.hidden=priced;
     orderButton.setAttribute('aria-disabled',String(orderButton.disabled));
     orderButton.classList.toggle('off',orderButton.disabled);
     orderButton.classList.toggle('s',!orderButton.disabled);
