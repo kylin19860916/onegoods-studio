@@ -6,8 +6,9 @@ import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
 export function createHomeViewer(type, canvas, host) {
   const control=document.createElement('button');
   const press=type!=='nameplate';
-  const viewer=press ? createClickerViewer(canvas,host,control,document.createElement('button'))
-    : createKeyringViewer(canvas,host,control);
+  const options={fitViewport:true};
+  const viewer=press ? createClickerViewer(canvas,host,control,document.createElement('button'),options)
+    : createKeyringViewer(canvas,host,control,options);
   if(!viewer) return null;
   let version=0;
   return {

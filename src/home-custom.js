@@ -20,6 +20,7 @@ const buttons=[...card.querySelectorAll('[role="tab"]')];
 const link=card.querySelector('[data-open-editor]');
 let type=types[0], colors, activePreset, original, viewer, viewerType, lazy, canLoad=false, generation=0, timer;
 const format=(value,count)=>value.replace('{n}',count);
+const previewName=(text)=>text||(type.id==='press'?'好物':customOptions[type.id].sample);
 function validation() {
   const text=field.value.trim();
   const n=nameCharacters(text).length;
@@ -51,7 +52,7 @@ function refresh() {
   amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:(!text?amount.dataset.estimate:'')):amount.dataset.closed;
   card.querySelector('[data-home-lcd-price]').textContent=amount.hidden?'':amount.textContent;
   markPreset(presets,activePreset);
-  card.querySelector('[data-home-lcd-name]').textContent=text||customOptions[id].sample;
+  card.querySelector('[data-home-lcd-name]').textContent=previewName(text);
   const preset=customOptions[id].presets.find(item=>item.id===activePreset);
   card.querySelector('[data-home-lcd-color]').textContent=preset?.name?.[locale]||'';
   reset.hidden=!original;
@@ -75,7 +76,7 @@ async function render(version, text) {
       viewerType=type.id;
     }
     if(!viewer) throw new Error('Preview unavailable');
-    const name=text||(type.id==='press'?'好物':customOptions[type.id].sample);
+    const name=previewName(text);
     const font=defaultCustomFont(type.id,document.documentElement.lang,text);
     const size=await viewer.render(name,colors,font);
     if(version!==generation||!size) return;

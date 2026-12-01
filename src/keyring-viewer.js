@@ -3,8 +3,9 @@ import {
   Mesh, MeshStandardMaterial, OrthographicCamera, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { fittedHalfWidth } from './preview-camera.js';
 
-export function createKeyringViewer(canvas, host, resetButton) {
+export function createKeyringViewer(canvas, host, resetButton, { fitViewport = false } = {}) {
   let renderer;
   try {
     renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -42,9 +43,11 @@ export function createKeyringViewer(canvas, host, resetButton) {
     const width = host.clientWidth;
     const height = host.clientHeight;
     if (!width || !height) return;
-    camera.left = -halfWidth;
-    camera.right = halfWidth;
-    camera.top = halfWidth * height / width;
+    const aspect = width / height;
+    const viewHalfWidth = fitViewport ? fittedHalfWidth(camera, model, aspect, halfWidth) : halfWidth;
+    camera.left = -viewHalfWidth;
+    camera.right = viewHalfWidth;
+    camera.top = viewHalfWidth / aspect;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));

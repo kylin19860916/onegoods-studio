@@ -3,6 +3,7 @@ import {
   Mesh, MeshStandardMaterial, OrthographicCamera, Path, Raycaster, Scene,
   Shape, ShapePath, Vector2, WebGLRenderer,
 } from 'three';
+import { fittedHalfWidth } from './preview-camera.js';
 import { NAME_MX, nameMxStack } from './name-clicker-mechanism.js';
 import { MX, MX_CAP_SOCKET, MX_CASE, MX_CHAIN_EYELET, MX_NAME_FACE, MX_RECESS, mxChainEyelet, mxPrintableEyelet, mxStack } from './cherry-mx-spec.js';
 import { MECHANICAL_BASE, mechanicalBaseGrooves, mechanicalBaseLeft } from './mechanical-base.js';
@@ -231,7 +232,7 @@ export function buildClickerAssembly({ keys, base, cap, ink, style }, {
   return assembly;
 }
 
-export function createClickerViewer(canvas, host, reset, inspect) {
+export function createClickerViewer(canvas, host, reset, inspect, { fitViewport = false } = {}) {
   let renderer;
   try { renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true }); }
   catch { return null; }
@@ -277,9 +278,11 @@ export function createClickerViewer(canvas, host, reset, inspect) {
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
-    camera.left = -worldWidth / 2;
-    camera.right = worldWidth / 2;
-    camera.top = worldWidth / 2 * h / w;
+    const aspect = w / h;
+    const halfWidth = fitViewport ? fittedHalfWidth(camera, assembly, aspect, worldWidth / 2) : worldWidth / 2;
+    camera.left = -halfWidth;
+    camera.right = halfWidth;
+    camera.top = halfWidth / aspect;
     camera.bottom = -camera.top;
     camera.updateProjectionMatrix();
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
