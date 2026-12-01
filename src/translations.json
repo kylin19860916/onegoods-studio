@@ -8,7 +8,7 @@
     "Could not generate the preview. Try a different name."
   ],
   "'字体',": [
-    "'字型',",
+    "'字體',",
     "'Typeface',"
   ],
   "'外框色',": [
@@ -435,10 +435,6 @@
     "所選字型不支援這些文字，請更換字型或姓名。",
     "This font does not support these characters. Choose another font or name."
   ],
-  "中文字型": [
-    "中文字型",
-    "Chinese fonts"
-  ],
   "昭源环方": [
     "昭源環方",
     "Chiron GoRound TC"
@@ -454,14 +450,6 @@
   "源云明体": [
     "源雲明體",
     "GenWan Mincho TW"
-  ],
-  "旧版字型": [
-    "舊版字型",
-    "Legacy fonts"
-  ],
-  "英文字型": [
-    "英文字型",
-    "English fonts"
   ],
   "霞鹜文楷": [
     "霞鶩文楷",
@@ -2944,11 +2932,11 @@
     "Generating…"
   ],
   "这个字体打不出这些字，换个字体试试。": [
-    "這個字型打不出這些字，換個字型試試。",
+    "這個字體打不出這些字，換個字體試試。",
     "This font can't show these characters. Try another font."
   ],
   "底板做不出来，缩短名字或换个字体。": [
-    "底板做不出來，縮短名字或換個字型。",
+    "底板做不出來，縮短名字或換個字體。",
     "The base won't fit. Shorten the name or try another font."
   ],
   "最多 8 字，空格不算。": [
@@ -3386,5 +3374,21 @@
   "商品瑕疵、破损或收到不同品项，请提供订单编号、问题描述及照片，寄至客服信箱。我们会核对订单并与你确认后续处理。平台订单可同时使用该平台的退货或退款申请功能。": [
     "商品瑕疵、破損或收到不同品項，請提供訂單編號、問題描述及照片，寄至客服信箱。我們會核對訂單並與你確認後續處理。平台訂單可同時使用該平台的退貨或退款申請功能。",
     "For defects, damage or an incorrect item, email your order number, a description and photos to customer service. We will check the order and discuss the next steps. For marketplace orders, you may also use that platform’s return or refund process."
+  ],
+  "中文字体": [
+    "中文字體",
+    "Chinese fonts"
+  ],
+  "英文字体": [
+    "英文字體",
+    "English fonts"
+  ],
+  "旧版字体": [
+    "舊版字體",
+    "Legacy fonts"
+  ],
+  "名字与字体": [
+    "名字與字體",
+    "Name & typeface"
   ]
 }

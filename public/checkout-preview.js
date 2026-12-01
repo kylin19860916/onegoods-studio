@@ -136,7 +136,7 @@ function showOrder(draft, ecpay, returnedStoreToken) {
       '#393142': '炭灰', '#b8d6bd': '薄荷綠', '#efb39e': '蜜桃粉' };
     const { text, colors: selected } = draft.design;
     details(el('checkout-design'), [
-      ['姓名或文字', text], ['字型', draft.fontName],
+      ['姓名或文字', text], ['字體', draft.fontName],
       ['外框', colors[selected.border] || selected.border, selected.border],
       ['內底', colors[selected.fill] || selected.fill, selected.fill],
       ['文字', colors[selected.ink] || selected.ink, selected.ink],

@@ -153,7 +153,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const a=module('A',t('材料','材料','Material'),'MATERIAL',matte);
   const sample=document.createElement('img');sample.src='/assets/mixdesk/matte.webp';sample.alt='';
   const sampleCopy=document.createElement('span');
-  sampleCopy.textContent=t('客製三款目前都用這種材料。新材料上線後會在這裡顯示。','客制三款目前都用这种材料。新材料上线后会在这里显示。','All three styles currently use this material. New materials will appear here.');
+  sampleCopy.textContent=t('客製三款目前都用這種材料。新材料上線就在這裡多一格。','客制三款目前都用这种材料。新材料上线就在这里多一格。','All three styles currently use this material. New materials will get a slot here.');
   const materialTile=document.createElement('div');materialTile.className='mat mix-custom-matte';
   const materialName=document.createElement('strong');materialName.textContent=matte;
   materialTile.append(sample,materialName);a.body.append(materialTile,sampleCopy);

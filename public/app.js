@@ -304,7 +304,7 @@ function renderStoreCheckout(){
    const dimensions=document.createElement('dd');
    const details=document.createElement('dl');
    const rows=[
-     ['款式',product.name],['名字',custom.design.text],['字型',custom.fontName||custom.design.font],
+     ['款式',product.name],['名字',custom.design.text],['字體',custom.fontName||custom.design.font],
      ['外框色',border||colors?.border],['內底色',fill||colors?.fill],['字色',ink||colors?.ink],
      ['尺寸',dimensions],['單價',money(price)],
    ];

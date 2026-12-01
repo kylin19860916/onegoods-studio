@@ -141,6 +141,9 @@ for lang, folder, _ in locales:
         text = page.read_text()
         if lang == 'zh-Hant':
             text = traditional.convert(text)
+            if page.name in {'custom.html', 'nameplate.html'}:
+                # OpenCC prefers 字型; the approved customizer terminology is 字體.
+                text = text.replace('字型', '字體')
         locale_index = {'zh-Hant': 0, 'zh-Hans': 1, 'en': 2}[lang]
         text = label_tokens.sub(lambda match: mix_labels[match[1]][locale_index], text)
         text = text.replace('__MIX_FONT_LABEL__', ('字體', '字体', 'Typeface')[locale_index])
