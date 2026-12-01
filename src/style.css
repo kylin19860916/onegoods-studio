@@ -946,7 +946,7 @@ body[data-page="home"] { --home-hero-bg: #F0EEE9; }
   .r2-service { grid-template-columns: 1fr; }
   .r2-service > div { border-inline-end: 0; border-bottom: 1px solid var(--line); }
   .r2-block { padding-block: var(--sp-7); }
-  .r2-buy-info { gap: var(--sp-6); }
+  .r2-buy-info { grid-template-columns: minmax(0, 1fr); gap: var(--sp-6); }
 }
 
 /* Goods catalog */
