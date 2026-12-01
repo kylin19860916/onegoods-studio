@@ -1,4 +1,4 @@
-import { defaultCustomFont } from './custom-options.js';
+import { defaultCustomFont, defaultCustomPreset } from './custom-options.js';
 import { quoteConnectedClicker } from './clicker-test-pricing.js';
 import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
 import { setupClickerOrderTest } from './clicker-order-test.js';
@@ -66,9 +66,11 @@ export function setupClicker({ active = true } = {}) {
   } catch {}
   const saved = previewDraft?.kind === 'custom' && !previewDraft.submitted ? previewDraft.design : null;
   const base = setupColour(form.elements.base, '#393142');
-  const nameInk = setupColour(form.elements.nameInk, saved?.colors?.ink ?? '#fffcf5');
-  const nameFill = setupColour(form.elements.nameFill, saved?.colors?.fill ?? '#efb39e');
-  const nameBorder = setupColour(form.elements.nameBorder, saved?.colors?.border ?? '#f2c879');
+  const [defaultBorder, defaultInk, defaultFill] = document.getElementById('r2-type-tabs')
+    ? defaultCustomPreset('press').colors : ['#f2c879', '#fffcf5', '#efb39e'];
+  const nameInk = setupColour(form.elements.nameInk, saved?.colors?.ink ?? defaultInk);
+  const nameFill = setupColour(form.elements.nameFill, saved?.colors?.fill ?? defaultFill);
+  const nameBorder = setupColour(form.elements.nameBorder, saved?.colors?.border ?? defaultBorder);
   const { clickerStyle, clickerName } = form.elements;
   if (params.get('custom-order') === '1') clickerStyle.value = 'name';
   const mechanicalSettings = document.querySelector('#clicker-mechanical-settings');

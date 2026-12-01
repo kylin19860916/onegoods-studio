@@ -164,7 +164,7 @@
     "One character per key, up to 6 keys."
   ],
   "这组文字无法生成完整底板，请缩短姓名或更换字体。": [
-    "這組文字無法生成完整底板，請縮短姓名或更換字型。",
+    "這組文字無法生成完整底板，請縮短姓名或更換字體。",
     "These letters cannot form a connected base. Shorten the name or choose a different typeface."
   ],
   "粉圆": [
@@ -212,7 +212,7 @@
     "One three-colour nameplate that presses as a single piece."
   ],
   "点选键帽即可输入，下面可调整该键的字型和颜色。每格限一个字。": [
-    "點選鍵帽即可輸入，下方可調整該鍵的字型和顏色。每格限一個字。",
+    "點選鍵帽即可輸入，下方可調整該鍵的字體和顏色。每格限一個字。",
     "Select a keycap to type one character and set its font and colours below."
   ],
   "设置按键": [
@@ -340,7 +340,7 @@
     "One standard size. Overall length varies with the number and shape of the letters."
   ],
   "输入名字，选字型、造型和尺寸，搭配喜欢的颜色。": [
-    "輸入名字，選字型、造型和尺寸，搭配喜歡的顏色。",
+    "輸入名字，選字體、造型和尺寸，搭配喜歡的顏色。",
     "Enter a name, pick a font, shape and size, and choose your colours."
   ],
   "为机械键盘款或连字按压款加上名字，在 3D 预览里试按。": [
@@ -364,7 +364,7 @@
     "Name or text"
   ],
   "整组字型": [
-    "整組字型",
+    "整組字體",
     "Name font"
   ],
   "内底颜色": [
@@ -384,7 +384,7 @@
     "Drag to rotate · Pinch to zoom · Tap nameplate"
   ],
   "<label>字型</label>": [
-    "<label>字型</label>",
+    "<label>字體</label>",
     "<label>Font</label>"
   ],
   "placeholder=\"字\"": [
@@ -432,7 +432,7 @@
     "This browser cannot show the 3D preview. Please use a WebGL-capable browser."
   ],
   "所选字体不支持这些文字，请更换字体或姓名。": [
-    "所選字型不支援這些文字，請更換字型或姓名。",
+    "所選字體不支援這些文字，請更換字體或姓名。",
     "This font does not support these characters. Choose another font or name."
   ],
   "昭源环方": [
@@ -572,7 +572,7 @@
     "Style and size"
   ],
   "姓名与字体": [
-    "姓名與字型",
+    "姓名與字體",
     "Name and font"
   ],
   ">爱心</span>": [
@@ -588,7 +588,7 @@
     ">Flower</span>"
   ],
   "输入名字，选好字体、底板和尺寸，再为你的钥匙圈配色。": [
-    "輸入名字，選好字型、底板和尺寸，再為你的鑰匙圈配色。",
+    "輸入名字，選好字體、底板和尺寸，再為你的鑰匙圈配色。",
     "Enter a name, pick a font, base and size, then colour your keyring."
   ],
   "尺寸规格": [
@@ -616,7 +616,7 @@
     "Model dimensions"
   ],
   "输入名字，选好字体和底板，再为你的钥匙圈配色。": [
-    "輸入名字，選好字型和底板，再為你的鑰匙圈配色。",
+    "輸入名字，選好字體和底板，再為你的鑰匙圈配色。",
     "Enter a name, pick a font and base, then colour your keyring."
   ],
   "名字与造型": [
@@ -1820,7 +1820,7 @@
     "that’s mine!"
   ],
   "把你的名字变成一件 3D 列印小物。挂在包上、拿在手上，颜色和字型都由你决定。": [
-    "把你的名字變成一件 3D 列印小物。掛在包上、拿在手上，顏色和字型都由你決定。",
+    "把你的名字變成一件 3D 列印小物。掛在包上、拿在手上，顏色和字體都由你決定。",
     "Turn your name into a 3D-printed keepsake to hang on your bag or keep in your hand. Pick your own colours and type."
   ],
   "选一个款式": [
@@ -1840,7 +1840,7 @@
     "Lavender Mia name tag with raised white lettering"
   ],
   "让包包一眼就认得你。选字型、造型和尺寸，再配上你的颜色。": [
-    "讓包包一眼就認得你。選字型、造型和尺寸，再配上你的顏色。",
+    "讓包包一眼就認得你。選字體、造型和尺寸，再配上你的顏色。",
     "Make your bag unmistakably yours. Pick the type, shape and size, then add your colours."
   ],
   "飞字连字按压款的三色立体样品": [
@@ -1876,7 +1876,7 @@
     "Add your name"
   ],
   "输入文字，再试试不同的字型和配色。": [
-    "輸入文字，再試試不同的字型和配色。",
+    "輸入文字，再試試不同的字體和配色。",
     "Enter your text, then try different fonts and colours."
   ],
   "转一圈看看": [
@@ -2556,7 +2556,7 @@
     "Choose a style"
   ],
   "选字型与配色": [
-    "選字型與配色",
+    "選字體與配色",
     "Choose typeface and colors"
   ],
   "确认 3D 预览": [
@@ -2628,7 +2628,7 @@
     "Custom orders"
   ],
   "客制商品依你送出的设计制作，名字会照你输入的内容制作，送出前请确认拼写、字体与颜色。": [
-    "客製商品依你送出的設計製作，名字會照你輸入的內容製作，送出前請確認拼寫、字型與顏色。",
+    "客製商品依你送出的設計製作，名字會照你輸入的內容製作，送出前請確認拼寫、字體與顏色。",
     "Custom products are made to the submitted design. We use the name as entered. Confirm the spelling, typeface and colors before submitting."
   ],
   "客制商品如涉及解除权例外，须于下单前另行告知，依个别订单与适用法规处理。": [
@@ -2956,7 +2956,7 @@
     "Couldn't create the preview. Try again."
   ],
   ">名字与字体<": [
-    ">名字與字型<",
+    ">名字與字體<",
     ">Name &amp; font<"
   ],
   "长度随字数和字形变化。": [
@@ -2964,7 +2964,7 @@
     "Length varies with the name and letter shapes."
   ],
   ">字体<": [
-    ">字型<",
+    ">字體<",
     ">Font<"
   ],
   ">配色<": [
@@ -3104,7 +3104,7 @@
     ">Address search<"
   ],
   "客制商品照你送出的设计制作，送出前看清拼写、字体和颜色。": [
-    "客製商品照你送出的設計製作，送出前看清拼寫、字型和顏色。",
+    "客製商品照你送出的設計製作，送出前看清拼寫、字體和顏色。",
     "Custom items are made exactly as submitted. Check spelling, font and colors first."
   ],
   "用途与商用范围以各设计的授权为准；购买前看清格式、配件和打印设备。": [
@@ -3390,5 +3390,41 @@
   "名字与字体": [
     "名字與字體",
     "Name & typeface"
+  ],
+  "选个玩法，看看怎么玩。": [
+    "選個玩法，看看怎麼玩。",
+    "Pick a play style and see how it works."
+  ],
+  "挑你喜欢的材料、配色和玩法。": [
+    "挑你喜歡的材料、配色和玩法。",
+    "Choose your material, color, and play style."
+  ],
+  "付款结果": [
+    "付款結果",
+    "Payment result"
+  ],
+  "正在查询付款状态…": [
+    "正在查詢付款狀態…",
+    "Checking payment status…"
+  ],
+  "找不到这笔订单。": [
+    "找不到這筆訂單。",
+    "This order could not be found."
+  ],
+  "暂时无法查询，请稍后再试。": [
+    "暫時無法查詢，請稍後再試。",
+    "Status unavailable. Please try again shortly."
+  ],
+  "付款成功": [
+    "付款成功",
+    "Payment successful"
+  ],
+  "尚未收到付款确认。若已付款，请稍后重新查询。": [
+    "尚未收到付款確認。若已付款，請稍後重新查詢。",
+    "Payment is awaiting confirmation. If you already paid, check again shortly."
+  ],
+  "重新查询": [
+    "重新查詢",
+    "Check again"
   ]
 }

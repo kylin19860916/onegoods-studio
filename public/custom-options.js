@@ -59,6 +59,11 @@ export const customOptions = {
 };
 customOptions.keyboard = customOptions.press;
 
+export function defaultCustomPreset(type) {
+  const presets = customOptions[type].presets;
+  return type === 'press' ? presets.find(preset => preset.id === 'peachSoda') : presets[0];
+}
+
 const stock = Object.values(colors).slice(0,6);
 export function paletteFields(type) {
   return Array.from({length:['press','keyboard'].includes(type)?3:2},()=>stock);

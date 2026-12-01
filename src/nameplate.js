@@ -314,17 +314,35 @@ if (customTabs) {
     updateSharedName();
   });
   const comparison = document.querySelector('#r2-custom-comparison');
+  const comparisonLabels = [
+    ['形式','B 配色','價格'], ['形式','B 配色','价格'], ['Format','B Colors','Price'],
+  ][localeIndex];
+  const comparisonColors = {
+    nameplate: ['輪廓色／字色','轮廓色／字色','Outline / lettering'],
+    keyboard: ['鍵帽色／字色／底座色','键帽色／字色／底座色','Keycap / lettering / base'],
+    press: ['外框色／字色／內底色','外框色／字色／内底色','Outline / lettering / inset'],
+  };
+  const comparisonCodes = {nameplate:'NAME TAG',keyboard:'KEYBOARD',press:'NAME CLICKER'};
   customTypes.forEach(type => {
-    const card=document.createElement('article'), image=document.createElement('img'), info=document.createElement('div');
-    const button=document.createElement('button'), play=document.createElement('p'), options=document.createElement('p'), price=document.createElement('p');
+    const card=document.createElement('article');
+    const status=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
     card.className='mod mix-comparison-card';
-    image.src='/assets/'+(type.image||'mixdesk/keyboard.webp');image.alt='';image.loading='lazy';
-    info.className='mb';
-    button.type='button';button.className='btn s sm';button.textContent=type.text[localeIndex];
+    card.innerHTML='<div class="mh"><span class="key">C</span><h3><button type="button"></button></h3><span class="code"></span><span class="rd"></span></div><img alt="" loading="lazy"><dl class="mb"></dl>';
+    card.querySelector('img').src='/assets/'+(type.image||'mixdesk/keyboard.webp');
+    const button=card.querySelector('button');
+    button.textContent=type.text[localeIndex];
     button.addEventListener('click',()=>{choose(type,{focus:true});customTabs.scrollIntoView({block:'nearest'});});
-    play.textContent=type.play[localeIndex];options.textContent=type.description[localeIndex];
-    price.className='mono';price.textContent=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
-    info.append(button,play,options,price);card.append(image,info);comparison.append(card);
+    card.querySelector('.code').textContent=comparisonCodes[type.id];
+    card.querySelector('.rd').textContent=status;
+    const details=card.querySelector('dl');
+    [type.play[localeIndex],comparisonColors[type.id][localeIndex],status].forEach((value,index)=>{
+      const row=document.createElement('div'),label=document.createElement('dt'),item=document.createElement('dd');
+      label.textContent=comparisonLabels[index];
+      item.textContent=value;
+      row.append(label,item);
+      details.append(row);
+    });
+    comparison.append(card);
   });
   for(const [target,controls] of [[form,keyControls],[pressForm,pressControls]]){
     target.addEventListener('input',()=>controls.sync());

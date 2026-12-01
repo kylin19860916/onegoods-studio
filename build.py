@@ -11,6 +11,7 @@ font_dirs = ('noto-sans-tc', 'noto-sans-sc', 'space-grotesk', 'jetbrains-mono')
 site_font_css = ''.join((dist / 'assets' / 'fonts' / name / 'fonts.css').read_text() for name in font_dirs)
 mix_labels = json.loads((src / 'mixdesk-data.json').read_text())['labels']
 label_tokens = re.compile(r'__MIX_LANG_(material|color|play|customText)__')
+mix_header = (src / 'mix-header.inc').read_text().strip()
 mix_footer = (src / 'mix-footer.inc').read_text().strip()
 
 build_id = hashlib.sha256(b''.join(p.read_bytes() for p in sorted(src.glob('*')) if p.is_file()) + (root / 'server' / 'keyring-geometry.mjs').read_bytes() + site_font_css.encode()).hexdigest()[:12]
@@ -31,6 +32,8 @@ for lang, folder, column in locales:
         raw = page.read_text().replace('<!-- storefront-service-strip -->', service_markup)
         if page.name == 'custom.html':
             raw = raw.replace('<!-- customization-workspace -->', workspace_markup)
+        if '<!-- mix-header -->' in raw:
+            raw = raw.replace('<!-- mix-header -->', mix_header).replace('</body>', mix_footer + '\n</body>')
         if '<header class="r2-header' in raw:
             raw = re.sub(r'(<a class="brand"[^>]*>)<img[^>]*><img[^>]*>',
                          r'\g<1><img class="mix-wordmark" src="assets/ogs-wordmark-ink.svg" alt="OGS">', raw, count=1)

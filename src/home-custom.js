@@ -1,4 +1,4 @@
-import { customOptions, defaultCustomFont, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
+import { customOptions, defaultCustomFont, defaultCustomPreset, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
 import { quoteConnectedClicker } from './clicker-test-pricing.js';
 
@@ -47,9 +47,9 @@ function refresh() {
     : limit&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
   const pressQuote=id==='press'?quoteConnectedClicker(text):null;
-  amount.hidden=true;
-  card.querySelector('[data-home-lcd-price]').textContent='';
-  amount.textContent=pressQuote?'NT$'+pressQuote.amount:'';
+  amount.hidden=Boolean(text&&id==='press');
+  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:(!text?amount.dataset.estimate:'')):amount.dataset.closed;
+  card.querySelector('[data-home-lcd-price]').textContent=amount.hidden?'':amount.textContent;
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=text||customOptions[id].sample;
   const preset=customOptions[id].presets.find(item=>item.id===activePreset);
@@ -96,7 +96,7 @@ async function render(version, text) {
 }
 function show(next) {
   type=next;
-  const first=customOptions[type.id].presets[0];
+  const first=defaultCustomPreset(type.id);
   colors=first.colors;
   activePreset=first.id;
   original=null;

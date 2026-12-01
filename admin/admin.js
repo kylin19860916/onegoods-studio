@@ -148,7 +148,7 @@ function renderClickerOrder(order) {
     <span role="status"></span></div>` : '';
   return `<article class="panel clicker-order-item"><div class="panel-title"><h2>${esc(design.text)}</h2><span class="badge">${status}</span></div>
     <p><strong>${esc(id)}</strong> · 連字按壓款 · ${esc(orderDate.format(new Date(order.createdAt)))}</p>
-    <p>字型 ${esc(orderFonts[design.font] || design.font)} · ${ecpay ? '綠界測試' : '測試價位 ' + (tier === 'test-a' ? 'A' : 'B')} · NT$${amount}</p>
+    <p>字體 ${esc(orderFonts[design.font] || design.font)} · ${ecpay ? '綠界測試' : '測試價位 ' + (tier === 'test-a' ? 'A' : 'B')} · NT$${amount}</p>
     <div class="order-swatches">${orderSwatch('外框', design.colors.border)}${orderSwatch('內底', design.colors.fill)}${orderSwatch('凸字', design.colors.ink)}</div>
     ${matchedReference ? `<p>${ecpay ? '綠界測試交易編號' : '模擬賣貨便單號'} <strong>${esc(matchedReference)}</strong> · ${esc(orderDate.format(new Date(matchedAt)))}</p>` : ''}
     ${destination ? `<fieldset><legend>配送資料（測試）</legend><p>${esc(delivery.contact)} · ${esc(delivery.phone)}</p>
@@ -204,7 +204,7 @@ function renderPhysicalOrder(order) {
     <div class="order-swatches">${orderSwatch('底座', design.base)}</div>
     <ol>${design.keys.map(key => `<li>${esc(key.text || '空白鍵')} · ${esc(orderFonts[key.font] || key.font)}
       <div class="order-swatches">${orderSwatch('鍵帽', key.cap)}${orderSwatch('字色', key.ink)}</div></li>`).join('')}</ol>` : `
-    <p>字型 ${esc(orderFonts[design.font] || design.font)}</p>
+    <p>字體 ${esc(orderFonts[design.font] || design.font)}</p>
     <div class="order-swatches">${style === 'nameplate'
       ? orderSwatch('輪廓', design.colors?.border) + orderSwatch('字面', design.colors?.ink)
       : orderSwatch('外框', design.colors?.border) + orderSwatch('內底', design.colors?.fill) + orderSwatch('凸字', design.colors?.ink)}</div>`);
