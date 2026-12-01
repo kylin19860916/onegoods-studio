@@ -1,6 +1,5 @@
 import { defaultCustomFont, defaultCustomPreset } from './custom-options.js';
-import { quoteConnectedClicker } from './clicker-test-pricing.js';
-import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
+import { exceedsClickerTextLimit, keyboardKeyLimit, keyboardLetters, quoteConnectedClicker, quoteKeyboardClicker } from './clicker-test-pricing.js';
 import { setupClickerOrderTest } from './clicker-order-test.js';
 import { expandChoices } from './keyring-choices.js';
 import { setupFontPicker } from './keyring-font-picker.js';
@@ -65,22 +64,22 @@ export function setupClicker({ active = true } = {}) {
     if (params.get('custom-order') === '1') previewDraft = JSON.parse(sessionStorage.getItem('ogs-connected-checkout') || 'null');
   } catch {}
   const saved = previewDraft?.kind === 'custom' && !previewDraft.submitted ? previewDraft.design : null;
-  const base = setupColour(form.elements.base, '#393142');
+  const base = setupColour(form.elements.base, saved?.base ?? '#393142');
   const [defaultBorder, defaultInk, defaultFill] = document.getElementById('r2-type-tabs')
     ? defaultCustomPreset('press').colors : ['#f2c879', '#fffcf5', '#efb39e'];
   const nameInk = setupColour(form.elements.nameInk, saved?.colors?.ink ?? defaultInk);
   const nameFill = setupColour(form.elements.nameFill, saved?.colors?.fill ?? defaultFill);
   const nameBorder = setupColour(form.elements.nameBorder, saved?.colors?.border ?? defaultBorder);
   const { clickerStyle, clickerName } = form.elements;
-  if (params.get('custom-order') === '1') clickerStyle.value = 'name';
+  if (params.get('custom-order') === '1') clickerStyle.value = saved?.style === 'keyboard' ? 'mechanical' : 'name';
   const mechanicalSettings = document.querySelector('#clicker-mechanical-settings');
   const nameSettings = document.querySelector('#clicker-name-settings');
   const hint = document.querySelector('#clicker-hint');
   const textLimit = document.querySelector('#clicker-name-limit-error');
   const keyLimit = document.querySelector('#clicker-key-limit');
   const nameLimit = document.querySelector('#clicker-name-limit');
-  const keyCap = setupColour(form.elements.keyCap, '#a087c1');
-  const keyInk = setupColour(form.elements.keyInk, '#fffcf5');
+  const keyCap = setupColour(form.elements.keyCap, saved?.keys?.[0]?.cap ?? '#a087c1');
+  const keyInk = setupColour(form.elements.keyInk, saved?.keys?.[0]?.ink ?? '#fffcf5');
   function setupFont(mode) {
     const select = document.querySelector('#plate-style').cloneNode(true);
     select.id = 'clicker-' + mode + '-font';
@@ -93,18 +92,11 @@ export function setupClicker({ active = true } = {}) {
   if (saved?.text) clickerName.value = saved.text;
   if (saved?.font && Array.from(nameFont.options).some(option => option.value === saved.font)) nameFont.value = saved.font;
   if (!saved?.font) nameFont.value = defaultCustomFont('press',document.documentElement.lang);
-  keyFont.value = defaultCustomFont('keyboard',document.documentElement.lang);
+  keyFont.value = saved?.keys?.[0]?.font ?? defaultCustomFont('keyboard',document.documentElement.lang);
   setupFontPicker(nameFont);
   setupFontPicker(keyFont);
   const previewDimensions = document.querySelector('#clicker-dimensions');
-  const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
-  const mechanicalLimit = 6;
   let version = 0;
-
-  function mechanicalLetters() {
-    const text = clickerName.value.normalize('NFC').replace(/\s/gu, '');
-    return Array.from(segmenter.segment(text), item => item.segment);
-  }
 
   function mechanicalKeys(letters) {
     return letters.map(text => ({ text, font: keyFont.value, cap: keyCap.value, ink: keyInk.value }));
@@ -129,8 +121,8 @@ export function setupClicker({ active = true } = {}) {
     keyLimit.hidden = wholeName;
     nameLimit.hidden = !wholeName;
     for (const colour of [base, keyCap, keyInk, nameInk, nameFill, nameBorder]) colour.sync();
-    const letters = mechanicalLetters();
-    const tooLong = wholeName ? exceedsClickerTextLimit(clickerName.value) : letters.length > mechanicalLimit;
+    const letters = keyboardLetters(clickerName.value);
+    const tooLong = wholeName ? exceedsClickerTextLimit(clickerName.value) : letters.length > keyboardKeyLimit;
     textLimit.hidden = !tooLong;
     clickerName.setCustomValidity(tooLong ? textLimit.textContent : '');
     const visibleName = form.querySelector('#r2-shared-name') || clickerName;
@@ -180,8 +172,8 @@ export function setupClicker({ active = true } = {}) {
         colors: { border: nameBorder.value, fill: nameFill.value, ink: nameInk.value },
       };
     }
-    const letters = mechanicalLetters();
-    if (!letters.length || letters.length > mechanicalLimit) return null;
+    const letters = keyboardLetters(clickerName.value);
+    if (!letters.length || letters.length > keyboardKeyLimit) return null;
     return { style: 'mechanical', base: base.value, keys: mechanicalKeys(letters) };
   }
   setupClickerOrderTest(form, readOrderDesign);
@@ -192,12 +184,12 @@ export function setupClicker({ active = true } = {}) {
   const orderError = document.querySelector('#connected-order-error');
   let orderEnabled = false;
   function showOrderPrice() {
-    const quote = quoteConnectedClicker(clickerName.value);
     const connected = clickerStyle.value === 'name';
-    const canOrder = orderEnabled && connected;
+    const quote = (connected ? quoteConnectedClicker : quoteKeyboardClicker)(clickerName.value);
+    const canOrder = orderEnabled;
     startingPrice.textContent = startingPrice.dataset.joined;
-    startingPrice.hidden = !connected || Boolean(quote) || Boolean(clickerName.value.trim());
-    orderPanel.hidden = !connected || !quote || renderedVersion !== version;
+    startingPrice.hidden = Boolean(clickerName.value.trim());
+    orderPanel.hidden = !quote || (connected && renderedVersion !== version);
     orderPrice.textContent = quote ? 'NT$' + quote.amount : '';
     orderStart.textContent = canOrder ? orderStart.dataset.open : orderStart.dataset.closed;
     orderStart.disabled = !canOrder || !quote || renderedVersion !== version;
@@ -210,18 +202,20 @@ export function setupClicker({ active = true } = {}) {
   }).catch(() => {});
   orderStart.addEventListener('click', () => {
     if (orderStart.disabled) return;
+    const connected = clickerStyle.value === 'name';
     const design = readOrderDesign();
-    const quote = quoteConnectedClicker(design?.text);
+    const quote = (connected ? quoteConnectedClicker : quoteKeyboardClicker)(clickerName.value);
+    if (!design || !quote) return;
     try {
       const thumbnail = viewer?.thumbnail();
       if(!thumbnail) throw new Error();
       sessionStorage.setItem('ogs-connected-checkout', JSON.stringify({
-        kind: 'custom', design: { ...design, style: 'press', text: quote.text }, price: quote.amount,
+        kind: 'custom', design: { ...design, style: connected ? 'press' : 'keyboard', text: quote.text }, price: quote.amount,
         sizeMm: renderedSize, thumbnail,
-        fontName: nameFont.selectedOptions[0].textContent.trim(),
-        paletteNames: [nameBorder, nameFill, nameInk].map(color => color.label()),
+        fontName: (connected ? nameFont : keyFont).selectedOptions[0].textContent.trim(),
+        paletteNames: (connected ? [nameBorder, nameFill, nameInk] : [keyCap, base, keyInk]).map(color => color.label()),
       }));
-      location.assign('checkout.html?custom=connected-name-clicker');
+      location.assign('checkout.html?custom=' + (connected ? 'connected-name-clicker' : 'keyboard-clicker'));
     } catch {
       orderError.textContent = orderError.dataset.previewError;
       orderError.hidden = false;

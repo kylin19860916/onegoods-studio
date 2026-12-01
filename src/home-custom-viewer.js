@@ -1,6 +1,7 @@
 import { createKeyringViewer } from './keyring-viewer.js';
 import { createClickerViewer } from './clicker-viewer.js';
 import { nameCharacters } from './custom-options.js';
+import { keyboardLetters } from './clicker-test-pricing.js';
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
 
 export function createHomeViewer(type, canvas, host) {
@@ -19,8 +20,8 @@ export function createHomeViewer(type, canvas, host) {
       const [base,text,fill]=colors;
       if(press){
         const connected=type==='press';
-        const letters=connected?[name]:Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(name.replace(/\s/gu,'')), ({segment})=>segment);
-        if(nameCharacters(name).some(char=>!font.charToGlyphIndex(char))) throw new Error('Unsupported character');
+        const letters=connected?[name]:keyboardLetters(name);
+        if((connected ? nameCharacters(name) : letters.flatMap(letter=>[...letter])).some(char=>!font.charToGlyphIndex(char))) throw new Error('Unsupported character');
         const keys=letters.map(value=>({text:value,font,cap:base,ink:text}));
         return viewer.update({keys, style:connected?'name':'mechanical', base:connected?base:fill, cap:fill, ink:text});
       }

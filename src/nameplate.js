@@ -2,7 +2,7 @@ import { articulatedNameCharacters, articulatedNameLimit } from '../server/keyri
 import { loadPreviewFont, makeKeyringPreview } from './custom-preview-model.js';
 import { articulatedPriceFor, containsCjk, customFonts, defaultCustomFont, presetFromQuery } from './custom-options.js';
 import { setupWorkbenchOptions } from './custom-workbench.js';
-import { exceedsClickerTextLimit } from './clicker-test-pricing.js';
+import { exceedsClickerTextLimit, keyboardKeyLimit, keyboardLetters } from './clicker-test-pricing.js';
 import { createKeyringViewer } from './keyring-viewer.js';
 import { setupClicker } from './keyring-clicker.js';
 import { expandChoices } from './keyring-choices.js';
@@ -212,10 +212,10 @@ if (customTabs) {
   showNameState = invalid => {
     if(!activeType)return;
     const text=shared.value.trim();
-    const count=articulatedNameCharacters(text).length;
+    const count=activeType==='keyboard'?keyboardLetters(text).length:articulatedNameCharacters(text).length;
     const mode=pressForm.elements.clickerStyle.value;
     const latin=/^[\p{Script=Latin}\p{N} .’'-]*$/u.test(text);
-    const max=activeType==='press'?(latin?8:5):activeType==='keyboard'?6:0;
+    const max=activeType==='press'?(latin?8:5):activeType==='keyboard'?keyboardKeyLimit:0;
     if(activeType!=='nameplate')invalid=mode==='name'?exceedsClickerTextLimit(text):count>max;
     counter.textContent=max?count+' / '+max:'';
     counter.dataset.state=invalid?'invalid':count===max&&max?'max':'';
@@ -239,7 +239,7 @@ if (customTabs) {
     button.setAttribute('aria-label', type.text[localeIndex]);
     const title=document.createElement('span'),state=document.createElement('small');
     title.textContent=type.text[localeIndex];
-    state.textContent=type.previewLabel?.[localeIndex] || type.priceLabel?.[localeIndex] || ['即將開放','即将开放','Coming soon'][localeIndex];
+    state.textContent=type.priceLabel?.[localeIndex] || ['即將開放','即将开放','Coming soon'][localeIndex];
     button.append(title,state);
     customTabs.append(button);
     button.addEventListener('click',() => choose(type));
@@ -331,7 +331,7 @@ if (customTabs) {
   const comparisonCodes = {nameplate:'NAME TAG',keyboard:'KEYBOARD',press:'NAME CLICKER'};
   customTypes.forEach(type => {
     const card=document.createElement('article');
-    const status=type.previewLabel?.[localeIndex]||type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
+    const status=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
     card.className='mod mix-comparison-card';
     card.innerHTML='<div class="mh"><span class="key">C</span><h3><button type="button"></button></h3><span class="code"></span><span class="rd"></span></div><img alt="" loading="lazy"><dl class="mb"></dl>';
     card.querySelector('img').src='/assets/'+(type.image||'mixdesk/keyboard.webp');
@@ -342,7 +342,6 @@ if (customTabs) {
     card.querySelector('.rd').textContent=status;
     const details=card.querySelector('dl');
     [type.play[localeIndex],comparisonColors[type.id][localeIndex],status].forEach((value,index)=>{
-      if(index===2&&type.previewLabel)return;
       const row=document.createElement('div'),label=document.createElement('dt'),item=document.createElement('dd');
       label.textContent=comparisonLabels[index];
       item.textContent=value;

@@ -1,6 +1,6 @@
 import { customOptions, defaultCustomFont, defaultCustomPreset, markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
-import { quoteConnectedClicker } from './clicker-test-pricing.js';
+import { keyboardKeyLimit, keyboardLetters, quoteConnectedClicker, quoteKeyboardClicker } from './clicker-test-pricing.js';
 
 const card=document.querySelector('[data-home-custom]');
 const locale=document.documentElement.lang==='en'?2:document.documentElement.lang==='zh-Hans'?1:0;
@@ -23,10 +23,10 @@ const format=(value,count)=>value.replace('{n}',count);
 const previewName=(text)=>text||(type.id==='press'?'好物':customOptions[type.id].sample);
 function validation() {
   const text=field.value.trim();
-  const n=nameCharacters(text).length;
+  const n=type.id==='keyboard'?keyboardLetters(text).length:nameCharacters(text).length;
   const latin=/^[\p{Script=Latin}\p{N}\s.'’\-]*$/u.test(text);
   const units=[...text.normalize('NFC').replace(/\s/gu,'')].reduce((sum,c)=>sum+(/[\p{Script=Latin}\p{N}.’'-]/u.test(c)?5:8),0);
-  const limit=type.id==='press'?(latin?8:5):type.id==='keyboard'?6:0;
+  const limit=type.id==='press'?(latin?8:5):type.id==='keyboard'?keyboardKeyLimit:0;
   const over=type.id==='press'?units>40:!!limit&&n>limit;
   return {text,n,limit,over};
 }
@@ -47,10 +47,9 @@ function refresh() {
   hint.textContent=over ? hint.dataset[type.id]
     : type.id==='keyboard'&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
-  const pressQuote=id==='press'?quoteConnectedClicker(text):null;
-  amount.closest('.lcd').hidden=id==='keyboard';
-  amount.hidden=id==='keyboard'||Boolean(text&&id==='press');
-  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:(!text?amount.dataset.estimate:'')):id==='keyboard'?'':amount.dataset.closed;
+  const quote = id==='press' ? quoteConnectedClicker(text) : id==='keyboard' ? quoteKeyboardClicker(text) : null;
+  amount.hidden=Boolean(text&&id==='press') || (id==='keyboard'&&Boolean(text)&&!quote);
+  amount.textContent=id==='nameplate' ? amount.dataset.closed : quote ? 'NT$'+quote.amount : !text ? amount.dataset.estimate : '';
   card.querySelector('[data-home-lcd-price]').textContent=amount.hidden?'':amount.textContent;
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=previewName(text);

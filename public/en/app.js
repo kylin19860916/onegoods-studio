@@ -233,14 +233,19 @@ function renderStoreCheckout(){
  } catch {}
  const id=checkoutUrl.searchParams.get('product') || draft?.product;
  let custom;
- if(checkoutUrl.searchParams.get('custom')==='connected-name-clicker'&&!test&&storePayment.customClickerEnabled){
+ const customProductId=checkoutUrl.searchParams.get('custom');
+ const keyboard=customProductId==='keyboard-clicker';
+ if((keyboard||customProductId==='connected-name-clicker')&&!test&&storePayment.customClickerEnabled){
    try {
      const candidate=JSON.parse(sessionStorage.getItem('ogs-connected-checkout')||'null');
-     if(candidate?.kind==='custom'&&candidate.design&&Number.isSafeInteger(candidate.price)&&candidate.price>0)custom=candidate;
+     if(candidate?.kind==='custom'&&candidate.design&&(keyboard?candidate.design.style==='keyboard'&&candidate.design.keys?.length:candidate.design.style==='press'||candidate.design.style===undefined)&&Number.isSafeInteger(candidate.price)&&candidate.price>0)custom=candidate;
    } catch {}
  }
- const customNames={en:'Name clicker','zh-Hans':'Joined name clicker','zh-Hant':'連字按壓款'};
- const product=custom?{id:'connected-name-clicker',name:customNames[locale]||customNames['zh-Hant'],price:custom.price}:products.find(p=>p.id===id);
+ const customNames=keyboard
+   ? {en:'Keyboard clicker','zh-Hans':'Keyboard clicker','zh-Hant':'鍵盤按壓款'}
+   : {en:'Name clicker','zh-Hans':'Joined name clicker','zh-Hant':'連字按壓款'};
+ const customName=customNames[locale]||customNames['zh-Hant'];
+ const product=custom?{id:customProductId,name:customName,price:custom.price}:products.find(p=>p.id===id);
  if(!custom&&!canOrder(product)){
    checkout.innerHTML='<p role="status">This item is currently unavailable for direct ordering.</p><a class="button cream" href="products.html">Back to shop</a>';
    return;
@@ -294,18 +299,22 @@ function renderStoreCheckout(){
  const shippingFee=()=>delivery.value==='pickup'?storePayment.pickupShipping:(storePayment.shipping??100);
  const money=amount=>'NT$'+amount.toLocaleString('en-TW');
 
- qs('#store-back').href=custom?'custom?type=press&custom-order=1':'product.html?id='+encodeURIComponent(product.id);
+ qs('#store-back').href=custom?'custom?type='+(keyboard?'keyboard':'press')+'&custom-order=1':'product.html?id='+encodeURIComponent(product.id);
  if(custom){
    quantity.readOnly=true;
    const item=qs('#store-custom-design');
    const review=qs('#store-review-design');
-   const [border,fill,ink]=Array.isArray(custom.paletteNames)?custom.paletteNames:[];
-   const colors=custom.design.colors;
+   const [firstColor,secondColor,ink]=Array.isArray(custom.paletteNames)?custom.paletteNames:[];
+   const {colors, keys, base}=custom.design;
+   const keyboardLabels=[['鍵帽色','底座色','鍵數'],['键帽色','底座色','键数'],['Keycap color','Base color','Keys']][customLocaleIndex];
+   const colorRows=keyboard
+     ? [[keyboardLabels[0],firstColor||keys[0].cap],[keyboardLabels[1],secondColor||base],['Letter color',ink||keys[0].ink]]
+     : [['Border color',firstColor||colors?.border],['Inset color',secondColor||colors?.fill],['Letter color',ink||colors?.ink]];
    const dimensions=document.createElement('dd');
    const details=document.createElement('dl');
    const rows=[
-     ['Style',product.name],['Name',custom.design.text],['Typeface',custom.fontName||custom.design.font],
-     ['Border color',border||colors?.border],['Inset color',fill||colors?.fill],['Letter color',ink||colors?.ink],
+     ['Style',product.name],['Name',custom.design.text],['Typeface',custom.fontName||(keyboard?keys[0].font:custom.design.font)],
+     ...(keyboard?[[keyboardLabels[2],keys.length]]:[]),...colorRows,
      ['Size',dimensions],['Unit price',money(price)],
    ];
    for(const [label,value] of rows){

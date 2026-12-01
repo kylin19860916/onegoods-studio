@@ -233,14 +233,19 @@ function renderStoreCheckout(){
  } catch {}
  const id=checkoutUrl.searchParams.get('product') || draft?.product;
  let custom;
- if(checkoutUrl.searchParams.get('custom')==='connected-name-clicker'&&!test&&storePayment.customClickerEnabled){
+ const customProductId=checkoutUrl.searchParams.get('custom');
+ const keyboard=customProductId==='keyboard-clicker';
+ if((keyboard||customProductId==='connected-name-clicker')&&!test&&storePayment.customClickerEnabled){
    try {
      const candidate=JSON.parse(sessionStorage.getItem('ogs-connected-checkout')||'null');
-     if(candidate?.kind==='custom'&&candidate.design&&Number.isSafeInteger(candidate.price)&&candidate.price>0)custom=candidate;
+     if(candidate?.kind==='custom'&&candidate.design&&(keyboard?candidate.design.style==='keyboard'&&candidate.design.keys?.length:candidate.design.style==='press'||candidate.design.style===undefined)&&Number.isSafeInteger(candidate.price)&&candidate.price>0)custom=candidate;
    } catch {}
  }
- const customNames={en:'Name clicker','zh-Hans':'連字按壓款','zh-Hant':'連字按壓款'};
- const product=custom?{id:'connected-name-clicker',name:customNames[locale]||customNames['zh-Hant'],price:custom.price}:products.find(p=>p.id===id);
+ const customNames=keyboard
+   ? {en:'Keyboard clicker','zh-Hans':'鍵盤按壓款','zh-Hant':'鍵盤按壓款'}
+   : {en:'Name clicker','zh-Hans':'連字按壓款','zh-Hant':'連字按壓款'};
+ const customName=customNames[locale]||customNames['zh-Hant'];
+ const product=custom?{id:customProductId,name:customName,price:custom.price}:products.find(p=>p.id===id);
  if(!custom&&!canOrder(product)){
    checkout.innerHTML='<p role="status">這件商品目前無法在官網下單。</p><a class="button cream" href="products.html">返回好物</a>';
    return;
@@ -294,18 +299,22 @@ function renderStoreCheckout(){
  const shippingFee=()=>delivery.value==='pickup'?storePayment.pickupShipping:(storePayment.shipping??100);
  const money=amount=>'NT$'+amount.toLocaleString('en-TW');
 
- qs('#store-back').href=custom?'custom?type=press&custom-order=1':'product.html?id='+encodeURIComponent(product.id);
+ qs('#store-back').href=custom?'custom?type='+(keyboard?'keyboard':'press')+'&custom-order=1':'product.html?id='+encodeURIComponent(product.id);
  if(custom){
    quantity.readOnly=true;
    const item=qs('#store-custom-design');
    const review=qs('#store-review-design');
-   const [border,fill,ink]=Array.isArray(custom.paletteNames)?custom.paletteNames:[];
-   const colors=custom.design.colors;
+   const [firstColor,secondColor,ink]=Array.isArray(custom.paletteNames)?custom.paletteNames:[];
+   const {colors, keys, base}=custom.design;
+   const keyboardLabels=[['鍵帽色','底座色','鍵數'],['键帽色','底座色','键数'],['Keycap color','Base color','Keys']][customLocaleIndex];
+   const colorRows=keyboard
+     ? [[keyboardLabels[0],firstColor||keys[0].cap],[keyboardLabels[1],secondColor||base],['字色',ink||keys[0].ink]]
+     : [['外框色',firstColor||colors?.border],['內底色',secondColor||colors?.fill],['字色',ink||colors?.ink]];
    const dimensions=document.createElement('dd');
    const details=document.createElement('dl');
    const rows=[
-     ['款式',product.name],['名字',custom.design.text],['字體',custom.fontName||custom.design.font],
-     ['外框色',border||colors?.border],['內底色',fill||colors?.fill],['字色',ink||colors?.ink],
+     ['款式',product.name],['名字',custom.design.text],['字體',custom.fontName||(keyboard?keys[0].font:custom.design.font)],
+     ...(keyboard?[[keyboardLabels[2],keys.length]]:[]),...colorRows,
      ['尺寸',dimensions],['單價',money(price)],
    ];
    for(const [label,value] of rows){

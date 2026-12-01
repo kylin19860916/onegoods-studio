@@ -2,10 +2,12 @@ import { validPickupName } from './pickup-names';
 import { validHomeAddress } from './taiwan-address';
 import { timingSafeEqual } from 'node:crypto';
 import { HttpError, json } from './catalog';
-import { quoteConnectedClicker } from '../src/clicker-test-pricing.js';
+import { quoteConnectedClicker, quoteKeyboardClicker } from '../src/clicker-test-pricing.js';
 import { keyringFonts } from '../src/keyring-font-picker.js';
-import { nameClickerContours, parseKeyringFont } from './keyring-geometry.mjs';
+import { mechanicalKeyContours, nameClickerContours, parseKeyringFont } from './keyring-geometry.mjs';
 import { MX_NAME_FACE, mxChainEyelet } from '../src/cherry-mx-spec.js';
+import { MECHANICAL_BASE, mechanicalBaseLeft } from '../src/mechanical-base.js';
+import mechanicalEyelet from '../src/mechanical-eyelet-mesh.json';
 import { maxCustomPreviewLength, readCustomPreview } from './custom-order-preview';
 import { livePickupReady, readLivePickupStore } from './checkout-delivery-preview';
 
@@ -75,7 +77,33 @@ async function priceOrder(db: D1Database, productId: string, quantity: number, s
 }
 
 const clickerColors = new Set(['#a087c1', '#fffcf5', '#f2c879', '#393142', '#b8d6bd', '#efb39e']);
-function priceClicker(input: unknown, shipping: number) {
+type FontKey = keyof typeof keyringFonts;
+type KeyboardKey = { text: string; font: FontKey; cap: string; ink: string };
+const eyeletMinX = mechanicalEyelet.positions.reduce((min, coordinate, index) =>
+  index % 3 === 0 ? Math.min(min, coordinate) : min, 0);
+
+function priceKeyboard(input: unknown, shipping: number) {
+  const design = input as { style?: string; text?: string; base?: string; keys?: KeyboardKey[] } | null;
+  const quote = quoteKeyboardClicker(design?.text);
+  const base = design?.base;
+  const keys = Array.isArray(design?.keys) ? design.keys : [];
+  const first = keys[0];
+  if (design?.style !== 'keyboard' || !quote || typeof base !== 'string' || !clickerColors.has(base) ||
+      !first || !Object.hasOwn(keyringFonts, first.font) || !clickerColors.has(first.cap) || !clickerColors.has(first.ink) ||
+      keys.length !== quote.letters.length || quote.letters.some((letter, index) => {
+        const key = keys[index];
+        return !key || key.text !== letter || key.font !== first.font || key.cap !== first.cap || key.ink !== first.ink;
+      })) {
+    throw new HttpError(400, '請確認鍵盤按壓款的文字、鍵數、字體及配色。');
+  }
+  return {
+    name: '鍵盤按壓款', quantity: 1, subtotal: quote.amount, shipping, amount: quote.amount + shipping,
+    design: { style: 'keyboard' as const, text: quote.text, base, keys: quote.letters.map(text => ({ text, font: first.font, cap: first.cap, ink: first.ink })) },
+  };
+}
+
+function priceClicker(input: unknown, shipping: number, productId: string) {
+  if (productId === 'keyboard-clicker') return priceKeyboard(input, shipping);
   const design = input as { style?: string; text?: string; font?: string; colors?: { border?: string; fill?: string; ink?: string } } | null;
   const quote = quoteConnectedClicker(design?.text);
   const font = design?.font;
@@ -91,11 +119,21 @@ function priceClicker(input: unknown, shipping: number) {
 }
 
 async function verifyClickerDesign(env: Env, url: URL, design: ReturnType<typeof priceClicker>['design']) {
-  const asset = await env.ASSETS?.fetch(new Request(new URL('/assets/fonts/keyring/' + keyringFonts[design.font], url)));
+  const keyboard = 'keys' in design;
+  const fontKey = keyboard ? design.keys[0].font : design.font;
+  const asset = await env.ASSETS?.fetch(new Request(new URL('/assets/fonts/keyring/' + keyringFonts[fontKey], url)));
   if (!asset?.ok) throw new HttpError(503, '目前無法驗證客製字型，請稍後再試。');
   const font = parseKeyringFont(new Uint8Array(await asset.arrayBuffer()));
-  if ([...design.text].some(character => character !== ' ' && !font.charToGlyphIndex(character))) {
+  const printableText = keyboard ? design.keys.map(key => key.text).join('') : design.text.replaceAll(' ', '');
+  if ([...printableText].some(character => !font.charToGlyphIndex(character))) {
     throw new HttpError(400, '目前字型缺少這些文字，請更換字型或調整文字。');
+  }
+  if (keyboard) {
+    if (design.keys.some(key => !mechanicalKeyContours(font, key.text).length)) {
+      throw new HttpError(400, '無法生成完整鍵帽，請調整文字或字體。');
+    }
+    const width = -2 * mechanicalBaseLeft(design.keys.length) - eyeletMinX;
+    return [Number(width.toFixed(1)), 2 * MECHANICAL_BASE.halfDepth];
   }
   try {
     const shell = nameClickerContours(font, design.text).profile(MX_NAME_FACE.shellMargin);
@@ -173,14 +211,14 @@ export async function storePayment(request: Request, env: Env) {
     const quantity = body.quantity;
     const custom = body.kind === 'custom';
     if (!custom && raw.length > 4096) return json({}, 413);
-    if ((custom ? quantity !== 1 || productId !== 'connected-name-clicker' : !/^[a-z0-9][a-z0-9-]{0,79}$/.test(productId)) ||
+    if ((custom ? quantity !== 1 || !['connected-name-clicker', 'keyboard-clicker'].includes(productId) : !/^[a-z0-9][a-z0-9-]{0,79}$/.test(productId)) ||
         !Number.isInteger(quantity) || quantity < 1 || quantity > 99 ||
         ![undefined, 'home', 'pickup'].includes(body.method)) throw new HttpError(400, '請確認商品、數量及配送方式。');
     const isPickup = body.method === 'pickup';
     const store = isPickup && pickupEnabled ? await readLivePickupStore(db, request, body.storeToken) : null;
     if (isPickup && !store) throw new HttpError(400, '請重新選擇 7-ELEVEN 取貨門市。');
     const shipping = store ? pickupShipping : fee;
-    const clicker = custom ? priceClicker(body.design, shipping) : null;
+    const clicker = custom ? priceClicker(body.design, shipping, productId) : null;
     if (action === '/quote') {
       if (clicker) {
         const sizeMm = await verifyClickerDesign(env, url, clicker.design);
@@ -209,10 +247,10 @@ export async function storePayment(request: Request, env: Env) {
       let customSnapshot;
       if (clicker) {
         if (body.spellingConfirmed !== true) throw new HttpError(400, '請先確認客製文字的拼寫。');
-        if (body.design.style === 'press' || body.thumbnail !== undefined) readCustomPreview(body.thumbnail);
+        if (body.design.style === 'press' || productId === 'keyboard-clicker' || body.thumbnail !== undefined) readCustomPreview(body.thumbnail);
         const sizeMm = await verifyClickerDesign(env, url, clicker.design);
         customSnapshot = {
-          design: { ...clicker.design, style: 'press', sizeMm, unitPrice: subtotal },
+          design: { ...clicker.design, style: productId === 'keyboard-clicker' ? 'keyboard' : 'press', sizeMm, unitPrice: subtotal },
           spellingConfirmed: true,
           thumbnail: body.thumbnail,
         };

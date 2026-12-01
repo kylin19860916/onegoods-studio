@@ -33,3 +33,20 @@ export function quoteClickerEcpayStage(input) {
   const quote = quoteConnectedClicker(input);
   return quote && { text: quote.text, tier: { id: 'ecpay-stage', amount: quote.amount } };
 }
+
+export const keyboardKeyLimit = 6;
+const keyboardSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
+export function keyboardLetters(input) {
+  return Array.from(keyboardSegmenter.segment(input.normalize('NFC').replace(/\s/gu, '')), ({ segment }) => segment);
+}
+
+/** @param {unknown} input */
+export function quoteKeyboardClicker(input) {
+  if (typeof input !== 'string' || input.length > 256) return null;
+  const text = input.trim().normalize('NFC');
+  const letters = keyboardLetters(text);
+  if (!letters.length || letters.length > keyboardKeyLimit ||
+      letters.some(letter => !/^[\p{L}\p{N}][\p{M}]*$/u.test(letter))) return null;
+  return { text, letters, amount: connectedPrices[letters.length - 1] };
+}

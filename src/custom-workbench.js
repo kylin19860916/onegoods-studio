@@ -1,4 +1,4 @@
-import { quoteConnectedClicker } from './clicker-test-pricing.js';
+import { keyboardKeyLimit, quoteConnectedClicker, quoteKeyboardClicker } from './clicker-test-pricing.js';
 import { markPreset, matchPreset, nameCharacters, randomPalette, renderPresets } from './custom-options.js';
 
 function icon(path) {
@@ -183,16 +183,15 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   form.insertBefore(b.section,oldPanel);
   form.insertBefore(join('×'),oldPanel);
   form.insertBefore(c.section,oldPanel);
-  const equals=join('＝');
-  form.insertBefore(equals,oldPanel);
+  form.insertBefore(join('＝'),oldPanel);
   form.insertBefore(price.section,oldPanel);
   function sync() {
     const type=getType();
     const connected=type==='press';
-    const previewOnly=type==='keyboard';
-    price.section.hidden=equals.hidden=previewOnly;
+    const keyboard=type==='keyboard';
+    const priced=connected||keyboard;
     const value=form.querySelector('#r2-shared-name')?.value.trim()||'';
-    const quote=connected?quoteConnectedClicker(value):null;
+    const quote=connected?quoteConnectedClicker(value):keyboard?quoteKeyboardClicker(value):null;
     const select=keyring?form.elements.style:form.elements[connected?'clickerNameFont':'clickerKeyFont'];
     const font=select?.selectedOptions[0]?.textContent.trim()||'';
     const caption=palette.querySelector('.r2-preset-label');
@@ -203,24 +202,29 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
     caption.textContent+=t(' ・只能選預設配色',' ・只能选预设配色',' · Presets only');
     const color=preset?.name?.[locale]||'';
     const validAmount=livePrice&&!priceBox.hidden?livePrice.textContent:'';
-    const amount=connected?(validAmount||(!startingPrice.hidden?startingPrice.textContent:'')):previewOnly?'':closed;
-    const pieces=quote?nameCharacters(quote.text).length:0;
+    const amount=priced?(validAmount||(!startingPrice.hidden?startingPrice.textContent:'')):closed;
+    const pieces=quote?(keyboard?quote.letters.length:nameCharacters(quote.text).length):0;
     for(const [node,label] of [[previewReadout,value],[b.readout,color],[c.readout,[value,font].filter(Boolean).join(' · ')],[price.readout,amount]]){
       node.textContent=label;node.hidden=!label;
     }
-    price.readout.classList.toggle('idle',!connected);
-    const previewLabel=connected||previewOnly?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
+    price.readout.classList.toggle('idle',!priced);
+    const previewLabel=priced?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
     previewScreen.firstChild.title=previewScreen.firstChild.textContent=previewLabel;
     previewScreen.lastChild.textContent=amount;
-    priceScreen.firstChild.textContent=connected?(pieces?t(pieces+' 字',pieces+' 字',pieces+' chars')+' · '+matte:matte):noPrice;
+    const countLabel=keyboard?t(pieces+' 鍵',pieces+' 键',pieces===1?'1 key':pieces+' keys'):t(pieces+' 字',pieces+' 字',pieces+' chars');
+    priceScreen.firstChild.textContent=priced?(pieces?countLabel+' · '+matte:matte):noPrice;
     priceScreen.lastChild.textContent=amount;
     mobileAmount.textContent=amount;
-    staircase.hidden=!connected;comingCopy.hidden=connected;
-    [...staircase.children].forEach((item,index)=>item.classList.toggle('on',index+1===pieces&&Boolean(validAmount)));
+    staircase.hidden=!priced;comingCopy.hidden=priced;
+    [...staircase.children].forEach((item,index)=>{
+      item.hidden=keyboard&&index>=keyboardKeyLimit;
+      item.firstChild.textContent=keyboard?t((index+1)+' 鍵',(index+1)+' 键',index===0?'1 key':(index+1)+' keys'):t((index+1)+' 字',(index+1)+' 字',(index+1)+' char.');
+      item.classList.toggle('on',index+1===pieces&&Boolean(validAmount));
+    });
     orderButton.setAttribute('aria-disabled',String(orderButton.disabled));
     orderButton.classList.toggle('off',orderButton.disabled);
     orderButton.classList.toggle('s',!orderButton.disabled);
-    if(orderButton.disabled&&!connected&&!orderButton.querySelector('svg')) orderButton.prepend(icon('M5 11h14v10H5z M8 11V8a4 4 0 0 1 8 0v3'));
+    if(orderButton.disabled&&!priced&&!orderButton.querySelector('svg')) orderButton.prepend(icon('M5 11h14v10H5z M8 11V8a4 4 0 0 1 8 0v3'));
   }
   const observer=new MutationObserver(sync);
   for(const node of [orderButton,priceBox,livePrice,startingPrice].filter(Boolean)){
