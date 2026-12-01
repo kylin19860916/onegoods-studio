@@ -195,6 +195,8 @@ if (customTabs) {
   const pressForm = clickerPanel.querySelector('form');
   const counter = document.querySelector('#r2-name-counter');
   const feedback = document.querySelector('#r2-name-feedback');
+  const lengthHint = document.querySelector('#r2-name-length-hint');
+  const defaultLengthHint = lengthHint.textContent;
   const fontNotice = document.querySelector('#r2-font-notice');
   const keyColors = [baseColor,textColor];
   function setKeyPalette(values) {
@@ -218,8 +220,11 @@ if (customTabs) {
     counter.textContent=max?count+' / '+max:'';
     counter.dataset.state=invalid?'invalid':count===max&&max?'max':'';
     shared.setAttribute('aria-invalid',String(invalid));
-    feedback.textContent=invalid? (activeType!=='nameplate'?feedback.dataset.press:previewStatus.textContent||feedback.dataset.nameplate)
-      : max&&count===max?feedback.dataset.max.replace('{n}',max):'';
+    const invalidMessage=activeType==='nameplate'
+      ? previewStatus.textContent||feedback.dataset.nameplate : feedback.dataset[activeType];
+    feedback.textContent=invalid
+      ? invalidMessage
+      : activeType==='keyboard'&&count===max?feedback.dataset.max.replace('{n}',max):'';
   };
   pressForm.addEventListener('input',()=>{if(activeType && activeType!=='nameplate')showNameState(false);});
 
@@ -234,7 +239,7 @@ if (customTabs) {
     button.setAttribute('aria-label', type.text[localeIndex]);
     const title=document.createElement('span'),state=document.createElement('small');
     title.textContent=type.text[localeIndex];
-    state.textContent=type.priceLabel?.[localeIndex] || ['即將開放','即将开放','Coming soon'][localeIndex];
+    state.textContent=type.previewLabel?.[localeIndex] || type.priceLabel?.[localeIndex] || ['即將開放','即将开放','Coming soon'][localeIndex];
     button.append(title,state);
     customTabs.append(button);
     button.addEventListener('click',() => choose(type));
@@ -256,6 +261,7 @@ if (customTabs) {
   function choose(type, { focus = false, incoming = [] } = {}) {
     const previousType = activeType;
     activeType = type.id;
+    lengthHint.textContent = lengthHint.dataset[activeType] ?? defaultLengthHint;
     if (previousType !== activeType) fontNotice.textContent = '';
     const url = new URL(location.href);
     const switched = url.searchParams.get('type') !== type.id;
@@ -325,7 +331,7 @@ if (customTabs) {
   const comparisonCodes = {nameplate:'NAME TAG',keyboard:'KEYBOARD',press:'NAME CLICKER'};
   customTypes.forEach(type => {
     const card=document.createElement('article');
-    const status=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
+    const status=type.previewLabel?.[localeIndex]||type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
     card.className='mod mix-comparison-card';
     card.innerHTML='<div class="mh"><span class="key">C</span><h3><button type="button"></button></h3><span class="code"></span><span class="rd"></span></div><img alt="" loading="lazy"><dl class="mb"></dl>';
     card.querySelector('img').src='/assets/'+(type.image||'mixdesk/keyboard.webp');
@@ -336,6 +342,7 @@ if (customTabs) {
     card.querySelector('.rd').textContent=status;
     const details=card.querySelector('dl');
     [type.play[localeIndex],comparisonColors[type.id][localeIndex],status].forEach((value,index)=>{
+      if(index===2&&type.previewLabel)return;
       const row=document.createElement('div'),label=document.createElement('dt'),item=document.createElement('dd');
       label.textContent=comparisonLabels[index];
       item.textContent=value;

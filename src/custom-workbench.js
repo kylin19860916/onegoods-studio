@@ -183,11 +183,14 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   form.insertBefore(b.section,oldPanel);
   form.insertBefore(join('×'),oldPanel);
   form.insertBefore(c.section,oldPanel);
-  form.insertBefore(join('＝'),oldPanel);
+  const equals=join('＝');
+  form.insertBefore(equals,oldPanel);
   form.insertBefore(price.section,oldPanel);
   function sync() {
     const type=getType();
     const connected=type==='press';
+    const previewOnly=type==='keyboard';
+    price.section.hidden=equals.hidden=previewOnly;
     const value=form.querySelector('#r2-shared-name')?.value.trim()||'';
     const quote=connected?quoteConnectedClicker(value):null;
     const select=keyring?form.elements.style:form.elements[connected?'clickerNameFont':'clickerKeyFont'];
@@ -200,13 +203,13 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
     caption.textContent+=t(' ・只能選預設配色',' ・只能选预设配色',' · Presets only');
     const color=preset?.name?.[locale]||'';
     const validAmount=livePrice&&!priceBox.hidden?livePrice.textContent:'';
-    const amount=connected?(validAmount||(!startingPrice.hidden?startingPrice.textContent:'')):closed;
+    const amount=connected?(validAmount||(!startingPrice.hidden?startingPrice.textContent:'')):previewOnly?'':closed;
     const pieces=quote?nameCharacters(quote.text).length:0;
     for(const [node,label] of [[previewReadout,value],[b.readout,color],[c.readout,[value,font].filter(Boolean).join(' · ')],[price.readout,amount]]){
       node.textContent=label;node.hidden=!label;
     }
     price.readout.classList.toggle('idle',!connected);
-    const previewLabel=connected?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
+    const previewLabel=connected||previewOnly?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
     previewScreen.firstChild.title=previewScreen.firstChild.textContent=previewLabel;
     previewScreen.lastChild.textContent=amount;
     priceScreen.firstChild.textContent=connected?(pieces?t(pieces+' 字',pieces+' 字',pieces+' chars')+' · '+matte:matte):noPrice;

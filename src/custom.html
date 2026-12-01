@@ -22,9 +22,9 @@
     <div class="r2-shared-field">
       <div class="r2-name-row"><label for="r2-shared-name">名字</label><span id="r2-name-counter" data-name-count></span></div>
       <input id="r2-shared-name" autocomplete="off" placeholder="Mia、小飞">
-      <p id="r2-name-length-hint" class="r2-name-length-hint">中文、英文都可以；太长会印不出来，这里会先提醒。</p>
+      <p id="r2-name-length-hint" class="r2-name-length-hint" data-keyboard="支持中文和英文，最多 6 个字符（不含空格）。" data-press="纯中文最多 5 字，纯英文最多 8 字母。中英混排按字符宽度计算。">支持中文和英文。</p>
       <p id="r2-font-notice" data-name-hint role="status" data-format="{font} 只有英文字，已换成{fallback}。"></p>
-      <p id="r2-name-feedback" data-name-hint role="status" data-max="刚好 {n} 字，再多就印不出来。" data-articulated="最多 8 字，空格不算。" data-press="太长了，缩短一点。" data-nameplate="名字太长了，缩短一点。"></p>
+      <p id="r2-name-feedback" data-name-hint role="status" data-max="已达 {n} 个字符的上限。" data-keyboard="请输入 6 个以内的字符（不含空格）。" data-press="已超出字符长度限制，请缩短名字。" data-nameplate="名字太长了，缩短一点。"></p>
     </div>
     <!-- customization-workspace -->
   </section>

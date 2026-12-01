@@ -44,12 +44,13 @@ function refresh() {
   counter.textContent=limit?n+' / '+limit:'';
   counter.dataset.state=over?'invalid':limit&&n===limit?'max':'';
   field.setAttribute('aria-invalid',String(over));
-  hint.textContent=over ? hint.dataset.press
-    : limit&&n===limit ? format(hint.dataset.max,limit) : '';
+  hint.textContent=over ? hint.dataset[type.id]
+    : type.id==='keyboard'&&n===limit ? format(hint.dataset.max,limit) : '';
   const id=type.id;
   const pressQuote=id==='press'?quoteConnectedClicker(text):null;
-  amount.hidden=Boolean(text&&id==='press');
-  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:(!text?amount.dataset.estimate:'')):amount.dataset.closed;
+  amount.closest('.lcd').hidden=id==='keyboard';
+  amount.hidden=id==='keyboard'||Boolean(text&&id==='press');
+  amount.textContent=id==='press'?(pressQuote?'NT$'+pressQuote.amount:(!text?amount.dataset.estimate:'')):id==='keyboard'?'':amount.dataset.closed;
   card.querySelector('[data-home-lcd-price]').textContent=amount.hidden?'':amount.textContent;
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=previewName(text);

@@ -3175,9 +3175,21 @@
     "約 {size} mm",
     "Approx. {size} mm"
   ],
-  "刚好 {n} 字，再多就印不出来。": [
-    "剛好 {n} 字，再多就印不出來。",
-    "That's the max: {n} characters."
+  "已达 {n} 个字符的上限。": [
+    "已達 {n} 個字元的上限。",
+    "You’ve reached the {n}-character limit."
+  ],
+  "请输入 6 个以内的字符（不含空格）。": [
+    "請輸入 6 個以內的字元（不含空格）。",
+    "Enter up to 6 characters, excluding spaces."
+  ],
+  "已超出字符长度限制，请缩短名字。": [
+    "已超出字元長度限制，請縮短名字。",
+    "This name exceeds the length limit. Enter a shorter name."
+  ],
+  "可预览": [
+    "可預覽",
+    "Preview only"
   ],
   "名字太长了，缩短一点。": [
     "名字太長了，縮短一點。",
@@ -3295,9 +3307,17 @@
     "文字與字體",
     "Text & font"
   ],
-  "中文、英文都可以；太长会印不出来，这里会先提醒。": [
-    "中文、英文都可以；太長會印不出來，這裡會先提醒。",
-    "Chinese and English both work. We will flag names that are too long to print."
+  "支持中文和英文，最多 6 个字符（不含空格）。": [
+    "支援中文與英文，最多 6 個字元（不含空格）。",
+    "Up to 6 Chinese or English characters, excluding spaces."
+  ],
+  "纯中文最多 5 字，纯英文最多 8 字母。中英混排按字符宽度计算。": [
+    "純中文最多 5 字，純英文最多 8 個字母。中英混排依字元寬度計算。",
+    "Up to 5 Chinese characters or 8 English letters. Mixed text is counted by character width."
+  ],
+  "支持中文和英文。": [
+    "支援中文與英文。",
+    "Chinese and English supported."
   ],
   "按下去，": [
     "按下去，",
