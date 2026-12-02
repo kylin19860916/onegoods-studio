@@ -7778,7 +7778,7 @@ body[data-page=custom] #r2-type-tabs button:last-child { border-right:0; }
 .mix-comparison-card dl div { display:grid; grid-template-columns:64px 1fr; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); }
 .mix-comparison-card dl div:last-child { border:0; }
 .mix-comparison-card dd { margin:0; }
-.mix-comparison-card dt { color:var(--ink2); }
+.mix-comparison-card dt { align-self:baseline; color:var(--ink2); font-size:var(--t1); font-weight:700; }
 body[data-page=checkout] > footer.mix-footer { background:var(--body); border:0; }
 @media(max-width:740px) {
  .r2-home .r2-home-custom { grid-template-areas:"tabs" "preview" "controls" "summary"; gap:12px; }
