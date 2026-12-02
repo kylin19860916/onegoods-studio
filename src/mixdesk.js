@@ -70,7 +70,7 @@ export function setupHomeMixdesk(items) {
   const footer=featured.querySelector('[data-mix-output-foot]');
   const multiple=slides.length>1;
   const button=(className,label,glyph)=>`<button type="button" class="${className}" aria-label="${label}">${icon(glyph)}</button>`;
-  output.innerHTML=moduleHead('＝',heading.out(),'')+`
+  output.innerHTML=moduleHead('＝',escapeText(slides[0].name),'')+`
     <div class="mix-output-art">${slides.map((item,index)=>{
       const src=photoFor(item) && cutoutFor(item);
       const art=src ? `<img src="${escapeText(src)}" alt="${escapeText(item.name)}" fetchpriority="${index?'low':'high'}" decoding="async">` : placeholder();
@@ -89,10 +89,10 @@ export function setupHomeMixdesk(items) {
       <span class="mix-carousel-status" role="status"></span>`);
   }
   footer.innerHTML=`
-    <div class="lcd mix-featured-price"><span></span><b></b></div>
+    <div class="lcd mix-featured-price"><b></b></div>
     <a class="btn s sm">${t('看這件','看这件','View item')}${icon('arrow')}</a>`;
   const art=output.querySelectorAll('.mix-output-slide');
-  const productName=footer.querySelector('.lcd span');
+  const productTitle=output.querySelector('.mh h3');
   const price=footer.querySelector('.lcd b');
   const link=footer.querySelector('a');
   const position=output.querySelector('.mix-carousel-position');
@@ -102,7 +102,7 @@ export function setupHomeMixdesk(items) {
     const product=slides[current];
     art.forEach((slide,index)=>{slide.hidden=index!==current;});
     specs.innerHTML=featuredSpecs(specFor(product));
-    productName.textContent=productName.title=product.name;
+    productTitle.textContent=product.name;
     price.textContent=priceLabel(product);
     link.href='product.html?id='+encodeURIComponent(product.id);
     if (position) position.textContent=`${current+1} / ${slides.length}`;
