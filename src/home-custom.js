@@ -50,7 +50,6 @@ function refresh() {
   const quote = id==='press' ? quoteConnectedClicker(text) : id==='keyboard' ? quoteKeyboardClicker(text) : null;
   amount.hidden=Boolean(text&&id==='press') || (id==='keyboard'&&Boolean(text)&&!quote);
   amount.textContent=id==='nameplate' ? amount.dataset.closed : quote ? 'NT$'+quote.amount : !text ? amount.dataset.estimate : '';
-  card.querySelector('[data-home-lcd-price]').textContent=amount.hidden?'':amount.textContent;
   markPreset(presets,activePreset);
   card.querySelector('[data-home-lcd-name]').textContent=previewName(text);
   const preset=customOptions[id].presets.find(item=>item.id===activePreset);
@@ -84,7 +83,6 @@ async function render(version, text) {
     dimensions.parentElement.hidden=false;
     host.classList.add('is-live');
     amount.hidden=!amount.textContent;
-    card.querySelector('[data-home-lcd-price]').textContent=amount.textContent;
   }catch{
     if(version!==generation) return;
     host.classList.add('is-preview-invalid');
