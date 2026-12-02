@@ -85,7 +85,7 @@ export function randomPalette(type, current) {
     .filter(values=>values.some((value,i)=>value!==current[i]));
   return candidates[Math.floor(Math.random()*candidates.length)];
 }
-export function renderPresets(panel, type, values, locale, select) {
+export function renderPresets(panel, type, values, locale, select, { showName=true }={}) {
   const presets=customOptions[type].presets;
   panel.replaceChildren(...presets.map(preset=>{
     const chip=document.createElement('button');
@@ -96,7 +96,6 @@ export function renderPresets(panel, type, values, locale, select) {
     const colorNames=preset.labels.map(label=>label[locale]).join(locale===2?', ':'、');
     const name=preset.name?.[locale];
     chip.setAttribute('aria-label',name ? name + ': ' + colorNames : colorNames);
-    if(name)chip.title=name;
     const dots=document.createElement('span');
     dots.className='r2-preset-colors';
     dots.setAttribute('aria-hidden','true');
@@ -106,7 +105,8 @@ export function renderPresets(panel, type, values, locale, select) {
       dots.append(dot);
     }
     chip.append(dots);
-    if(name){
+    if(showName && name){
+      chip.title=name;
       const label=document.createElement('span');
       label.className='mix-preset-name';
       label.textContent=name;

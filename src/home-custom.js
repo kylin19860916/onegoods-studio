@@ -114,7 +114,7 @@ function show(next) {
     button.setAttribute('aria-selected',String(selected));
     button.tabIndex=selected?0:-1;
   });
-  renderPresets(presets,type.id,colors,locale,(values,id)=>{colors=values;activePreset=id;refresh();});
+  renderPresets(presets,type.id,colors,locale,(values,id)=>{colors=values;activePreset=id;refresh();},{showName:false});
   refresh();
 }
 tabs.addEventListener('click',event=>{
