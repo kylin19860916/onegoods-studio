@@ -1824,7 +1824,7 @@ html[lang=en] .mix-product-card h3 { font-family:var(--f-en); }
 
 /* Catalog and product modules */
 .r2-listing { padding-inline:var(--gutter); }
-.r2-listing .formula { margin:16px 0; }
+:lang(en) :is(.r2-listing, .r2-custom-intro) h1 { text-transform:uppercase; }
 .r2-listing #products, .r2-related .r2-product-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
 .mix-list-b2b { padding:24px var(--gutter); }
 body[data-page=product] main.section { margin:0 auto; padding:0 var(--gutter); width:100%; max-width:1440px; }
