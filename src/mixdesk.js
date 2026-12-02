@@ -41,7 +41,7 @@ export function setupHomeMixdesk(items) {
   const image=photoFor(current) ? cutoutFor(current) : '';
   const name=escapeText(current.name);
   const output=deck.querySelector('[data-mix-output]');
-  output.innerHTML=moduleHead('＝',heading.out(),'',current.name)+`
+  output.innerHTML=moduleHead('＝',heading.out(),'')+`
     <div class="mix-output-art">${image
       ? `<img src="${image}" alt="${name}" fetchpriority="high" decoding="async">`
       : placeholder()}</div>`;
