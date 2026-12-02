@@ -119,10 +119,11 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const closed=t('即將開放','即将开放','Coming soon');
   const noPrice=t('價格尚未公佈','价格尚未公布','Price pending');
   const matte=t('霧面 PLA','雾面 PLA','Matte PLA');
-  function heading(parent,key,title,code,value) {
+  function heading(parent,key,title,value,code='') {
     const node=document.createElement('div');
     node.className='mh';
     for(const [className,content,tag] of [['key'+(key==='＝'?' out':''),key,'span'],['',title,'h3'],['code',code,'span'],['rd',value,'span']]){
+      if(className==='code'&&!content)continue;
       const child=document.createElement(tag);child.className=className;child.textContent=content;
       if(className==='rd'&&!content)child.hidden=true;
       node.append(child);
@@ -130,11 +131,11 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
     parent.prepend(node);
     return node.querySelector('.rd');
   }
-  function module(key,title,code,value) {
+  function module(key,title,value='',code='') {
     const section=document.createElement('section'), body=document.createElement('div');
     section.className='mod';
     body.className='mb';section.append(body);
-    return {section,body,readout:heading(section,key,title,code,value)};
+    return {section,body,readout:heading(section,key,title,value,code)};
   }
   function join(value) {
     const div=document.createElement('div');div.className='join';div.setAttribute('aria-hidden','true');div.textContent=value;
@@ -147,20 +148,20 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   }
   workspace.classList.add('mix-workspace');
   preview.classList.add('mod','mix-editor-output');
-  const previewReadout=heading(preview,'＝',t('成品','成品','Output'),'OUTPUT','');
+  const previewReadout=heading(preview,'＝',t('成品','成品','Output'),'');
   const previewScreen=lcd();
   preview.append(previewScreen);
-  const a=module('A',t('材料','材料','Material'),'MATERIAL',matte);
+  const a=module('A',t('材料','材料','Material'),matte);
   const sampleCopy=document.createElement('span');
-  sampleCopy.textContent=t('客製三款目前都用這種材料。新材料上線就在這裡多一格。','客制三款目前都用这种材料。新材料上线就在这里多一格。','All three styles currently use this material. New materials will get a slot here.');
+  sampleCopy.textContent=t('新材料上線就在這裡多一格。','新材料上线就在这里多一格。','New materials will get a slot here.');
   const materialName=document.createElement('strong');materialName.textContent=matte;
   a.body.classList.add('mix-custom-matte');
   a.body.append(materialName,sampleCopy);
-  const b=module('B',t('配色','配色','Color'),'COLOR','');
+  const b=module('B',t('配色','配色','Color'));
   b.body.append(palette);
-  const c=module('C',textTitle,'TEXT · FONT','');
+  const c=module('C',textTitle);
   c.body.append(...settings);
-  const price=module('NT$',t('價格與提交','价格与提交','Price & submit'),'CHECKOUT','');
+  const price=module('NT$',t('價格與提交','价格与提交','Price & submit'),'','CHECKOUT');
   const priceScreen=lcd(), comingCopy=document.createElement('p');
   comingCopy.className='hint mix-coming-copy';
   comingCopy.textContent=t('預覽、改名字、換配色都能先玩；價格公佈後就能下單。','预览、改名字、换配色都能先玩；价格公布后就能下单。','Try the preview, names and colors. Ordering opens once pricing is announced.');
