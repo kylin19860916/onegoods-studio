@@ -2,7 +2,7 @@ let products=[];
 let mixdesk;
 let storePayment = { enabled: false };
 async function paymentConfig() {
- if (!qs('#full-product') && !qs('#store-checkout') && !qs('[data-shipping]')) return storePayment;
+ if (!qs('#store-checkout') && !qs('[data-shipping]')) return storePayment;
  try {
    const testRequested = new URLSearchParams(location.search).get('shipping-test')==='1';
    const response = await fetch(testRequested?'/api/checkout-preview/config':'/api/store-payment/config', { cache: 'no-store' });
@@ -27,11 +27,16 @@ function renderCategoryFilters(){if(qs('.r2-listing') || qs('[data-mixdesk]'))re
 function canOrder(p){
  return p?.kind==='physical'&&!p.isPlaceholder&&p.saleStatus==='available'&&Number.isSafeInteger(Number(p.price))&&Number(p.price)>0;
 }
-function buyAction(p){
+function buyAction(p,{ iconsOnly=false }={}){
  const official=canOrder(p)?`<div class="store-order-entry"><a class="button yellow" href="checkout.html?product=${encodeURIComponent(p.id)}">购买</a></div>`:'';
  if(p.saleStatus!=='available')return '<span class="sale-status">尚未开售</span>';
  const channels=[p.purchaseUrl?{id:'myship',url:p.purchaseUrl,logo:'platforms/seven-eleven.svg',label:'賣貨便',note:'需 uniopen 账号'}:null,p.shopeeUrl?{id:'shopee',url:p.shopeeUrl,logo:'platforms/shopee-transparent.png',label:'蝦皮'}:null].filter(Boolean);
  if(!channels.length)return official;
+ if(iconsOnly){
+   const label=mixdesk.t('其他購買管道','其他购买渠道','Other places to buy');
+   return `<div class="mix-purchase-channels" role="group" aria-label="${label}"><span>${label}</span>
+     ${channels.map(channel=>`<a class="btn s sm ${channel.id}" href="${escapeHtml(channel.url)}" target="_blank" rel="noopener noreferrer" aria-label="${channel.id==='myship'?mixdesk.t('賣貨便','卖货便','MyShip'):mixdesk.t('蝦皮','虾皮','Shopee')}"><span class="mix-channel-icon"><img src="${assetUrl(channel.logo)}" alt=""></span></a>`).join('')}</div>`+official;
+ }
  return `<div class="purchase-platforms" role="group" aria-label="其他平台"><div class="purchase-platforms-heading"><p class="purchase-platforms-title">其他平台</p></div><div class="purchase-platforms-grid">${channels.map(c=>`<a class="btn-secondary platform-purchase ${c.id}" href="${escapeHtml(c.url)}" target="_blank" rel="noopener noreferrer"${c.note ? ` title="${c.note}"` : ''}><span class="platform-logo"><img src="${assetUrl(c.logo)}" alt="" width="96" height="48"></span><span class="platform-copy">${c.label}</span></a>`).join('')}</div></div>`+official;
 }
 const customCardItems = window.OGSCustomTypes || [];
@@ -93,9 +98,9 @@ function renderFullProduct(){
  galleryPhotos.sort((a,b)=>Number(preferredPhoto(b))-Number(preferredPhoto(a)));
  const photo=galleryPhotos[0];
  const stepIcon=plus=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14 ${plus?'M12 5v14':''}"/></svg>`;
- const gallery=photo?`<figure><img id="keynade-main-photo" src="${escapeHtml(assetUrl(photo.url))}" alt="${name} 商品实拍"></figure><div class="gallery-thumbs" role="group" aria-label="商品实拍视角">${galleryPhotos.map((im,i)=>`<button type="button" data-gallery-index="${i}" aria-label="${name} 商品视角 ${i+1}" aria-pressed="${i===0}"><img src="${escapeHtml(assetUrl(im.url))}" alt="" loading="lazy"></button>`).join('')}</div>`:
+ const gallery=photo?`<figure><img id="keynade-main-photo" src="${escapeHtml(assetUrl(photo.url))}" alt="${name}"></figure><div class="gallery-thumbs" role="group" aria-label="${t('商品實拍','商品实拍','Product photos')}">${galleryPhotos.map((im,i)=>`<button type="button" data-gallery-index="${i}" aria-label="${t('照片','照片','Photo')} ${i+1}" aria-pressed="${i===0}"><img src="${escapeHtml(assetUrl(im.url))}" alt="" loading="lazy"></button>`).join('')}</div>`:
    `<div class="mix-missing-gallery">${mixdesk.placeholder()}<div class="mix-missing-thumbs">${Array.from({length:4},mixdesk.placeholder).join('')}</div></div>`;
- const purchase=buyAction(product);
+ const purchase=buyAction(product,{iconsOnly:true});
  const platformLinks=purchase.replace(/<div class="store-order-entry">[\s\S]*?<\/div>/,'');
  const checkout=`checkout.html?product=${encodeURIComponent(product.id)}`;
  const buying=canOrder(product)?`<div class="r2-buy-row"><div class="r2-quantity">
@@ -104,14 +109,31 @@ function renderFullProduct(){
    <button type="button" data-quantity="1" aria-label="增加数量">${stepIcon(true)}</button></div>
    <a class="btn-primary" id="r2-official-order" href="${checkout}&amp;qty=1">购买</a></div>`:'';
  const mobileBuy=canOrder(product) ? `<div class="r2-mobile-buy" hidden><strong>${priceLabel(product)}</strong><a class="btn-primary" href="${checkout}&amp;qty=1">购买</a></div>` : '';
- const facts=product.keynadeFacts?'<div class="keynade-facts"><span><b>12</b>独立按键</span><span><b>MX</b>机械键轴</span><span><b>1</b>附珠链</span></div>':'';
+ const specRows=product.specs.map(({label,value})=>{
+   const [localLabel,englishLabel]=label.split(' / ');
+   if(!englishLabel)return {label,value};
+   const split=value.lastIndexOf(' / ');
+   if(englishLabel==='Material' && row)return {label:heading.a(),value:mixdesk.materialLabel(row.material)};
+   if(englishLabel==='Size')return {label:t('尺寸','尺寸','Size'),value:locale==='en'?value.replace(/^約 /,'Approx. '):locale==='zh-Hans'?value.replace(/^約 /,'约 '):value};
+   const localValue=split===-1?value:value.slice(0,split);
+   if(locale==='en')return {label:englishLabel,value:split===-1?value:value.slice(split+3)};
+   if(locale==='zh-Hans')return {label:localLabel.replace(/[壓結構掛隨]/g,char=>({'壓':'压','結':'结','構':'构','掛':'挂','隨':'随'}[char])),value:localValue.replace(/[機鍵軸鑰鏈掛]/g,char=>({'機':'机','鍵':'键','軸':'轴','鑰':'钥','鏈':'链','掛':'挂'}[char]))};
+   return {label:localLabel,value:localValue};
+ });
+ const playFacts=product.keynadeFacts ? [
+   {label:t('獨立按鍵','独立按键','Independent keys'),value:'12'},
+   {label:t('機械鍵軸','机械键轴','Mechanical switches'),value:'MX'},
+   {label:t('隨附珠鏈','随附珠链','Included ball chain'),value:'1'},
+ ] : product.id==='cai-shi-yun'?specRows.slice(0,3):[];
+ const play=playFacts.length?`<dl class="mix-play-facts">${playFacts.map(({label,value})=>`<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join('')}</dl>`:
+   row?`<p class="mix-play-description">${escapeHtml(mixdesk.pick(row.design))}</p>`:'';
  const detail=product.keynadeFacts?'<p>12 个大面板都是独立的机械按键。顶部插销可拔出插回，纯装饰。</p><p>表面保留 3D 打印层纹和金色闪点；声音与手感依轴体而定。</p>':'';
  const notes=product.keynadeFacts?'<p>实拍中的道具不含在内。</p>':'';
- const specs=product.specs.length?`<dl>${product.specs.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
+ const specs=specRows.length?`<dl>${specRows.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
  const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,4);
  const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  const materialImage=galleryPhotos.length>=4?galleryPhotos[3]:null;
- const specsMaterial=product.specs.filter(spec=>/材料|材質|material/i.test(spec.label)).map(spec=>spec.value).join(' · ');
+ const specsMaterial=row?'':specRows.filter(spec=>/材料|材質|材质|material/i.test(spec.label)).map(spec=>spec.value).join(' · ');
  const colorOptions=row?mixdesk.colorSwatches(row.colorParts?Object.keys(row.colorParts):row.colors,row.colorParts):'';
  const photoCount=galleryPhotos.length;
  const photoReadout=photoCount?t(`實拍 ${photoCount} 張`,`实拍 ${photoCount} 张`,`${photoCount} photos`):'';
@@ -119,38 +141,33 @@ function renderFullProduct(){
  const productColorNote=row?.colors.length===1?t('這件目前只有這一組配色。','这件目前只有这一组配色。','This piece currently comes in one colorway.'):'';
  target.innerHTML=`<nav class="r2-breadcrumb" aria-label="面包屑"><a href="products.html">好物</a><span aria-hidden="true">/</span><span>${name}</span><span class="mono mix-product-code">${row?.code||''}</span></nav>
  <div class="mix-product-layout">
-   <section class="mod mix-product-gallery${product.keynadeFacts?' mix-keynade-gallery':''}">${moduleHead('＝',heading.out(),'PRODUCT',photoReadout)}<div class="mb keynade-gallery">${gallery}</div></section>
+   <section class="mod mix-product-gallery${product.keynadeFacts?' mix-keynade-gallery':''}">${moduleHead('＝',heading.out(),'',photoReadout)}<div class="mb keynade-gallery">${gallery}</div></section>
    <div class="mix-product-summary">
      <section class="mod mb mix-product-title"><p class="mix-en">${escapeHtml(product.en)}</p><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12 键机械按压手雷</p>':''}${paragraphs(product.detail||product.desc)}</section>
      <p class="mono mix-formula-caption">${t('這一件由三組組成','这一件由三组组成','Three parts make this piece')}</p>
-     <section class="mod">${moduleHead('A',heading.a(),'MATERIAL',row?mixdesk.materialLabel(row.material):'')}<div class="mb mix-material-detail">
+     <section class="mod">${moduleHead('A',heading.a(),'')}<div class="mb mix-material-detail">
        ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('查看材料特寫','查看材料特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
        <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs([specsMaterial,materialDescription].filter(Boolean).join("\n"))}</div></div></section>
      ${join()}
-     <section class="mod">${moduleHead('B',heading.b(),'COLOR',row?mixdesk.colorLabel(row.colors):'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+     <section class="mod">${moduleHead('B',heading.b(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
      ${join()}
-     <section class="mod">${moduleHead('C',heading.c(),'PLAY',product.keynadeFacts?t('12 鍵','12 键','12 keys'):'')}<div class="mb">${facts||(product.specs.length?`<div class="keynade-facts">${product.specs.slice(0,3).map(spec=>`<span><b>${escapeHtml(spec.value)}</b>${escapeHtml(spec.label)}</span>`).join('')}</div>`:'')}</div></section>
+     <section class="mod">${moduleHead('C',heading.c(),'')}<div class="mb">${play}</div></section>
      ${join('＝')}
-     <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'BUY',priceLabel(product))}<div class="mb mix-buy-module">
+     <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'')}<div class="mb mix-buy-module">
        ${priceLabel(product)?`<div class="lcd"><span>A ${row?mixdesk.materialLabel(row.material):''}　B ${row?mixdesk.colorLabel(row.colors):''}　C ${name}</span><b>${priceLabel(product)}</b></div>`:''}
        ${buying}${platformLinks}
-       <div class="r2-product-shipping"><p>7-ELEVEN 超商取货 <span data-shipping="pickup"></span> · 黑猫宅配 <span data-shipping="home"></span></p><p>收到 7 天内可申请退货 <a href="purchase-policy.html">售后说明</a></p></div>
+       <div class="r2-product-shipping"><p>收到 7 天内可申请退货 <a href="purchase-policy.html">售后说明</a></p></div>
      </div></section>
    </div>
  </div>
- <section class="mod mix-product-details"><div class="mb"><p class="mono">THE LITTLE DETAILS</p><div class="mix-feature">${detail||paragraphs(product.desc)}${notes}</div><div class="mix-detail-photos">${galleryPhotos.slice(1,3).map(im=>`<img src="${escapeHtml(assetUrl(im.url))}" alt="${name}" loading="lazy">`).join('')}</div>
+ <section class="mod mix-product-details"><div class="mb"><p class="mono">${t('商品細節','商品细节','The little details')}</p><div class="mix-feature">${detail||paragraphs(product.desc)}${notes}</div><div class="mix-detail-photos">${galleryPhotos.slice(1,3).map(im=>`<img src="${escapeHtml(assetUrl(im.url))}" alt="${name}" loading="lazy">`).join('')}</div>
    <div class="r2-product-details">
      <details><summary><span>介绍</span>${detailChevron}</summary>${detail||paragraphs(product.desc)}${notes}</details>
      ${specs||product.included?`<details><summary><span>规格</span>${detailChevron}</summary>${specs}${paragraphs(product.included)}</details>`:''}
      <details><summary><span>配送与退换</span>${detailChevron}</summary><p>在蝦皮、賣貨便下单的，运费以该平台结账为准。</p><a class="btn-text" href="purchase-policy.html">售后说明</a></details>
    </div></div></section>
- <section class="r2-product-custom mod"><div><h2>也想要一个有你名字的？</h2>
-   <label for="r2-product-name">名字</label><input id="r2-product-name" data-custom-name autocomplete="off">
-   <a class="btn-secondary" href="custom.html" data-custom-link>客制</a></div>
-   <figure>${customImage(customCardItems.find(item => item.id === 'press'), { alt: '客制按压款' })}<figcaption>3D 预览图</figcaption></figure></section>
  ${other.length?`<section class="r2-block r2-related"><div class="r2-section-head"><h2>其他好物</h2><a href="products.html" class="btn-text">看全部</a></div><div class="r2-product-grid">${other.map(product=>mixdesk.mixCard(product,art(product))).join('')}</div></section>`:''}`;
  target.insertAdjacentHTML('beforeend', mobileBuy);
- renderShippingFees();
  const quantity=qs('#r2-quantity');
  const order=qs('#r2-official-order');
  if(quantity&&order){
@@ -174,7 +191,7 @@ function renderFullProduct(){
    target.querySelectorAll('[data-quantity]').forEach(button=>button.addEventListener('click',()=>sync((quantity.valueAsNumber||1)+Number(button.dataset.quantity))));
  }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-open-policy'))qs('#info-dialog')?.showModal();if(b.dataset.filter)setFilter(b.dataset.filter);if(b.dataset.detail)detail(b.dataset.detail);if(b.hasAttribute('data-close'))b.closest('dialog').close();if(b.dataset.galleryIndex!==undefined){const i=Number(b.dataset.galleryIndex),p=galleryPhotos[i];if(!p)return;const main=qs('#keynade-main-photo');main.src=assetUrl(p.url);qs('#keynade-main-photo').alt=document.title.split(' — ')[0];document.querySelectorAll('[data-gallery-index]').forEach(x=>x.setAttribute('aria-pressed',x===b));}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-open-policy'))qs('#info-dialog')?.showModal();if(b.dataset.filter)setFilter(b.dataset.filter);if(b.dataset.detail)detail(b.dataset.detail);if(b.hasAttribute('data-close'))b.closest('dialog').close();if(b.dataset.galleryIndex!==undefined){const i=Number(b.dataset.galleryIndex),p=galleryPhotos[i];if(!p)return;const main=qs('#keynade-main-photo');main.src=assetUrl(p.url);qs('#keynade-main-photo').alt=document.title.split(' — ')[0];document.querySelectorAll('[data-gallery-index]').forEach(x=>x.setAttribute('aria-pressed',Number(x.dataset.galleryIndex)===i));}});
 if(qs('#open-info'))qs('#open-info').onclick=()=>qs('#info-dialog').showModal();
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}}));
 if(qs('#year'))qs('#year').textContent=new Date().getFullYear();
@@ -207,16 +224,6 @@ function renderShippingFees(){
     node.textContent=Number.isSafeInteger(fee)?'NT$'+fee:'';
   });
 }
-document.addEventListener('click',event=>{
-  const link=event.target.closest('[data-custom-link]');
-  const field=link?.closest('section')?.querySelector('[data-custom-name]');
-  if(!field)return;
-  const url=new URL(link.href);
-  const name=field.value.trim();
-  if(name)url.searchParams.set('name',name);
-  else url.searchParams.delete('name');
-  link.href=url.href;
-});
 function renderStoreCheckout(){
  const checkout=qs('#store-checkout');
  if(!checkout)return;
