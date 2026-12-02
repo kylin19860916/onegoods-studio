@@ -7448,9 +7448,12 @@ footer.mix-footer { display:block; margin:0; padding:48px var(--gutter) 32px; wi
 .mix-specs dt { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); font-weight:700; }
 .mix-specs dd { margin:0; padding:10px 12px; color:var(--ink2); font-size:var(--t2); overflow-wrap:anywhere; }
 .mix-specs > div:nth-child(-n+2) dd { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px 14px; }
-.mix-material-sample, .mix-color-sample { display:grid; justify-items:center; align-content:start; min-width:0; gap:6px; text-align:center; }
-.mix-material-swatch { display:block; width:84px; aspect-ratio:5/2; overflow:hidden; border:1px solid var(--line); border-radius:4px; background:var(--well); }
-.mix-material-swatch img { display:block; width:100%; height:100%; object-fit:cover; }
+.mix-material-label {
+  display:grid; place-items:center; flex:1 1 0; min-width:0; max-width:116px; min-height:40px;
+  padding:6px 8px; border:1px solid var(--line); border-radius:4px; background:var(--well);
+  color:var(--ink); font-weight:600; text-align:center;
+}
+.mix-color-sample { display:grid; justify-items:center; align-content:start; min-width:0; gap:6px; text-align:center; }
 .mix-color-swatch { display:block; width:40px; aspect-ratio:1; border:1px solid var(--line-strong); border-radius:50%; }
 .r2-home .r2-stage, .r2-home .r2-buy-info { color:var(--ink); background:var(--body); }
 .r2-home .r2-stage p, .r2-home .r2-stage h2 { color:var(--ink); }
@@ -7507,8 +7510,8 @@ footer.mix-footer { display:block; margin:0; padding:48px var(--gutter) 32px; wi
  .mix-specs :is(dt,dd) { padding:8px; }
  .mix-specs dd { font-size:var(--t1); }
  .mix-specs > div:nth-child(-n+2) dd { gap:8px 4px; align-items:start; }
- .mix-material-sample, .mix-color-sample { gap:4px; }
- .mix-material-swatch { width:36px; }
+ .mix-color-sample { gap:4px; }
+ .mix-material-label { flex-basis:100%; min-height:32px; padding:4px 6px; }
  .mix-color-swatch { width:23px; }
  .r2-home .r2-home-custom { grid-template-columns:minmax(0,1fr); }
  .mix-home-preview .r2-home-visual { min-block-size:264px; }

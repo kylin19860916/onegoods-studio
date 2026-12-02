@@ -32,14 +32,9 @@ export const heading = {
 };
 export const colorDots = (ids) => ids.map(id=>`<i style="background:${data.colors[id].hex}"></i>`).join('');
 function featuredSpecs(spec) {
-  const materials=spec.material.map(id=>{
-    const material=data.materials[id];
-    return `<span class="mix-material-sample">
-      <span class="mix-material-swatch" aria-hidden="true">${material.image
-        ? `<img src="${material.image}" alt="" decoding="async">` : ''}</span>
-      <span>${escapeText(pick(material.label))}</span>
-    </span>`;
-  }).join('');
+  const materials=spec.material.map(id=>
+    `<span class="mix-material-label">${escapeText(pick(data.materials[id].label))}</span>`
+  ).join('');
   const colors=spec.colors.map(id=>{
     const color=data.colors[id];
     return `<span class="mix-color-sample">
