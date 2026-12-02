@@ -68,7 +68,7 @@ export function setupHomeMixdesk(items) {
   }).join('');
   deck.querySelector('[data-mix-specs]').innerHTML=[
     ['M',heading.material(),materials],
-    ['P',heading.color(),colors],
+    ['C',heading.color(),colors],
     ['P',heading.play(),escapeText(pick(spec.design))]
   ].map(([key,label,value])=>`<div class="mod">
     <dt><span class="key" aria-hidden="true">${key}</span>${label}</dt>
@@ -84,7 +84,7 @@ export function mixCard(product, fallbackImage) {
     ? `<img src="${cutoutFor(product)}" alt="${name}" loading="lazy" decoding="async">` : fallbackImage;
   const specs=row?`<div class="mix-card-specs">
     <p><span class="key">M</span><span>${materialLabel(row.material)}</span></p>
-    <p><span class="key">P</span><span class="mix-color-text">${colorDots(row.colors)}<span>${colorLabel(row.colors)}</span></span></p>
+    <p><span class="key">C</span><span class="mix-color-text">${colorDots(row.colors)}<span>${colorLabel(row.colors)}</span></span></p>
     <p><span class="key">P</span><span>${escapeText(pick(row.design))}</span></p></div>`:'';
   return `<a class="mod mix-product-card" href="product.html?id=${encodeURIComponent(product.id)}">
     <div class="mix-card-meta"><span class="mono">${row?.code||''}</span>${row?`<span class="tag">${tagLabel(row.tag)}</span>`:''}</div>

@@ -148,7 +148,7 @@ function renderFullProduct(){
        ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('View Material特寫','View Material特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
        <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs([specsMaterial,materialDescription].filter(Boolean).join("\n"))}</div></div></section>
        ${join()}
-       <section class="mod">${moduleHead('P',heading.color(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+       <section class="mod">${moduleHead('C',heading.color(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
      </div>
      ${join()}
      <section class="mod">${moduleHead('P',heading.play(),'')}<div class="mb">${play}</div></section>
