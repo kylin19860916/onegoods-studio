@@ -204,7 +204,7 @@ async function loadCatalog(){
    if(!r.ok)throw Error('catalog');
    const data=await r.json();
    categories=data.categories||[];
-   if (qs('#products') || qs('#full-product')) mixdesk=await import('/mixdesk.js?v=07a623174ece');
+   if (qs('#products') || qs('#full-product')) mixdesk=await import('/mixdesk.js?v=14e0f9c66831');
    products=data.items.map(localize);
    if (qs('[data-mixdesk]')) mixdesk.setupHomeMixdesk(products);
    renderCategoryFilters();
