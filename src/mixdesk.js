@@ -44,10 +44,10 @@ export function setupHomeMixdesk(items) {
   output.innerHTML=moduleHead('＝',heading.out(),'',current.name)+`
     <div class="mix-output-art">${image
       ? `<img src="${image}" alt="${name}" fetchpriority="high" decoding="async">`
-      : placeholder()}</div>`;
+      : placeholder()}</div>
+    <div class="lcd mix-featured-price"><span title="${name}">${name}</span><b>${priceLabel(current)}</b></div>`;
   const footer=deck.querySelector('[data-mix-output-foot]');
   footer.innerHTML=`
-      <div class="lcd"><span title="${name}">${name}</span><b>${priceLabel(current)}</b></div>
       <a class="btn s sm" href="product.html?id=${encodeURIComponent(current.id)}">${t('看這件','看这件','View item')}${icon('arrow')}</a>
     `;
   footer.hidden=false;
@@ -59,9 +59,16 @@ export function setupHomeMixdesk(items) {
       <span>${escapeText(pick(material.label))}</span>
     </span>`;
   }).join('');
+  const colors=spec.colors.map(id=>{
+    const color=data.colors[id];
+    return `<span class="mix-color-sample">
+      <span class="mix-color-swatch" style="background:${color.hex}" aria-hidden="true"></span>
+      <span>${escapeText(pick(color.label))}</span>
+    </span>`;
+  }).join('');
   deck.querySelector('[data-mix-specs]').innerHTML=[
     ['A',heading.a(),materials],
-    ['B',heading.b(),`<span class="mix-spec-swatches" aria-hidden="true">${colorDots(spec.colors)}</span>${escapeText(colorLabel(spec.colors))}`],
+    ['B',heading.b(),colors],
     ['C',heading.c(),escapeText(pick(spec.design))]
   ].map(([key,label,value])=>`<div class="mod">
     <dt><span class="key" aria-hidden="true">${key}</span>${label}</dt>
