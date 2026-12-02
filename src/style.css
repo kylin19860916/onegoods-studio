@@ -1753,9 +1753,14 @@ footer.mix-footer { display:block; margin:0; padding:48px var(--gutter) 32px; wi
 .r2-home .r2-home-custom-bottom { padding:16px; }
 .r2-home .r2-group-orders { font-size:var(--t1); }
 @media (min-width:1051px) {
+ .mix-deck { grid-template-columns:minmax(0,1.16fr) minmax(0,2.38fr); }
+ .mix-copy { padding-block:20px; }
+ .mix-copy .mix-en { margin-block-start:auto; padding-block-start:20px; }
+ .mix-copy h1 { font-size:clamp(36px,3.7vw,56px); line-height:1.1; }
+ .mix-copy .mix-sub { margin-block:16px 20px; }
  .mix-featured {
-   --featured-art-height:clamp(460px,38vw,580px);
-   grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+   --featured-art-height:clamp(350px,29vw,440px);
+   grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
    grid-template-areas:"formula formula" "output specs" "output footer";
    grid-template-rows:auto minmax(0,1fr) auto;
  }
