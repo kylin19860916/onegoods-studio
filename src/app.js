@@ -129,32 +129,32 @@ function renderFullProduct(){
    row?`<p class="mix-play-description">${escapeHtml(mixdesk.pick(row.design))}</p>`:'';
  const detail=product.keynadeFacts?'<p>12 个大面板都是独立的机械按键。顶部插销可拔出插回，纯装饰。</p><p>表面保留 3D 打印层纹和金色闪点；声音与手感依轴体而定。</p>':'';
  const notes=product.keynadeFacts?'<p>实拍中的道具不含在内。</p>':'';
- const specs=specRows.length?`<dl>${specRows.map(s=>`<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
+ const specs=specRows.length?`<dl class="mix-detail-specs">${specRows.map(s=>`<div><dt>${escapeHtml(s.label)}${t('：','：',': ')}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}</dl>`:'';
  const other=products.filter(p=>p.kind==='physical'&&!p.isPlaceholder&&p.id!==product.id).slice(0,4);
  const detailChevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
  const materialImage=galleryPhotos.length>=4?galleryPhotos[3]:null;
  const specsMaterial=row?'':specRows.filter(spec=>/材料|材質|材质|material/i.test(spec.label)).map(spec=>spec.value).join(' · ');
  const colorOptions=row?mixdesk.colorSwatches(row.colorParts?Object.keys(row.colorParts):row.colors,row.colorParts):'';
- const photoCount=galleryPhotos.length;
- const photoReadout=photoCount?t(`實拍 ${photoCount} 張`,`实拍 ${photoCount} 张`,`${photoCount} photos`):'';
  const materialDescription=product.keynadeFacts?t('3D 列印的層紋與金色閃點，保留在真實物件的表面。','3D 打印的层纹与金色闪点，保留在真实物件的表面。','The 3D-printed surface retains its layer lines and gold flecks.'):'';
  const productColorNote=row?.colors.length===1?t('這件目前只有這一組配色。','这件目前只有这一组配色。','This piece currently comes in one colorway.'):'';
  target.innerHTML=`<nav class="r2-breadcrumb" aria-label="面包屑"><a href="products.html">好物</a><span aria-hidden="true">/</span><span>${name}</span><span class="mono mix-product-code">${row?.code||''}</span></nav>
  <div class="mix-product-layout">
-   <section class="mod mix-product-gallery${product.keynadeFacts?' mix-keynade-gallery':''}">${moduleHead('＝',heading.out(),'',photoReadout)}<div class="mb keynade-gallery">${gallery}</div></section>
+   <section class="mod mix-product-gallery${product.keynadeFacts?' mix-keynade-gallery':''}" aria-label="${t('商品相簿','商品相册','Product gallery')}"><div class="mb keynade-gallery">${gallery}</div></section>
    <div class="mix-product-summary">
      <section class="mod mb mix-product-title"><p class="mix-en">${escapeHtml(product.en)}</p><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12 键机械按压手雷</p>':''}${paragraphs(product.detail||product.desc)}</section>
      <p class="mono mix-formula-caption">${t('這一件由三組組成','这一件由三组组成','Three parts make this piece')}</p>
-     <section class="mod">${moduleHead('A',heading.a(),'')}<div class="mb mix-material-detail">
+     <div class="mix-product-spec-pair">
+       <section class="mod">${moduleHead('A',heading.a(),'')}<div class="mb mix-material-detail">
        ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('查看材料特寫','查看材料特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
        <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs([specsMaterial,materialDescription].filter(Boolean).join("\n"))}</div></div></section>
-     ${join()}
-     <section class="mod">${moduleHead('B',heading.b(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+       ${join()}
+       <section class="mod">${moduleHead('B',heading.b(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+     </div>
      ${join()}
      <section class="mod">${moduleHead('C',heading.c(),'')}<div class="mb">${play}</div></section>
      ${join('＝')}
      <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'')}<div class="mb mix-buy-module">
-       ${priceLabel(product)?`<div class="lcd"><span>${name}</span><b>${priceLabel(product)}</b></div>`:''}
+       ${priceLabel(product)?`<div class="lcd"><b>${priceLabel(product)}</b></div>`:''}
        ${buying}${platformLinks}
        <div class="r2-product-shipping"><p>收到 7 天内可申请退货</p><a href="purchase-policy.html#returns">${t('退貨條款','退货条款','Return terms &amp; conditions')}</a></div>
      </div></section>
