@@ -44,12 +44,12 @@ export function setupHomeMixdesk(items) {
   output.innerHTML=moduleHead('＝',heading.out(),'',current.name)+`
     <div class="mix-output-art">${image
       ? `<img src="${image}" alt="${name}" fetchpriority="high" decoding="async">`
-      : placeholder()}</div>
-    <div class="lcd mix-featured-price"><span title="${name}">${name}</span><b>${priceLabel(current)}</b></div>`;
+      : placeholder()}</div>`;
   const footer=deck.querySelector('[data-mix-output-foot]');
   footer.innerHTML=`
-      <a class="btn s sm" href="product.html?id=${encodeURIComponent(current.id)}">${t('看這件','看这件','View item')}${icon('arrow')}</a>
-    `;
+    <div class="lcd mix-featured-price"><span title="${name}">${name}</span><b>${priceLabel(current)}</b></div>
+    <a class="btn s sm" href="product.html?id=${encodeURIComponent(current.id)}">${t('看這件','看这件','View item')}${icon('arrow')}</a>
+  `;
   footer.hidden=false;
   const materials=spec.material.map(id=>{
     const material=data.materials[id];
