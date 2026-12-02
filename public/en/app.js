@@ -154,9 +154,9 @@ function renderFullProduct(){
      <section class="mod">${moduleHead('C',heading.c(),'')}<div class="mb">${play}</div></section>
      ${join('＝')}
      <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'')}<div class="mb mix-buy-module">
-       ${priceLabel(product)?`<div class="lcd"><span>A ${row?mixdesk.materialLabel(row.material):''}　B ${row?mixdesk.colorLabel(row.colors):''}　C ${name}</span><b>${priceLabel(product)}</b></div>`:''}
+       ${priceLabel(product)?`<div class="lcd"><span>${name}</span><b>${priceLabel(product)}</b></div>`:''}
        ${buying}${platformLinks}
-       <div class="r2-product-shipping"><p>Returns within 7 days of delivery <a href="purchase-policy.html">Returns &amp; policy</a></p></div>
+       <div class="r2-product-shipping"><p>Returns within 7 days of delivery</p><a href="purchase-policy.html#returns">${t('退貨條款','退货条款','Return terms &amp; conditions')}</a></div>
      </div></section>
    </div>
  </div>

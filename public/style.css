@@ -6685,9 +6685,9 @@ body[data-page="home"] { --home-hero-bg: #F0EEE9; }
 .r2-quantity svg { width: 24px; height: 24px; }
 .r2-quantity input { width: 34px; text-align: center; font: inherit; border: 0; background: transparent; appearance: textfield; }
 .r2-quantity input::-webkit-inner-spin-button { appearance: none; }
-.r2-product-shipping { border-radius: var(--r-img); background: var(--well); padding: var(--sp-3) var(--sp-5); font-size: var(--fs-2); }
+.r2-product-shipping { display:flex; align-items:center; justify-content:space-between; gap:12px; border-radius: var(--r-img); background: var(--well); padding: var(--sp-3) var(--sp-5); font-size: var(--fs-2); }
 .r2-product-shipping p { margin: 0; }
-.r2-product-shipping a { display: inline-flex; align-items: center; min-height: 44px; float: inline-end; color: var(--ink); }
+.r2-product-shipping a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration:underline; }
 .r2-product-details details { border-bottom: 1px solid var(--line); }
 .r2-product-details summary { min-height: 54px; align-content: center; font-weight: 700; cursor: pointer; }
 @media (max-width: 767px) {
@@ -6781,7 +6781,6 @@ body[data-page="about"] main.r2-policy { width: min(720px,calc(100% - 2 * var(--
 .r2-product-layout :is(.purchase-platforms-note, .platform-copy span) { font-size: var(--fs-1); }
 .r2-product-layout .keynade-facts b { font-size: var(--fs-6); }
 .r2-quantity input { width: 44px; min-height: 44px; }
-.r2-product-shipping { display: flow-root; }
 .r2-product-layout .purchase-platforms-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .r2-product-layout .platform-purchase { min-height: 52px; padding: 0 8px; gap: 6px; border: 0; background: transparent; font-size: var(--fs-2); }
 .r2-product-layout .platform-logo { width: 22px; min-width: 0; height: 22px; flex: 0 0 22px; background: transparent; }
@@ -7552,6 +7551,8 @@ body[data-page=product] .full-product { margin:0; }
 .mix-purchase-channels .myship .mix-channel-icon { width:19px; }
 .mix-purchase-channels .myship img { width:auto; max-width:none; }
 .mix-buy-module > .lcd { min-height:56px; height:auto; padding-block:8px; }
+.mix-buy-module > .lcd > span { min-width:0; overflow-wrap:anywhere; }
+.mix-buy-module > .lcd > b { flex:none; }
 .mix-buy-module .r2-buy-row { margin-block:12px; }
 .mix-product-details { margin-block:48px 16px; }
 .mix-feature { margin-bottom:16px; }
