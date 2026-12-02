@@ -87,7 +87,7 @@ for lang, folder, column in locales:
         for asset in ['style.css', 'app.js', 'locale.js', 'nameplate.js', 'taiwan-address.js', 'checkout-address-search.js', 'custom-types.js', 'home-custom.js']:
             text = re.sub(r'((?:src|href)="[^"?]*' + re.escape(asset) + r')(")', lambda m: m[1] + "?v=" + build_id + m[2], text)
         (target / page.name).write_text(text)
-    script = translate((src / 'app.js').read_text())
+    script = translate((src / 'app.js').read_text()).replace("'/mixdesk.js'", f"'/mixdesk.js?v={build_id}'")
     if lang == 'en':
         script = script.replace('makerworld.com/zh/', 'makerworld.com/en/')
     (target / 'app.js').write_text(script)

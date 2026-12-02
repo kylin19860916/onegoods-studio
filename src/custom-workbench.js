@@ -30,7 +30,7 @@ export function setupWorkbenchOptions(form, getType, getPalette, setPalette) {
   const bar=form.querySelector('.r2-order-bar > div');
   const dispatch=bar.querySelector('.r2-dispatch');
   const badges=document.createElement('div');
-  badges.className='r2-preview-specs';
+  badges.className='r2-preview-specs mix-output-specs';
   const size=document.createElement('span');
   const sizeText=document.createElement('span');
   size.className='r2-size-badge';
@@ -42,7 +42,8 @@ export function setupWorkbenchOptions(form, getType, getPalette, setPalette) {
   const previewHint=document.createElement('p');
   previewHint.className='mix-rotate-hint';
   previewHint.textContent=t('拖曳旋轉 · 雙指縮放','拖动旋转 · 双指缩放','Drag to rotate · Pinch to zoom');
-  frame.append(badges,previewHint);
+  frame.append(previewHint);
+  frame.after(badges);
 
   const palette=document.createElement('div');
   const caption=document.createElement('p');
@@ -149,8 +150,6 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   workspace.classList.add('mix-workspace');
   preview.classList.add('mod','mix-editor-output');
   const previewReadout=heading(preview,'＝',t('成品','成品','Output'),'');
-  const previewScreen=lcd();
-  preview.append(previewScreen);
   const a=module('M',t('材料','材料','Material'),matte);
   const sampleCopy=document.createElement('span');
   sampleCopy.textContent=t('新材料上線就在這裡多一格。','新材料上线就在这里多一格。','New materials will get a slot here.');
@@ -200,9 +199,6 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
       node.textContent=label;node.hidden=!label;
     }
     price.readout.classList.toggle('idle',!priced);
-    const previewLabel=priced?'M '+matte+(color?'　C '+color:'')+(value?'　T '+value:''):noPrice;
-    previewScreen.firstChild.title=previewScreen.firstChild.textContent=previewLabel;
-    previewScreen.lastChild.textContent=amount;
     const countLabel=keyboard?t(pieces+' 鍵',pieces+' 键',pieces===1?'1 key':pieces+' keys'):t(pieces+' 字',pieces+' 字',pieces+' chars');
     priceScreen.firstChild.textContent=priced?(pieces?countLabel+' · '+matte:matte):noPrice;
     priceScreen.lastChild.textContent=amount;
