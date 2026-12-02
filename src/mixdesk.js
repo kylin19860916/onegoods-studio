@@ -21,7 +21,7 @@ export function icon(name) {
 }
 export const placeholder = () => `<div class="todo">${icon('camera')}<span>${t('實拍待補','实拍待补','Photo coming soon')}</span></div>`;
 export function moduleHead(key, title, code, readout='', idle=false) {
-  return `<div class="mh"><span class="key ${key==='＝'?'out':''}">${key}</span><h3>${title}</h3><span class="code">${code}</span><span class="rd${idle?' idle':''}"${readout?'':' hidden'}>${escapeText(readout)}</span></div>`;
+  return `<div class="mh"><span class="key ${key==='＝'?'out':''}">${key}</span><h3>${title}</h3>${code?`<span class="code">${code}</span>`:''}<span class="rd${idle?' idle':''}"${readout?'':' hidden'}>${escapeText(readout)}</span></div>`;
 }
 export const join = (separator='×') => `<div class="join" aria-hidden="true">${separator}</div>`;
 export const heading = {
@@ -41,7 +41,7 @@ export function setupHomeMixdesk(items) {
   const image=photoFor(current) ? cutoutFor(current) : '';
   const name=escapeText(current.name);
   const output=deck.querySelector('[data-mix-output]');
-  output.innerHTML=moduleHead('＝',heading.out(),'OUTPUT',current.name)+`
+  output.innerHTML=moduleHead('＝',heading.out(),'',current.name)+`
     <div class="mix-output-art">${image
       ? `<img src="${image}" alt="${name}" fetchpriority="high" decoding="async">`
       : placeholder()}</div>

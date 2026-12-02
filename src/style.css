@@ -1746,6 +1746,16 @@ footer.mix-footer { display:block; margin:0; padding:48px var(--gutter) 32px; wi
 .r2-home input#home-custom-name { width:100%; height:52px; }
 .r2-home .r2-home-custom-bottom { padding:16px; }
 .r2-home .r2-group-orders { font-size:var(--t1); }
+@media (min-width:1051px) {
+ .mix-featured {
+   grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+   grid-template-areas:"formula ." "output specs";
+   grid-template-rows:auto 1fr;
+ }
+ .mix-featured > .mix-strip { grid-area:formula; }
+ .mix-featured > .mix-output { grid-area:output; }
+ .mix-featured > .mix-specs { grid-area:specs; grid-template-columns:minmax(0,1fr); align-content:start; }
+}
 @media(max-width:1050px) and (min-width:741px) {
  .mix-deck { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
