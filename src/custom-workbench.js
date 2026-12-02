@@ -151,15 +151,15 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
   const previewReadout=heading(preview,'＝',t('成品','成品','Output'),'');
   const previewScreen=lcd();
   preview.append(previewScreen);
-  const a=module('A',t('材料','材料','Material'),matte);
+  const a=module('M',t('材料','材料','Material'),matte);
   const sampleCopy=document.createElement('span');
   sampleCopy.textContent=t('新材料上線就在這裡多一格。','新材料上线就在这里多一格。','New materials will get a slot here.');
   const materialName=document.createElement('strong');materialName.textContent=matte;
   a.body.classList.add('mix-custom-matte');
   a.body.append(materialName,sampleCopy);
-  const b=module('B',t('配色','配色','Color'));
+  const b=module('C',t('配色','配色','Color'));
   b.body.append(palette);
-  const c=module('C',textTitle);
+  const c=module('T',textTitle);
   c.body.append(...settings);
   const price=module('NT$',t('價格與提交','价格与提交','Price & submit'),'','CHECKOUT');
   const priceScreen=lcd(), comingCopy=document.createElement('p');
@@ -200,7 +200,7 @@ export function setupMixWorkspace(form, palette, frame, getType, getPalette) {
       node.textContent=label;node.hidden=!label;
     }
     price.readout.classList.toggle('idle',!priced);
-    const previewLabel=priced?'A '+matte+(color?'　B '+color:'')+(value?'　C '+value:''):noPrice;
+    const previewLabel=priced?'M '+matte+(color?'　C '+color:'')+(value?'　T '+value:''):noPrice;
     previewScreen.firstChild.title=previewScreen.firstChild.textContent=previewLabel;
     previewScreen.lastChild.textContent=amount;
     const countLabel=keyboard?t(pieces+' 鍵',pieces+' 键',pieces===1?'1 key':pieces+' keys'):t(pieces+' 字',pieces+' 字',pieces+' chars');

@@ -25,8 +25,8 @@ export function moduleHead(key, title, code, readout='', idle=false) {
 }
 export const join = (separator='×') => `<div class="join" aria-hidden="true">${separator}</div>`;
 export const heading = {
-  a:()=>pick(data.labels.material), b:()=>pick(data.labels.color),
-  c:()=>pick(data.labels.play), text:()=>pick(data.labels.customText),
+  material:()=>pick(data.labels.material), color:()=>pick(data.labels.color),
+  play:()=>pick(data.labels.play), text:()=>pick(data.labels.customText),
   out:()=>t('成品','成品','Output'), price:()=>t('價格與提交','价格与提交','Price & submit')
 };
 export const colorDots = (ids) => ids.map(id=>`<i style="background:${data.colors[id].hex}"></i>`).join('');
@@ -67,9 +67,9 @@ export function setupHomeMixdesk(items) {
     </span>`;
   }).join('');
   deck.querySelector('[data-mix-specs]').innerHTML=[
-    ['A',heading.a(),materials],
-    ['B',heading.b(),colors],
-    ['C',heading.c(),escapeText(pick(spec.design))]
+    ['M',heading.material(),materials],
+    ['P',heading.color(),colors],
+    ['P',heading.play(),escapeText(pick(spec.design))]
   ].map(([key,label,value])=>`<div class="mod">
     <dt><span class="key" aria-hidden="true">${key}</span>${label}</dt>
     <dd>${value}</dd>
@@ -82,10 +82,10 @@ export function mixCard(product, fallbackImage) {
   const amount=priceLabel(product);
   const image=row?.placeholder?placeholder():cutoutFor(product)
     ? `<img src="${cutoutFor(product)}" alt="${name}" loading="lazy" decoding="async">` : fallbackImage;
-  const specs=row?`<div class="mix-abc">
-    <p><span class="key">A</span><span>${materialLabel(row.material)}</span></p>
-    <p><span class="key">B</span><span class="mix-color-text">${colorDots(row.colors)}<span>${colorLabel(row.colors)}</span></span></p>
-    <p><span class="key">C</span><span>${escapeText(pick(row.design))}</span></p></div>`:'';
+  const specs=row?`<div class="mix-card-specs">
+    <p><span class="key">M</span><span>${materialLabel(row.material)}</span></p>
+    <p><span class="key">P</span><span class="mix-color-text">${colorDots(row.colors)}<span>${colorLabel(row.colors)}</span></span></p>
+    <p><span class="key">P</span><span>${escapeText(pick(row.design))}</span></p></div>`:'';
   return `<a class="mod mix-product-card" href="product.html?id=${encodeURIComponent(product.id)}">
     <div class="mix-card-meta"><span class="mono">${row?.code||''}</span>${row?`<span class="tag">${tagLabel(row.tag)}</span>`:''}</div>
     <div class="mix-card-art">${image||''}</div><h3>${name}</h3>${specs}

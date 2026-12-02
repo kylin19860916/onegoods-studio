@@ -113,7 +113,7 @@ function renderFullProduct(){
    const [localLabel,englishLabel]=label.split(' / ');
    if(!englishLabel)return {label,value};
    const split=value.lastIndexOf(' / ');
-   if(englishLabel==='Material' && row)return {label:heading.a(),value:mixdesk.materialLabel(row.material)};
+   if(englishLabel==='Material' && row)return {label:heading.material(),value:mixdesk.materialLabel(row.material)};
    if(englishLabel==='Size')return {label:t('尺寸','尺寸','Size'),value:locale==='en'?value.replace(/^約 /,'Approx. '):locale==='zh-Hans'?value.replace(/^約 /,'约 '):value};
    const localValue=split===-1?value:value.slice(0,split);
    if(locale==='en')return {label:englishLabel,value:split===-1?value:value.slice(split+3)};
@@ -144,14 +144,14 @@ function renderFullProduct(){
      <section class="mod mb mix-product-title"><p class="mix-en">${escapeHtml(product.en)}</p><h1>${name}</h1>${product.keynadeFacts?'<p class="keynade-subtitle">12 键机械按压手雷</p>':''}${paragraphs(product.detail||product.desc)}</section>
      <p class="mono mix-formula-caption">${t('這一件由三組組成','这一件由三组组成','Three parts make this piece')}</p>
      <div class="mix-product-spec-pair">
-       <section class="mod">${moduleHead('A',heading.a(),'')}<div class="mb mix-material-detail">
+       <section class="mod">${moduleHead('M',heading.material(),'')}<div class="mb mix-material-detail">
        ${materialImage?`<button type="button" data-gallery-index="3" aria-label="${t('查看材料特寫','查看材料特写','View material close-up')}"><img src="${escapeHtml(assetUrl(materialImage.url))}" alt=""></button>`:''}
        <div>${row?`<strong>${mixdesk.materialLabel(row.material)}</strong>`:''}${paragraphs([specsMaterial,materialDescription].filter(Boolean).join("\n"))}</div></div></section>
        ${join()}
-       <section class="mod">${moduleHead('B',heading.b(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
+       <section class="mod">${moduleHead('P',heading.color(),'')}<div class="mb"><div class="knobs mix-product-colors">${colorOptions || ''}</div>${productColorNote?`<p class="hint">${productColorNote}</p>`:''}</div></section>
      </div>
      ${join()}
-     <section class="mod">${moduleHead('C',heading.c(),'')}<div class="mb">${play}</div></section>
+     <section class="mod">${moduleHead('P',heading.play(),'')}<div class="mb">${play}</div></section>
      ${join('＝')}
      <section class="mod">${moduleHead('NT$',t('購買','购买','Buy'),'')}<div class="mb mix-buy-module">
        ${priceLabel(product)?`<div class="lcd"><b>${priceLabel(product)}</b></div>`:''}

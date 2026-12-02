@@ -333,7 +333,7 @@ if (customTabs) {
     const status=type.priceLabel?.[localeIndex]||['即將開放','即将开放','Coming soon'][localeIndex];
     card.className='mod mix-comparison-card';
     card.dataset.type=type.id;
-    card.innerHTML='<div class="mh"><span class="key">C</span><h3><button type="button"></button></h3><span class="rd"></span></div><div class="mix-comparison-art"><img alt="" loading="lazy"></div><dl class="mb"></dl>';
+    card.innerHTML='<div class="mh"><h3><button type="button"></button></h3><span class="rd"></span></div><div class="mix-comparison-art"><img alt="" loading="lazy"></div><dl class="mb"></dl>';
     card.querySelector('img').src='/assets/'+(type.image||'mixdesk/keyboard.webp');
     const button=card.querySelector('button');
     button.textContent=type.text[localeIndex];
